@@ -1758,6 +1758,7 @@ html.drag-scrolling, html.drag-scrolling * { cursor: grabbing !important; user-s
 .chip-btn.on { background: rgb(227 169 60 / 0.12); }
 .rankings-loading { margin: 0; }
 .rank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rank-line { margin: 10px 0 4px; padding-top: 10px; border-top: 2px dashed var(--line); color: var(--muted); font-size: 13px; text-align: center; }
 .rank-row {
   display: grid; grid-template-columns: 34px auto minmax(0, 1fr) auto; align-items: center; gap: 12px;
   padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel);

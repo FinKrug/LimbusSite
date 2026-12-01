@@ -41,6 +41,7 @@ export function keywordTeam(data: GameData, k: CoreKeyword, tiers: TierOverrides
   return order.map((s) => ids.find((i) => i.sinner === s)).filter((i): i is Identity => !!i)
 }
 
+/** At or above this for its worst team, a gift is "Any team" (the line in the Any team list). */
 export const ANY_TEAM_MIN = 0.45
 
 const ATTACKS = ['Slash', 'Pierce', 'Blunt'] as const
@@ -101,10 +102,13 @@ export function rankGiftsOverall(data: GameData, tiers: TierOverrides = {}): Gif
   return out.sort((a, b) => b.overall - a.overall || b.anyTeam - a.anyTeam || a.gift.name.localeCompare(b.gift.name))
 }
 
-/** The list for a filter: everything, gifts for any team, or one keyword's team. */
+/**
+ * The list for a filter: everything, gifts for any team, or one keyword's team. Any team lists every
+ * gift by its worst team (Finley, 2026-12-01: it stopped at 21); the page draws a line at ANY_TEAM_MIN.
+ */
 export function giftsFor(list: GiftRanking[], filter: 'all' | 'any' | CoreKeyword): GiftRanking[] {
   if (filter === 'all') return list
-  if (filter === 'any') return list.filter((g) => g.anyTeam >= ANY_TEAM_MIN).sort((a, b) => b.anyTeam - a.anyTeam)
+  if (filter === 'any') return [...list].sort((a, b) => b.anyTeam - a.anyTeam || b.overall - a.overall)
   return [...list].sort((a, b) => b.byKeyword[filter] - a.byKeyword[filter])
 }
 

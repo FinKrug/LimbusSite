@@ -19,8 +19,9 @@ describe('best gifts for any team', () => {
     const burn = giftsFor(list, 'Burn').slice(0, 10)
     expect(burn.filter((g) => g.gift.keyword === 'Burn').length).toBeGreaterThanOrEqual(3)
     const any = giftsFor(list, 'any')
-    expect(any.length).toBeGreaterThan(0)
-    expect(any.every((g) => g.anyTeam >= ANY_TEAM_MIN)).toBe(true)
+    expect(any).toHaveLength(list.length)
+    expect(any[0].anyTeam).toBeGreaterThanOrEqual(ANY_TEAM_MIN)
+    expect(any.every((g, i) => i === 0 || any[i - 1].anyTeam >= g.anyTeam)).toBe(true)
   })
 })
 

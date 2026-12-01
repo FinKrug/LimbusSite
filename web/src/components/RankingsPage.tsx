@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { shortName } from '../lib/format'
 import type { ArtVariant } from '../lib/images'
 import type { Ego } from '../lib/ego'
-import { getNextPicks, giftsFor, rankEgosOverall, rankGiftsOverall, rankIdentitiesOverall, type GiftRanking } from '../lib/rankings'
+import { ANY_TEAM_MIN, getNextPicks, giftsFor, rankEgosOverall, rankGiftsOverall, rankIdentitiesOverall, type GiftRanking } from '../lib/rankings'
 import { clashLabel } from '../lib/strength'
 import { CORE_KEYWORDS, SINNERS, type CoreKeyword, type GameData, type Sinner } from '../lib/types'
 import { KeywordChip, TierBadge } from './bits'
@@ -93,7 +93,7 @@ function BestGifts({ data }: { data: GameData }) {
         </div>
         <div className={filter === 'any' ? 'on' : undefined}>
           <dt>Any team</dt>
-          <dd>Gifts that help <b>whatever you bring</b>: ranked for the team they suit <b>worst</b>, and only ones that stay useful for every keyword.</dd>
+          <dd>Gifts that help <b>whatever you bring</b>: ranked for the team they suit <b>worst</b>. The ones above the line stay useful for every keyword.</dd>
         </div>
         <div className={filter !== 'all' && filter !== 'any' ? 'on' : undefined}>
           <dt>{filter !== 'all' && filter !== 'any' ? filter : 'A keyword'}</dt>
@@ -102,15 +102,23 @@ function BestGifts({ data }: { data: GameData }) {
       </dl>
       {!list && <p className="muted rankings-loading">Scoring every gift for seven teams…</p>}
       <ol className="rank-list">
-        {rows.slice(0, shown).map((g, k) => {
+        {rows.slice(0, shown).map((g, k, all) => {
           const v = valueLabel(valueOf(g))
+          // Any team: a line where gifts stop being useful for every kind of team.
+          const line = filter === 'any' && g.anyTeam < ANY_TEAM_MIN && k > 0 && all[k - 1].anyTeam >= ANY_TEAM_MIN
           // Only reasons about the gift itself: the stand-in team's makeup ("7/7 of your team use Poise")
           // says nothing here.
           const general = g.reasons.filter((r) => !/\byour\b/i.test(r.text))
           const reason = (general.find((r) => r.kind === 'good') ?? general[0])?.text
           const recipe = recipes.get(g.gift.id)
           return (
-            <li key={g.gift.id} className="rank-row">
+            <Fragment key={g.gift.id}>
+            {line && (
+              <li className="rank-line" role="separator">
+                Below here: at least one kind of team gets little from these, so they depend on what you bring.
+              </li>
+            )}
+            <li className="rank-row">
               <RankN n={place.get(g.gift.id) ?? k + 1} of={full.length} filtered={giftsFiltered} />
               <GiftIcon gift={g.gift} size={40} />
               <span className="rank-main">
@@ -124,10 +132,11 @@ function BestGifts({ data }: { data: GameData }) {
               <span className="rank-side">
                 <span className={`rank-value ${v.cls}`}>{v.text}</span>
                 <span className="rank-for small muted">
-                  {g.anyTeam >= 0.45 ? 'Any team' : g.bestFor.length ? `Best for ${g.bestFor.slice(0, 3).join(', ')}` : ''}
+                  {g.anyTeam >= ANY_TEAM_MIN ? 'Any team' : g.bestFor.length ? `Best for ${g.bestFor.slice(0, 3).join(', ')}` : ''}
                 </span>
               </span>
             </li>
+            </Fragment>
           )
         })}
       </ol>
