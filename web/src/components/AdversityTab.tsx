@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type CSSProperties } from 'react'
 import {
   FAMILY_ACHIEVEMENTS, FIRST_OFFER, LAST_FLOOR, PR_CAP, RUN_PR, SCORE_ACHIEVEMENTS, hasAdversities, normalizeAdversity, offerKey,
   planAdversities, prPointsLeft, readTeam, scoreAchievementId, ADVERSITIES,
@@ -93,8 +93,11 @@ export function AdversityTab({ ctx, run, state: stored, onStateChange, onRunChan
             {!canTake && enabled && (
               <p className="muted small">When you reach floor {FIRST_OFFER}, mark the ones you take here and the plan adjusts.</p>
             )}
+            {now.length > 0 && now.every((o) => o.verdict === 'skip') && (
+              <p className="adv-none-now hint small">None of these is worth it for this team: skip all {now.length} after this floor.</p>
+            )}
             <ul className="adv-cards">
-              {now.map((o) => <OfferCard key={o.key} offer={o} canTake={canTake} onToggle={() => toggle(o.key)} />)}
+              {now.map((o, k) => <OfferCard key={o.key} offer={o} canTake={canTake} onToggle={() => toggle(o.key)} order={k} />)}
             </ul>
           </section>
         )}
@@ -142,12 +145,12 @@ export function AdversityTab({ ctx, run, state: stored, onStateChange, onRunChan
   )
 }
 
-function OfferCard({ offer, canTake, onToggle }: { offer: OfferAdvice; canTake: boolean; onToggle: () => void }) {
+function OfferCard({ offer, canTake, onToggle, order }: { offer: OfferAdvice; canTake: boolean; onToggle: () => void; order: number }) {
   const a = offer.adversity
   const v = VERDICT[offer.verdict]
   const taken = offer.verdict === 'taken'
   return (
-    <li className={`adv-card adv-card-${offer.verdict}`}>
+    <li className={`adv-card adv-card-${offer.verdict}`} style={{ '--i': order } as CSSProperties}>
       <div className="adv-card-top">
         <b className="adv-name">{a.name}</b>
         <span className="adv-score" title="Adversity Score">+{a.score}</span>
@@ -159,7 +162,7 @@ function OfferCard({ offer, canTake, onToggle }: { offer: OfferAdvice; canTake: 
       </div>
       <p className="adv-why">{offer.why}</p>
       {canTake && (
-        <button className={`btn small-btn adv-take${taken ? ' on' : ''}`} aria-pressed={taken} onClick={onToggle}>
+        <button className={`btn small-btn adv-take${taken ? ' on' : ''}`} aria-pressed={taken} onClick={onToggle} data-tap-once>
           {taken ? '✓ Taken · undo' : 'I took it'}
         </button>
       )}
@@ -186,6 +189,14 @@ function PlanSummary({ plan, state, onChange }: { plan: Plan; state: AdversitySt
           <dd>{state.wantPR ? <>{r.prFromScore}{r.prFromAchievements > 0 && <small> + {r.prFromAchievements} achievements</small>}</> : <small>not counted</small>}</dd>
         </div>
       </dl>
+      {r.score === 0 && (
+        // t12: everything at 0 is a real answer, not a broken screen.
+        <p className="adv-none hint small">
+          The plan takes no adversities: for this team each one costs more than its points are worth
+          {plan.team.struggling ? ', and Struggling in fights is on' : ''}. That's fine, you still clear the run, just without the
+          bonus Starlight.{state.risk !== 'push' && ' Pick Push to see what you would take for more points.'}
+        </p>
+      )}
       {state.wantPR && r.pastCap > 0 && (
         <p className="muted small">
           {r.pastCap} point{r.pastCap === 1 ? '' : 's'} past this week's Projection Rate cap ({PR_CAP}): those earn Starlight only.

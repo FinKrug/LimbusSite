@@ -6,6 +6,7 @@ import type { GiftScore, RunContext } from '../lib/scoring'
 import type { ThemePack } from '../lib/types'
 import { GiftLabel, Reasons } from './bits'
 import { GiftIcon } from './GiftIcon'
+import { BadPick } from './FeedbackDialog'
 import type { ShopPrices } from '../lib/shopprices'
 
 interface Props {
@@ -90,11 +91,12 @@ export function PlanPanel({ ctx, ranked, packsForGift, onOwn, prices }: Props) {
         <div className="plan-col">
           <h3>Get now</h3>
           <ol className="plan-now">
-            {now.map(({ score: s, where }) => (
+            {now.map(({ score: s, where }, k) => (
               <li key={s.gift.id}>
                 <div className="plan-now-top">
                   <GiftLabel gift={s.gift} icon={32} />
-                  <button className="btn small-btn" onClick={() => onOwn(s.gift.id)}>Got it</button>
+                  <BadPick giftId={s.gift.id} context={`Your plan: Get now #${k + 1}`} />
+                  <button className="btn small-btn" data-tap-once onClick={() => onOwn(s.gift.id)}>Got it</button>
                 </div>
                 <span className="muted small">{where.text}{s.gift.cost ? ` · ${prices?.gift(s.gift) ?? s.gift.cost} Cost` : ''}</span>
                 <Reasons reasons={bestReasons(s.reasons)} max={1} />
@@ -205,7 +207,8 @@ export function StartPanel({ ctx, packsForGift, onOwn, rebuild, title = 'E.G.O G
               <div className="plan-now-top">
                 <GiftLabel gift={p.score.gift} icon={32} />
                 {p.skips.length > 0 && <span className="pill">Skip {p.skips[0].name}</span>}
-                <button className="btn small-btn" onClick={() => onOwn(p.score.gift.id)} title="Mark it as bought: the picks below update">Got it</button>
+                <BadPick giftId={p.score.gift.id} context={`Before the run: Gift Search pick #${k + 1}`} />
+                <button className="btn small-btn" data-tap-once onClick={() => onOwn(p.score.gift.id)} title="Mark it as bought: the picks below update">Got it</button>
               </div>
               <ul className="start-why small">{p.why.slice(0, 3).map((w) => <li key={w}>{w}</li>)}</ul>
             </div>
@@ -243,7 +246,7 @@ function StartOptions({ options, onOwn }: { options: StartPick[]; onOwn: (id: st
               <div className="plan-now-top">
                 <GiftLabel gift={p.score.gift} icon={24} />
                 {p.skips.length > 0 && <span className="pill">Skip {p.skips[0].name}</span>}
-                <button className="btn small-btn" onClick={() => onOwn(p.score.gift.id)} title="Mark it as bought: the picks update">Got it</button>
+                <button className="btn small-btn" data-tap-once onClick={() => onOwn(p.score.gift.id)} title="Mark it as bought: the picks update">Got it</button>
               </div>
               {p.why[0] && <span className="muted small">{p.why[0]}</span>}
             </div>

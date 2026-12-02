@@ -5,7 +5,8 @@ import { groupBySinner, hasMarkedIdentities, isBaseIdentity, normalizeOwned, own
 import { useSync } from '../lib/sync'
 import type { Identity, Sinner } from '../lib/types'
 import { IdentityImport } from './IdentityImport'
-import { ProblemNote } from './SyncPanel'
+import { ProblemNote, Spinner } from './SyncPanel'
+import { busyLabel } from '../lib/syncproblem'
 import { Portrait } from './Portrait'
 
 type Show = 'all' | 'owned' | 'missing'
@@ -116,9 +117,9 @@ export function SaveStatus({ onOpenData }: { onOpenData: () => void }) {
     case 'synced':
       if (status.error) return <p className="myids-save warn"><ProblemNote problem={status.error} compact onDetails={onOpenData} /></p>
       return status.saving
-        ? <p className="myids-save busy" role="status">Saving…</p>
+        ? <p className="myids-save busy" role="status"><Spinner /> Saving to your account…</p>
         : <p className="myids-save ok" role="status">✓ Saved to your account</p>
-    case 'working': return <p className="myids-save busy" role="status">Syncing…</p>
+    case 'working': return <p className="myids-save busy" role="status"><Spinner /> {busyLabel(status.what)}</p>
     case 'ask': return <p className="myids-save warn" role="status"><button className="link-btn" onClick={onOpenData}>Pick which copy to keep</button> to finish signing in</p>
     case 'signed-out':
       if (status.error) return <p className="myids-save warn"><ProblemNote problem={status.error} compact onDetails={onOpenData} /></p>

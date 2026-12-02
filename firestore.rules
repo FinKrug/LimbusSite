@@ -1,7 +1,8 @@
 rules_version = '2';
 
-// LimbusSite cloud sync: one document per account, users/{uid}, that only its
-// owner can read or write (web/src/lib/cloud.ts).
+// GesellschaftMD (formerly LimbusSite): cloud sync, one document per account, users/{uid},
+// that only its owner can read or write (web/src/lib/cloud.ts); and community feedback,
+// feedback/{id}, that anyone can send and only the site's owner can read (web/src/lib/feedback.ts).
 //
 // `data` maps each saved setting to its JSON text (field names from encodeKey,
 // e.g. identities_v1 = the identities you own, Tools > My identities).
@@ -17,6 +18,45 @@ service cloud.firestore {
         && d.size() <= 64
         && (!('identities_v1' in d) || (d.identities_v1 is string && d.identities_v1.size() <= 20000))
         && (!('egos_owned_v1' in d) || (d.egos_owned_v1 is string && d.egos_owned_v1.size() <= 20000));
+    }
+
+    // The site's owner: reads feedback and opens its snapshots (keep in step with ADMIN_EMAILS
+    // in web/src/lib/cloud.ts).
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email in ['finley.krug@gmail.com']
+        && request.auth.token.email_verified == true;
+    }
+    function optString(d, field, max) {
+      return !(field in d) || d[field] == null || (d[field] is string && d[field].size() <= max);
+    }
+    // A feedback report (web/src/lib/feedback.ts, LIMITS): known fields only, a type from the list,
+    // a message of 1-1000 characters, the server's own time, status "new", your own uid or none,
+    // and a run snapshot of at most 300,000 characters.
+    function validFeedback(d) {
+      return d.keys().hasOnly(['uid', 'type', 'message', 'screen', 'giftId', 'context', 'appVersion', 'dataVersion', 'snapshot', 'createdAt', 'status'])
+        && d.keys().hasAll(['uid', 'type', 'message', 'createdAt', 'status'])
+        && d.type in ['bad_pick', 'wrong_data', 'idea', 'bug']
+        && d.message is string && d.message.size() > 0 && d.message.size() <= 1000
+        && d.createdAt == request.time
+        && d.status == 'new'
+        && (d.uid == null ? true : (request.auth != null && d.uid == request.auth.uid))
+        && optString(d, 'screen', 80)
+        && optString(d, 'giftId', 120)
+        && optString(d, 'context', 300)
+        && optString(d, 'appVersion', 60)
+        && optString(d, 'dataVersion', 60)
+        && optString(d, 'snapshot', 300000);
+    }
+
+    // Community feedback (PRO150 req 5): anyone, signed in or not, can add a report; nobody can
+    // read, change or delete one except the owner, who can only change its status.
+    match /feedback/{id} {
+      allow create: if validFeedback(request.resource.data);
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['new', 'reviewed', 'fixed'];
     }
 
     match /users/{uid} {

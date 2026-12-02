@@ -102,3 +102,11 @@ export function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
 export function retryDelay(attempt: number): number {
   return [5000, 15000, 30000][attempt] ?? 60000
 }
+
+/** "Signing in with Google…" → "Signing in…": the short form for buttons and status lines (t14). */
+export function busyLabel(what: string): string {
+  if (/^(Signing|Opening|Connecting)/.test(what)) return 'Signing in…'
+  if (/^(Checking|Loading)/.test(what)) return 'Loading your data…'
+  if (/^Saving/.test(what)) return 'Saving…'
+  return 'Syncing…'
+}

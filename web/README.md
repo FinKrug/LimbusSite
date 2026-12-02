@@ -107,6 +107,31 @@ Testing without a real project: `firebase emulators:start --only auth,firestore 
 demo-limbussite`, then run the app with `VITE_FIREBASE_EMULATOR=1` (and any placeholder
 values for the other `VITE_FIREBASE_*` settings).
 
+### Feedback (PRO150 requirement 5)
+
+Players can send feedback from any screen, signed in or not. There's a Feedback button in the header, and "Bad pick?" on gift recommendations. Each report goes to the Firestore `feedback` collection (`src/lib/feedback.ts`, `src/components/FeedbackDialog.tsx`) with:
+- the screen it was sent from
+- the gift and its rank, for a bad pick
+- the site build and game-data dates
+- a snapshot of the player's saved data in backup-file format, unless they untick it
+
+The rules in `firestore.rules`:
+- Anyone can create a report.
+- Only known fields are allowed, with length limits, the server's timestamp and status `new`.
+- Only the owner (`isAdmin()`, which must match `ADMIN_EMAILS` in `src/lib/cloud.ts`) can read reports or change their status.
+- The browser itself allows one report every 30 s.
+
+Check the rules with `node scripts/check-rules.mjs` against the emulator (see `docs/TESTING.md`).
+
+Signed in as the owner, Home › Settings shows a **Feedback inbox**. **Open snapshot** opens `?snapshot=<id>` in a new tab. That tab swaps in an in-memory `localStorage` before anything else loads (`src/lib/sandboxstart.ts`), fills it with the player's data (`src/lib/sandbox.ts`) and turns sync off. You see exactly what they saw, and your own saved data is never touched.
+
+**App Check** (spam protection) is optional and off until you set it up:
+1. In the Firebase console, go to App Check, register the web app with **reCAPTCHA v3**, and copy the site key.
+2. Add `VITE_FIREBASE_APPCHECK_KEY=<site key>` to `web/.env` and redeploy.
+3. Watch App Check › Firestore metrics for a day, then press **Enforce**.
+
+Publish the rules after changing them: run `firebase deploy --only firestore:rules`, or paste `firestore.rules` into Firebase console › Firestore › Rules.
+
 ### Putting it online (Cloudflare Workers, gesellschaftmd.com)
 
 The site is a **Cloudflare Worker with static assets** (Cloudflare's recommended setup for new

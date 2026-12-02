@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { sync, useSync, type SyncProblem, type SyncStatus } from '../lib/sync'
+import { busyLabel } from '../lib/syncproblem'
 import {
   backupFileName, compareRows, makeBackup, parseBackup, takeSnapshot, timeAgo,
   type Snapshot, type SummaryLookups,
@@ -10,18 +11,35 @@ export function SyncButton({ onOpen }: { onOpen: () => void }) {
   const { status } = useSync()
   const { text, tone } = buttonText(status)
   return (
-    <button className={`sync-btn sync-${tone}`} onClick={onOpen} title="Sync your data between computers, or back it up to a file">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.75 4.75 0 0 1-.5 9.5z" /></svg>
+    <button className={`sync-btn sync-${tone}`} onClick={onOpen} title="Sync your data between computers, or back it up to a file" aria-busy={tone === 'busy'}>
+      {tone === 'busy'
+        ? <Spinner />
+        : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.75 4.75 0 0 1-.5 9.5z" /></svg>}
       <span>{text}</span>
     </button>
   )
+}
+
+/** A small spinning ring for anything that's loading (t14). */
+export function Spinner({ label }: { label?: string }) {
+  return <span className="spinner" role={label ? 'status' : undefined} aria-label={label} aria-hidden={label ? undefined : true} />
+}
+
+/**
+ * A thin moving bar across the top of the page while signing in or loading your saved data
+ * (t14), so it's clear something is happening on every screen. The page stays usable.
+ */
+export function SyncLoadingBar() {
+  const { status } = useSync()
+  if (status.kind !== 'working') return null
+  return <div className="load-bar" role="progressbar" aria-label={status.what} />
 }
 
 function buttonText(s: SyncStatus): { text: string; tone: 'off' | 'ok' | 'busy' | 'warn' } {
   switch (s.kind) {
     case 'unavailable': return { text: 'Backup', tone: 'off' }
     case 'signed-out': return { text: 'Sync', tone: 'off' }
-    case 'working': return { text: 'Syncing…', tone: 'busy' }
+    case 'working': return { text: busyLabel(s.what), tone: 'busy' }
     case 'ask': return { text: 'Pick a copy', tone: 'warn' }
     case 'synced':
       if (s.error) return { text: s.error.kind === 'offline' ? 'Offline' : s.error.during === 'save' ? 'Not saved' : 'Sync problem', tone: 'warn' }
@@ -221,7 +239,9 @@ function CloudSection({ status }: { status: SyncStatus }) {
     case 'unavailable':
       return status.why === 'file'
         ? <p className="hint">Cloud sync works on the website, not in this downloaded copy. Use a backup file below to move your data.</p>
-        : <p className="hint">Cloud sync isn't set up on this copy of the site yet. Use a backup file below to move your data.</p>
+        : status.why === 'snapshot'
+          ? <p className="hint">This tab shows a player's feedback snapshot. Nothing here is saved or synced; close the tab when you're done.</p>
+          : <p className="hint">Cloud sync isn't set up on this copy of the site yet. Use a backup file below to move your data.</p>
     case 'signed-out':
       return (
         <>
@@ -236,7 +256,7 @@ function CloudSection({ status }: { status: SyncStatus }) {
         </>
       )
     case 'working':
-      return <p className="hint sync-busy">{status.what}</p>
+      return <p className="hint sync-busy"><Spinner /> {status.what}</p>
     case 'ask':
       return null
     case 'synced':

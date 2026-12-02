@@ -50,6 +50,31 @@ describe('Parallel Superposition adversities (PRO150 req 4)', () => {
     expect(setHarm([adv(13, 'level-boost'), adv(14, 'level-boost')], t, 10)).toBeCloseTo(harmPerFloor(adv(14, 'level-boost'), t) * 3)
   })
 
+  it('t12: everything at 0 (nothing taken, nothing worth it) still makes a sensible plan', () => {
+    const weak = read({ clash: 0.05, strength: 0, struggling: true })
+    // Only the harshest offers on the table: a weak, struggling team on Safe takes none.
+    const harsh = ADVERSITIES.filter((a) => ['brutality', 'sp-fatigue-ii', 'nerve-acceleration-ii'].includes(a.id))
+    expect(harsh.length).toBeGreaterThan(0)
+    const plan = planAdversities(weak, { ...EMPTY_ADVERSITY, risk: 'safe' }, 9, harsh)
+    expect(plan.planned).toEqual([])
+    expect(plan.rewards.score).toBe(0)
+    expect(plan.rewards.starlight).toBe(0)
+    expect(plan.used).toBe(0)
+    expect(plan.levels.every((l) => l.taken === 0 && l.planned === 0)).toBe(true)
+    // The full table with nothing taken yet: every level starts at 0 and nothing is NaN.
+    const full = planAdversities(weak, EMPTY_ADVERSITY, 9)
+    expect(full.takenRewards.score).toBe(0)
+    expect(plan.offers.every((o) => o.verdict !== 'take')).toBe(true)
+    for (const o of [...plan.offers, ...full.offers]) {
+      expect(Number.isFinite(o.harm) && Number.isFinite(o.ratio)).toBe(true)
+      expect(o.reason.length).toBeGreaterThan(0)
+    }
+    // An empty team (nothing deployed yet) reads as average instead of breaking.
+    const empty = readTeam(makeContext(gameData, [], [], { run, deployed: 0 }))
+    expect(empty.size).toBe(0)
+    expect(Number.isFinite(planAdversities(empty, EMPTY_ADVERSITY, 9).used)).toBe(true)
+  })
+
   it('rates adversities for the team', () => {
     const ego = adv(10, 'ego-interference-i')
     expect(harmPerFloor(ego, read({ egoLean: 0.05 }))).toBeLessThan(harmPerFloor(ego, read({ egoLean: 0.8 })))

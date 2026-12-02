@@ -40,7 +40,8 @@ import { RunBar } from './components/RunBar'
 import { RewardPicker } from './components/RewardPicker'
 import { withFloor } from './lib/run'
 import { SkillsTab } from './components/SkillsTab'
-import { SyncButton, SyncDialogs, SyncProblemBar } from './components/SyncPanel'
+import { SyncButton, SyncDialogs, SyncLoadingBar, SyncProblemBar } from './components/SyncPanel'
+import { FeedbackButton, FeedbackProvider } from './components/FeedbackDialog'
 import { TeamTab } from './components/TeamTab'
 import { KeywordChip } from './components/bits'
 import { gameData } from './lib/data'
@@ -758,6 +759,7 @@ export default function App() {
   const startStep = START_STEPS.findIndex((x) => x.id === tab)
 
   return (
+    <FeedbackProvider screen={`${tab} (${stage})`} look={lookups} giftsById={ctx.giftsById} dataVersion={gameData.generatedAt ?? 'unknown'}>
     <div className="app">
       <header className="top">
         <button className="top-home" data-tour="title" onClick={() => { setHome(true); window.scrollTo(0, 0) }} title="Back to the home page">
@@ -781,9 +783,11 @@ export default function App() {
           </button>
         </nav>
         <div className="top-right">
+          <FeedbackButton />
           <span data-tour="sync"><SyncButton onOpen={() => setDataOpen(true)} /></span>
         </div>
       </header>
+      <SyncLoadingBar />
       {!dataOpen && <SyncProblemBar onOpen={() => setDataOpen(true)} />}
       {syncDialogs}
       {rare && <Celebration key={rare.gift.id + rare.why} find={rare} onDone={closeRare} />}
@@ -1106,6 +1110,7 @@ export default function App() {
 
       <footer className="foot">{dataNote}</footer>
     </div>
+    </FeedbackProvider>
   )
 }
 

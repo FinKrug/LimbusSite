@@ -7,6 +7,7 @@ import { clashLabel } from '../lib/strength'
 import { CORE_KEYWORDS, SINNERS, type CoreKeyword, type GameData, type Sinner } from '../lib/types'
 import { KeywordChip, TierBadge } from './bits'
 import { GiftIcon } from './GiftIcon'
+import { Spinner } from './SyncPanel'
 import { EGO_ART, EgoArt } from './MyEgoTab'
 import { Portrait } from './Portrait'
 
@@ -100,8 +101,8 @@ function BestGifts({ data }: { data: GameData }) {
           <dd>The best gifts for a team built around {filter !== 'all' && filter !== 'any' ? filter : 'that keyword'}.</dd>
         </div>
       </dl>
-      {!list && <p className="muted rankings-loading">Scoring every gift for seven teams…</p>}
-      <ol className="rank-list">
+      {!list && <p className="muted rankings-loading"><Spinner /> Scoring every gift for seven teams…</p>}
+      <ol className="rank-list" key={filter}>
         {rows.slice(0, shown).map((g, k, all) => {
           const v = valueLabel(valueOf(g))
           // Any team: a line where gifts stop being useful for every kind of team.

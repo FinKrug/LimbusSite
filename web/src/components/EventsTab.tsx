@@ -300,7 +300,7 @@ function GotIt({ gifts }: { gifts: string[] }) {
   return (
     <>
       {' '}
-      <button className="btn small-btn event-got-btn" onClick={() => setAdded(adder.add(gifts))}
+      <button className="btn small-btn event-got-btn" onClick={() => setAdded(adder.add(gifts))} data-tap-once
         title="You got this result: add its gifts to Gifts you have (one you already have becomes a Vestige, like in game)">
         Got it
       </button>

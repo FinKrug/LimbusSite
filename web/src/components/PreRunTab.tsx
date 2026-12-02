@@ -228,7 +228,7 @@ function StartGift({ g, take, rank, owned, onOwn }: { g: GiftScore; take: boolea
       <span className="reward-actions">
         {take && !owned && <span className="reward-pick">Take this</span>}
         {owned ? <span className="muted small">You have it</span>
-          : <button className={take ? 'btn primary small-btn' : 'btn small-btn'} onClick={() => onOwn(g.gift.id)}>Got it</button>}
+          : <button className={take ? 'btn primary small-btn' : 'btn small-btn'} onClick={() => onOwn(g.gift.id)} data-tap-once>Got it</button>}
       </span>
     </li>
   )

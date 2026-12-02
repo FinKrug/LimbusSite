@@ -90,7 +90,7 @@ export function TeamTab(props: Props) {
               title="Take everyone out of the lineup (identities stay equipped)">⟲ Clear order</button>
             <button className="btn small-btn" onClick={onSelectAll} disabled={selection.length === 12}
               title="Add everyone not in the lineup yet, after the ones you picked">Select all</button>
-            <BuildControl identities={identities} onBuild={props.onBuild} canOwned={!!props.ownedIdentities} />
+            <BuildControl identities={identities} onBuild={props.onBuild} canOwned={!!props.ownedIdentities} onOpenMyIdentities={props.onOpenMyIdentities} />
           </div>
           <div className="seg" role="group" aria-label="Card art">
             <button className={art === 'uptie' ? 'seg-btn on' : 'seg-btn'} aria-pressed={art === 'uptie'} onClick={() => props.onArtChange('uptie')}
@@ -308,7 +308,9 @@ function IdentityPicker({ sinner, identities, current, art, owned, onPick, onClo
 }
 
 /** "Build around…" + Build: picks an identity per sinner and a starting order for all 12. */
-function BuildControl({ identities, onBuild, canOwned }: { identities: Identity[]; onBuild: (f: Focus, ownedOnly: boolean) => void; canOwned: boolean }) {
+function BuildControl({ identities, onBuild, canOwned, onOpenMyIdentities }: {
+  identities: Identity[]; onBuild: (f: Focus, ownedOnly: boolean) => void; canOwned: boolean; onOpenMyIdentities: () => void
+}) {
   const traits = useMemo(() => traitOptions(identities), [identities])
   const [focus, setFocus] = useState('')
   const [mine, setMine] = useState(true)
@@ -326,10 +328,16 @@ function BuildControl({ identities, onBuild, canOwned }: { identities: Identity[
           ))}
         </optgroup>
       </select>
-      {canOwned && (
+      {canOwned ? (
         <label className="build-mine" title="Only use identities you marked in My identities">
           <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> Only mine
         </label>
+      ) : (
+        // t12: nothing marked yet, so Build can't stick to what you own; say so instead of hiding it.
+        <span className="build-note small muted" title="You haven't marked any identities as owned, so Build picks from all of them">
+          From every identity ·{' '}
+          <button type="button" className="link-btn accent" onClick={onOpenMyIdentities}>mark yours →</button>
+        </span>
       )}
       <button className="btn small-btn" disabled={!parseFocus(focus)} onClick={() => { const f = parseFocus(focus); if (f) onBuild(f, ownedOnly) }}>
         Build

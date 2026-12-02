@@ -391,3 +391,39 @@ describe('sync problems: a specific message, Try again, and changes kept here un
     expect(sync.getState().status).toEqual({ kind: 'signed-out', error: undefined })
   })
 })
+
+describe('rapid repeated changes (t12)', () => {
+  const owned = 'limbussite.owned.v1'
+  async function signedIn() {
+    storage.setItem('limbussite.team.v1', team)
+    const e = await engine()
+    await e.sync.signIn()
+    await flush()
+    return e
+  }
+
+  it('ten quick taps send one save, with the last state', async () => {
+    const { writeStored } = await signedIn()
+    vi.useFakeTimers()
+    const before = fake.writes
+    for (let k = 1; k <= 10; k++) {
+      writeStored({ [owned]: JSON.stringify(Array.from({ length: k }, (_, i) => `g${i}`)) }, { asLocal: true })
+      await vi.advanceTimersByTimeAsync(80)
+    }
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(fake.writes - before).toBe(1)
+    expect(JSON.parse(fake.doc!.data[owned])).toHaveLength(10)
+  })
+
+  it('tapping something on and straight back off sends nothing', async () => {
+    const { writeStored } = await signedIn()
+    vi.useFakeTimers()
+    const before = fake.writes
+    const was = storage.getItem(owned)
+    writeStored({ [owned]: '["thrill"]' }, { asLocal: true })
+    await vi.advanceTimersByTimeAsync(100)
+    writeStored({ [owned]: was }, { asLocal: true })
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(fake.writes - before).toBe(0)
+  })
+})

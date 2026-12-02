@@ -7,6 +7,7 @@ import { HowToGet } from './HowToGet'
 import { GiftWhy } from './WhyRank'
 import type { ShopPrices } from '../lib/shopprices'
 import { Price } from './Price'
+import { BadPick } from './FeedbackDialog'
 
 interface Props {
   ranked: GiftScore[]
@@ -109,7 +110,7 @@ export function GiftList({ ranked, packsForGift, teamKeywords, packs, onOwn, gif
         </Empty>
       ) : (
         <ol className="cards">
-          {filtered.slice(0, shown).map((s) => {
+          {filtered.slice(0, shown).map((s, k) => {
             const v = judge?.(s)
             return (
               <li key={s.gift.id} className={['card', s.synergy && 'synergy'].filter(Boolean).join(' ')}>
@@ -138,7 +139,8 @@ export function GiftList({ ranked, packsForGift, teamKeywords, packs, onOwn, gif
                     ))}
                   </details>
                   {prices && s.gift.cost !== null && <Price list={s.gift.cost} pay={prices.gift(s.gift)!} />}
-                  <button className="btn" onClick={() => onOwn(s.gift.id)}>I got this</button>
+                  <BadPick giftId={s.gift.id} context={`Ranked #${k + 1} of ${filtered.length}${smart ? ` (${filterLabel(search!)})` : ''}${v ? `, ${VERDICT_TEXT[v.verdict]}` : ''}`} />
+                  <button className="btn" data-tap-once onClick={() => onOwn(s.gift.id)}>I got this</button>
                 </div>
               </li>
             )

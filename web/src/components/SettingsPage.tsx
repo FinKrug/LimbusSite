@@ -2,6 +2,8 @@ import type { ArtVariant } from '../lib/images'
 import { useSync } from '../lib/sync'
 import { timeAgo } from '../lib/transfer'
 import { ProblemNote } from './SyncPanel'
+import { isAdminEmail } from '../lib/cloud'
+import { FeedbackInbox } from './FeedbackInbox'
 
 /** Home › Settings: card art, your data (sign in, backups), and the first-time setup. */
 export function SettingsPage({ art, onArtChange, onOpenData, onSetup, onTour, dataNote, celebrate, onCelebrateChange, onPreviewCelebration }: {
@@ -22,7 +24,7 @@ export function SettingsPage({ art, onArtChange, onOpenData, onSetup, onTour, da
     switch (status.kind) {
       case 'unavailable': return 'Cloud sync isn\'t available in this copy of the site. You can still save and load backup files.'
       case 'signed-out': return 'Saved on this computer only. Sign in to keep your lineups, identities and runs on every computer.'
-      case 'working': return `${status.what}…`
+      case 'working': return status.what
       case 'ask': return 'This computer and your account both have data: pick which copy to keep.'
       case 'synced': return status.error
         ? `Signed in as ${status.user.name ?? status.user.email ?? 'you'}.`
@@ -72,6 +74,8 @@ export function SettingsPage({ art, onArtChange, onOpenData, onSetup, onTour, da
           <button className="btn" onClick={onTour}>Take the tour</button>
         </div>
       </section>
+
+      {status.kind === 'synced' && isAdminEmail(status.user.email) && <FeedbackInbox />}
 
       <p className="muted small settings-data">{dataNote}</p>
     </div>
