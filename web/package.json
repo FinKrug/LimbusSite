@@ -4,8 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/copy-ocr.mjs",
     "dev": "vite",
     "dev:lan": "vite --host",
+    "prebuild": "node scripts/copy-ocr.mjs",
     "build": "tsc -b && vite build",
     "build:single": "npm run build && node scripts/single-file.mjs",
     "lint": "oxlint",
@@ -14,9 +16,11 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
     "firebase": "^13.1.0",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",

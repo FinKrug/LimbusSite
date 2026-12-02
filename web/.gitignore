@@ -25,3 +25,6 @@ dist-ssr
 
 # Cloudflare wrangler (pages dev)
 .wrangler
+
+# Text reader for identity names, copied from node_modules (scripts/copy-ocr.mjs)
+public/ocr/

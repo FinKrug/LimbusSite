@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import atlasMeta from '../data/identity_art.json'
 import { gameData } from './data'
 import {
-  findCardGrid, identitiesFound, readIdentityAtlas, readIdentityScreenshot, type IdentityAtlasMeta,
+  confidenceOf, findCardGrid, identitiesFound, readIdentityAtlas, readIdentityScreenshot, type IdentityAtlasMeta,
 } from './idscreenshot'
 import { readPng } from './__fixtures__/readpng'
 
@@ -64,6 +64,62 @@ describe('identity screenshot import', () => {
     const kept = matches.filter((m) => m.confidence !== 'unsure')
     expect(kept.map((m) => m.candidates[0].id)).toEqual(SCROLLED)
     expect(kept.every((m) => m.confidence === 'sure')).toBe(true)
+  })
+
+  // The team screen (Teams › Identities), from Finley's screenshots of 2026-12-02 at 1600 px wide
+  // (256 colours to keep the fixtures small): a sidebar on the left, a bar across the top that
+  // cards scroll under, red and gold frames, dimmed SELECTED base cards.
+  it('team screen: dimmed SELECTED base cards and gold cards', () => {
+    const matches = readIdentityScreenshot(fixture('team-selected.png'), refs)
+    const sinners = ['yi-sang', 'faust', 'don-quixote', 'ryoshu', 'meursault', 'hong-lu', 'heathcliff', 'ishmael', 'rodion', 'sinclair', 'outis', 'gregor']
+    expect(matches.map((m) => m.candidates[0].id)).toEqual([
+      ...sinners.map((s) => `lcb-sinner-${s}`),
+      'dawn-office-fixer-faust', 'dawn-office-rep-gregor', 'the-house-of-spiders-the-thumb-apprentice-heathcliff',
+      'the-house-of-spiders-the-thumb-nursefather-rodion', 'the-house-of-spiders-the-ring-apprentice-faust',
+      'the-house-of-spiders-the-ring-nursefather-hong-lu', 'lce-e-g-o-aedd-gregor', 'heishou-pack-wei-branch-don-quixote',
+      'heishou-pack-you-branch-adept-heathcliff', 'heishou-pack-wu-branch-adept-yi-sang', 'heishou-pack-you-branch-sinclair',
+      'the-lord-of-hongyuan-hong-lu',
+    ])
+    expect(matches.every((m) => m.confidence === 'sure' && m.via === 'art')).toBe(true)
+  })
+
+  it('team screen: a row under the top bar is left to its name, a row cut off below is never "sure"', () => {
+    const matches = readIdentityScreenshot(fixture('team-scrolled.png'), refs)
+    const top = matches.slice(0, 6), whole = matches.slice(6, 24), bottom = matches.slice(24)
+    expect(top.every((m) => m.nameShows && m.via === 'partial' && !m.candidates.length)).toBe(true)
+    expect(whole.map((m) => m.candidates[0].id)).toEqual([
+      't-corp-class-3-vdcu-staff-outis', 'lobotomy-e-g-o-in-the-name-of-love-and-hate-don-quixote',
+      'lobotomy-e-g-o-the-sword-sharpened-with-tears-rodion', 'the-thumb-east-capo-iiii-meursault', 'family-hierarch-candidate-ishmael',
+      'heishou-pack-mao-branch-adept-faust', 'heishou-pack-si-branch-rodion', 'heishou-pack-si-branch-gregor',
+      'heishou-pack-mao-branch-ryoshu', 'heishou-pack-mao-branch-outis', 'cinq-assoc-west-section-3-meursault',
+      'zwei-assoc-west-section-3-ishmael', 't-corp-class-3-collection-staff-don-quixote', 'district-20-yurodivy-hong-lu',
+      'dawn-office-fixer-sinclair', 'lobotomy-e-g-o-faint-aroma-solitude-ryoshu', 'jeong-s-office-rep-ishmael',
+      'the-thumb-east-soldato-ii-sinclair',
+    ])
+    expect(whole.every((m) => m.confidence === 'sure')).toBe(true)
+    // Only the top fifth of the last row shows: kept for review, never picked on its own.
+    expect(bottom).toHaveLength(6)
+    expect(bottom.every((m) => m.via === 'partial' && m.confidence === 'unsure')).toBe(true)
+  })
+
+  it('team screen: red frames, a short last row (no empty slots reported), names under the top bar', () => {
+    const matches = readIdentityScreenshot(fixture('team-cut-top.png'), refs)
+    expect(matches).toHaveLength(20)
+    expect(matches.slice(0, 6).every((m) => m.nameShows)).toBe(true)
+    expect(identitiesFound(matches)).toEqual([
+      'the-one-who-grips-faust', 'n-corp-gro-hammer-meursault', 'n-corp-mittelhammer-rodion', 'seven-assoc-south-section-6-yi-sang',
+      'w-corp-l2-cleanup-agent-faust', 'lobotomy-corp-remnant-faust', 'seven-assoc-south-section-6-ryoshu',
+      'w-corp-l2-cleanup-agent-meursault', 'tingtang-gang-gangleader-hong-lu', 'shi-assoc-south-section-5-heathcliff',
+      'lccb-assistant-manager-rodion', 'zwei-assoc-south-section-6-sinclair', 'los-mariachis-jefe-sinclair', 'g-corp-head-manager-outis',
+    ])
+  })
+
+  it('part of a card is never sure, and only "check" with most of it showing', () => {
+    const c = [{ score: 0.95 }, { score: 0.6 }]
+    expect(confidenceOf(c, 1)).toBe('sure')
+    expect(confidenceOf(c, 0.8)).toBe('check')
+    expect(confidenceOf(c, 0.5)).toBe('unsure')
+    expect(confidenceOf([{ score: 0.82 }, { score: 0.64 }], 0.8)).toBe('unsure')
   })
 
   it('finds nothing in a picture without cards', () => {

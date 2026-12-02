@@ -5,6 +5,7 @@ import { shortName } from '../lib/format'
 import {
   readIdentityAtlas, readIdentityScreenshot, type CardMatch, type IdentityAtlasMeta, type IdentityRef,
 } from '../lib/idscreenshot'
+import { readNames, type Recognize } from '../lib/idocr'
 import type { Pixels } from '../lib/screenshot'
 import type { Identity } from '../lib/types'
 
@@ -14,12 +15,16 @@ interface Found {
   crop: { x: number; y: number; w: number; h: number }
   candidates: { id: string; score: number }[]
   confidence: 'sure' | 'check' | 'unsure'
+  /** Identities: read from the art, part of the art, or the name. */
+  via?: 'art' | 'partial' | 'name'
 }
 
 interface Shot {
   key: number
   name: string
   status: 'reading' | 'done' | 'error'
+  /** What it's doing while reading ("Reading names…"). */
+  progress?: string
   error?: string
   matches: Found[]
   /** A small picture of each card, for checking the match. */
@@ -66,10 +71,58 @@ function loadEgoRefs(): Promise<EgoRef[]> {
   return egoRefs
 }
 
-async function readIdentities(pixels: Pixels): Promise<Found[]> {
+let ocr: Promise<Recognize> | null = null
+
+/**
+ * The text reader for identity names (lib/idocr.ts): tesseract.js, with its engine and English
+ * data served from /ocr/ (copied there by scripts/copy-ocr.mjs). Loaded the first time a
+ * screenshot has a card that needs its name read; the browser keeps the language data after that.
+ */
+function loadOcr(): Promise<Recognize> {
+  ocr ??= (async () => {
+    const { createWorker, PSM } = await import('tesseract.js')
+    const base = new URL('ocr/', document.baseURI).href
+    const worker = await createWorker('eng', 1, {
+      workerPath: `${base}worker.min.js`, corePath: base, langPath: base.replace(/\/$/, ''), gzip: true,
+    })
+    await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK })
+    return async (crop: Pixels) => {
+      const c = document.createElement('canvas')
+      c.width = crop.width
+      c.height = crop.height
+      c.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(crop.data), crop.width, crop.height), 0, 0)
+      return (await worker.recognize(c)).data.text
+    }
+  })()
+  ocr.catch(() => { ocr = null })
+  return ocr
+}
+
+/** The part of a card to show next to its match: the art, or the name if that's what was read. */
+function cropFor(m: CardMatch): Found['crop'] {
+  const [s0, s1] = m.seen
+  if (m.via === 'name') {
+    const y = Math.max(s0, m.frame.y + 0.5 * m.frame.h), y1 = Math.min(s1, m.frame.y + m.frame.h)
+    return { x: m.box.x, y, w: m.box.w, h: Math.max(1, y1 - y) }
+  }
+  const y = Math.max(s0, m.box.y + 0.05 * m.box.h), y1 = Math.min(s1, y + 0.45 * m.box.h)
+  return { x: m.box.x, y, w: m.box.w, h: Math.max(1, y1 - y) }
+}
+
+async function readIdentities(pixels: Pixels, identities: Identity[], progress: (text: string) => void): Promise<Found[]> {
   const refs = await loadIdentityRefs()
-  return readIdentityScreenshot(pixels, refs).map((m: CardMatch) => ({
-    crop: { x: m.box.x, y: m.box.y + 0.05 * m.box.h, w: m.box.w, h: 0.45 * m.box.h }, candidates: m.candidates, confidence: m.confidence,
+  let matches = readIdentityScreenshot(pixels, refs)
+  // Cards whose art doesn't settle it but whose name shows (cut off by the top bar, say): read the name.
+  if (matches.some((m) => m.nameShows)) {
+    progress(ocr ? 'Reading names…' : 'Reading names… (the first time, this loads the text reader: about 7 MB)')
+    try {
+      matches = await readNames(pixels, matches, identities, await loadOcr())
+    } catch {
+      // No text reader (offline, or the downloaded copy of the site): the art's answers stand.
+    }
+  }
+  return matches.filter((m) => m.candidates.length).map((m: CardMatch) => ({
+    crop: cropFor(m), candidates: m.candidates, confidence: m.confidence, via: m.via,
   }))
 }
 
@@ -95,13 +148,16 @@ async function readImage(file: Blob): Promise<{ pixels: Pixels; canvas: HTMLCanv
   return { pixels: { data: d.data, width: d.width, height: d.height }, canvas }
 }
 
-/** The part of the card that was compared, roughly, 48 x 64. */
+/** The part of the card that was compared (or its name), fitted into 48 x 64. */
 function cropOf(canvas: HTMLCanvasElement, m: Found): string {
   const { x, y, w, h } = m.crop
   const c = document.createElement('canvas')
   c.width = 48
   c.height = 64
-  c.getContext('2d')!.drawImage(canvas, x, y, w, h, 0, 0, 48, 64)
+  const g = c.getContext('2d')!
+  const k = Math.min(48 / w, 64 / h)
+  const dw = w * k, dh = h * k
+  g.drawImage(canvas, x, y, w, h, (48 - dw) / 2, (64 - dh) / 2, dw, dh)
   return c.toDataURL('image/png')
 }
 
@@ -110,14 +166,15 @@ export function IdentityImport({ identities, owned, onAdd, startOpen }: {
   identities: Identity[]; owned: ReadonlySet<string>; onAdd: (ids: string[]) => void; startOpen?: boolean
 }) {
   const byId = useMemo(() => new Map(identities.map((i) => [i.id, i])), [identities])
+  const read = useCallback((pixels: Pixels, progress: (text: string) => void) => readIdentities(pixels, identities, progress), [identities])
   return (
-    <ScreenshotImport owned={owned} onAdd={onAdd} startOpen={startOpen} read={readIdentities}
+    <ScreenshotImport owned={owned} onAdd={onAdd} startOpen={startOpen} read={read}
       noun={['identity', 'identities']} pitch="screenshot your identity list in the game"
       steps={<>
-        <li>In the game, open <b>Sinners › Identities</b>, pick <b>ALL</b> on the left, and tick <b>Obtained</b> at the top right.</li>
-        <li>Take a screenshot, scroll down, and take another until you reach the end. Overlapping is fine.</li>
+        <li>In the game, open <b>Sinners › Identities</b> (or a team's identity list), pick <b>ALL</b> on the left, and tick <b>Obtained</b> at the top right.</li>
+        <li>Take a screenshot, scroll down, and take another until you reach the end. Overlapping is fine, and so are cards cut off at the top or bottom: they're read from what shows, or from their name.</li>
       </>}
-      notFound="No identity cards found. Use the Sinners › Identities screen (not the team screen) and keep whole cards in the screenshot."
+      notFound="No identity cards found. Use the Sinners › Identities screen or a team's identity list, with the cards filling most of the screenshot."
       label={(id) => { const i = byId.get(id); return i ? <>{shortName(i)} <span className="muted">{i.sinner}</span></> : null }}
       optionLabel={(id) => byId.get(id)?.name ?? id} />
   )
@@ -150,7 +207,7 @@ function ScreenshotImport({ owned, onAdd, startOpen = false, read, noun, pitch, 
   owned: ReadonlySet<string>
   onAdd: (ids: string[]) => void
   startOpen?: boolean
-  read: (pixels: Pixels) => Promise<Found[]>
+  read: (pixels: Pixels, progress: (text: string) => void) => Promise<Found[]>
   /** ['identity', 'identities'] */
   noun: [string, string]
   pitch: string
@@ -179,7 +236,7 @@ function ScreenshotImport({ owned, onAdd, startOpen = false, read, noun, pitch, 
       try {
         const { pixels, canvas } = await readImage(file)
         await nextFrame()
-        const matches = await read(pixels)
+        const matches = await read(pixels, (progress) => setShots((s) => s.map((x) => (x.key === key ? { ...x, progress } : x))))
         const crops = matches.map((m) => cropOf(canvas, m))
         setShots((s) => s.map((x) => (x.key === key ? { ...x, status: 'done', matches, crops } : x)))
         setPicks((p) => {
@@ -252,7 +309,7 @@ function ScreenshotImport({ owned, onAdd, startOpen = false, read, noun, pitch, 
             <b>Screenshot {si + 1}</b> <span className="muted small">{s.name}</span>
             <button className="link-btn" onClick={() => setShots((x) => x.filter((y) => y.key !== s.key))}>Remove</button>
           </div>
-          {s.status === 'reading' && <p className="muted small">Reading…</p>}
+          {s.status === 'reading' && <p className="muted small">{s.progress ?? 'Reading…'}</p>}
           {s.status === 'error' && <p className="reason reason-bad small">Couldn't read this image: {s.error}</p>}
           {s.status === 'done' && s.matches.length === 0 && (
             <p className="reason reason-bad small">{notFound}</p>
@@ -270,6 +327,8 @@ function ScreenshotImport({ owned, onAdd, startOpen = false, read, noun, pitch, 
                       <div className="import-top">
                         {name ? <span className="idimport-name">{name}</span> : <span className="muted">Left out</span>}
                         {m.confidence === 'check' && <span className="pill pill-check">Check this</span>}
+                        {m.via === 'name' && <span className="tag" title="Most of this card was hidden, so it was read from the name on it">Read from its name</span>}
+                        {m.via === 'partial' && <span className="tag" title="Part of this card was cut off; it was matched on what shows">Part of the card</span>}
                         {pick && owned.has(pick) && <span className="muted small">Already marked</span>}
                       </div>
                       <select value={pick ?? ''} aria-label={`Which ${noun[0]} is this?`}
