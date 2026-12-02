@@ -17783,7 +17783,7 @@
     "affinities": [],
     "affinity_bonus": [],
     "team_gate": false,
-    "effect": "Turn Start: If an Identity has Substituted in, the said Identity heals 10 SP and gains 2 Attack Power Up, 2 2 Clash Power Up, and gains 1 E.G.O resource for each one of their Skills 1, 2, and 3",
+    "effect": "Turn Start: If an Identity has Substituted in, the said Identity heals 10 SP and gains 2 Attack Power Up, 2 Clash Power Up, and gains 1 E.G.O resource for each one of their Skills 1, 2, and 3",
     "max_level": 0,
     "upgrades": [],
     "pools": [
