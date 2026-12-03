@@ -37,18 +37,39 @@ describe('identity names', () => {
   })
 
   it('a unique title read clearly is sure; a shared one is left for you to pick', () => {
-    expect(withName(card(), 'The Lord\nof Hongyuan', index)).toMatchObject({ via: 'name', confidence: 'sure', candidates: [{ id: 'the-lord-of-hongyuan-hong-lu' }] })
+    const lord = withName(card(), 'The Lord\nof Hongyuan', index)
+    expect(lord).toMatchObject({ via: 'name', confidence: 'sure' })
+    expect(lord.candidates[0].id).toBe('the-lord-of-hongyuan-hong-lu')
     const shared = withName(card(), 'N Corp.\nMittelhammer', index)
     expect(shared.confidence).toBe('unsure')
-    expect(shared.candidates.map((c) => c.id).sort()).toEqual(['n-corp-mittelhammer-don-quixote', 'n-corp-mittelhammer-rodion'])
+    expect(shared.candidates.slice(0, 2).map((c) => c.id).sort()).toEqual(['n-corp-mittelhammer-don-quixote', 'n-corp-mittelhammer-rodion'])
     // Nothing readable: the card stays as it was.
     expect(withName(card(), '', index)).toMatchObject({ via: 'partial', candidates: [] })
   })
 
   it("a shared title is settled by the sinner's icon when it shows", () => {
     const sinnerOf = new Map(gameData.identities.map((i) => [i.id, i.sinner as string]))
-    expect(withName(card({ sinner: 'Rodion' }), 'N Corp.\nMittelhammer', index, sinnerOf))
-      .toMatchObject({ confidence: 'sure', candidates: [{ id: 'n-corp-mittelhammer-rodion' }] })
+    const named = withName(card({ sinner: 'Rodion' }), 'N Corp.\nMittelhammer', index, sinnerOf)
+    expect(named.confidence).toBe('sure')
+    expect(named.candidates.every((c) => sinnerOf.get(c.id) === 'Rodion')).toBe(true)
+    expect(named.candidates[0].id).toBe('n-corp-mittelhammer-rodion')
+  })
+
+  it('a misread name still offers the titles it nearly read', () => {
+    // Only "Edgar Family" came out: the heir reads closest, but the butler is offered too.
+    const m = withName(card(), 'Edgar Family', index)
+    expect(m.candidates.map((c) => c.id)).toEqual(expect.arrayContaining(['edgar-family-heir-gregor', 'edgar-family-butler-ishmael']))
+    expect(m.confidence).not.toBe('sure')
+  })
+
+  it("the frame's colour rules out the other rarity", () => {
+    const rarityOf = new Map(gameData.identities.flatMap((i) => (i.rarity == null ? [] : [[i.id, i.rarity] as const])))
+    // A red frame: 2-star, so the butler (2) and not the heir (3).
+    const red = withName(card({ tier: 'red' }), 'Edgar Family', index, undefined, rarityOf)
+    expect(red.candidates[0].id).toBe('edgar-family-butler-ishmael')
+    expect(red.candidates.every((c) => rarityOf.get(c.id)! <= 2)).toBe(true)
+    const gold = withName(card({ tier: 'gold' }), 'Edgar Family', index, undefined, rarityOf)
+    expect(gold.candidates.some((c) => c.id === 'edgar-family-butler-ishmael')).toBe(false)
   })
 
   it('a shared title is settled by the other cards in the screenshot', () => {

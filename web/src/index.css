@@ -1716,6 +1716,15 @@ html.drag-scrolling, html.drag-scrolling * { cursor: grabbing !important; user-s
 .idimport-group > p { margin: 0; }
 details.idimport-group > summary { cursor: pointer; font-size: 14px; }
 details.idimport-group[open] > summary { margin-bottom: 4px; }
+.idimport-thumb { padding: 0; border: 0; background: none; border-radius: 6px; cursor: zoom-in; line-height: 0; }
+.idimport-thumb:hover .import-crop, .idimport-thumb:focus-visible .import-crop { outline: 2px solid var(--accent); outline-offset: 1px; }
+.idzoom-body { display: grid; gap: 12px; }
+.idzoom-pics { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 16px; }
+.idzoom-pics figure { margin: 0; display: grid; gap: 4px; justify-items: center; }
+.idzoom-shot { max-width: min(100%, 480px); max-height: 60vh; border-radius: 8px; }
+.idzoom-art { width: min(240px, 60vw); max-height: 60vh; object-fit: contain; border-radius: 8px; }
+.idzoom-body select { width: 100%; }
+.idzoom-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .idimport-apply { position: sticky; bottom: 96px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 12px; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgb(0 0 0 / 0.5); }
 .idimport-apply .btn { order: -1; }
 .idimport-apply p { margin: 0; flex: 1 1 300px; }

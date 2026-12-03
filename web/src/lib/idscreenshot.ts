@@ -375,6 +375,8 @@ export interface CardMatch {
   frame: { y: number; h: number }
   /** Whose card it is, from the sinner icon in its corner (lib/sinnericon.ts), when that's clear. */
   sinner?: string
+  /** The frame's colour, when it's clear: red for a 2-star (00) identity, gold for a 3-star (000) one. */
+  tier?: FrameTier
   /** For a name several sinners share: how well the name read, as if it were one sinner's (lib/idocr.ts). */
   nameConfidence?: 'sure' | 'check' | 'unsure'
 }
@@ -490,13 +492,21 @@ export function readIdentityScreenshot(img: Pixels, refs: IdentityRef[], icons?:
     for (const x of grid.lefts) {
       if (!hasCard(img, x, grid.width, s0, s1)) continue
       const box = { x, y: t - (artH - grid.height) / 2, w: grid.width, h: artH }
-      const art = matchCard(img, box, refs, 5, [s0, s1])
+      // The frame's colour rules out the other rarity.
+      let tier = icons?.rarityOf ? frameTier(img, x, grid.width, t, grid.height, [s0, s1]) : null
+      const fits = (r: { id: string }) => tierFits(tier, icons?.rarityOf?.get(r.id))
+      let art = matchCard(img, box, refs, 5, [s0, s1])
+      if (tier) {
+        // The art is sure of an identity the colour rules out: the colour was misread (a glow).
+        if (art.candidates[0] && confidenceOf(art.candidates, art.share) === 'sure' && !fits(art.candidates[0])) tier = null
+        else art = matchCard(img, box, refs.filter(fits), 5, [s0, s1])
+      }
       let { candidates, share } = art
       let confidence = candidates.length ? confidenceOf(candidates, share) : 'unsure'
       // The sinner's icon in the corner, if it shows: only that sinner's identities are compared.
       const icon = icons ? readSinnerIcon(img, x, grid.width, t, [s0, s1], icons.refs) : null
       const sinner = icon?.sure ? icon.sinner : undefined
-      const mine = sinner ? bySinner.get(sinner) : undefined
+      const mine = sinner ? bySinner.get(sinner)?.filter(fits) : undefined
       if (sinner && mine?.length) {
         const own = matchCard(img, box, mine, 5, [s0, s1], 0.1)
         if (own.candidates.length) {
@@ -510,15 +520,66 @@ export function readIdentityScreenshot(img: Pixels, refs: IdentityRef[], icons?:
       if (!candidates.length && !nameShows) continue
       out.push({
         box, seen: [s0, s1], candidates, confidence, via: share >= 0.95 ? 'art' : 'partial',
-        nameShows: nameShows && confidence !== 'sure', frame: { y: t, h: grid.height }, ...(sinner ? { sinner } : {}),
+        nameShows: nameShows && confidence !== 'sure', frame: { y: t, h: grid.height }, ...(sinner ? { sinner } : {}), ...(tier ? { tier } : {}),
       })
     }
   }
   return out
 }
 
-/** Reads the sinner icon (lib/sinnericon.ts): the references, and whose each identity is. */
-export interface IconReader { refs: IconRefs[]; sinnerOf: ReadonlyMap<string, string> }
+/**
+ * Reads the sinner icon (lib/sinnericon.ts): the references, and whose each identity is; and,
+ * with `rarityOf` (each identity's stars), the frame's colour.
+ */
+export interface IconReader { refs: IconRefs[]; sinnerOf: ReadonlyMap<string, string>; rarityOf?: ReadonlyMap<string, number> }
+
+export type FrameTier = 'red' | 'gold'
+
+/** Whether an identity with `rarity` stars can have this frame: red is 2-star (or the 1-star base cards), gold not 2-star. */
+export function tierFits(tier: FrameTier | null | undefined, rarity: number | undefined): boolean {
+  if (!tier || rarity === undefined) return true
+  return tier === 'red' ? rarity <= 2 : rarity !== 2
+}
+
+/**
+ * The colour of a card's frame, from its left and right edges: red (2-star) or gold (3-star).
+ * Null when it can't be told: the red frame round a card picked for the team (SELECTED), or the
+ * orange glow round the one under the cursor, hide it. Measured as green / red of the brightest
+ * frame pixels: about 0.25 for red frames, 0.64-0.9 for gold, 0.01 for SELECTED and 0.57-0.6
+ * for the glow (Finley's screenshots, 2026-12-03).
+ */
+export function frameTier(img: Pixels, x: number, w: number, frameY: number, frameH: number, seen: [number, number]): FrameTier | null {
+  const m = frameRatio(img, x, w, frameY, frameH, seen)
+  return m === null ? null : m >= TIER.red[0] && m <= TIER.red[1] ? 'red' : m >= TIER.gold ? 'gold' : null
+}
+
+/** Green / red of a frame: red frames' range, and where gold ones start. */
+export const TIER = { red: [0.15, 0.38], gold: 0.63 }
+
+/** The median green / red of the brightest frame pixels on a card's left and right edges (null: too few). */
+export function frameRatio(img: Pixels, x: number, w: number, frameY: number, frameH: number, seen: [number, number]): number | null {
+  const { data, width, height } = img
+  const c = px(img)
+  const y0 = Math.max(0, Math.round(Math.max(seen[0], frameY + 0.15 * frameH)))
+  const y1 = Math.min(height, Math.round(Math.min(seen[1], frameY + 0.95 * frameH)))
+  if (y1 - y0 < 0.08 * frameH) return null
+  const bright: number[] = [], ratio: number[] = []
+  for (const [a, b] of [[x - 0.03 * w, x + 0.03 * w], [x + 0.97 * w, x + 1.03 * w]]) {
+    const xa = Math.max(0, Math.round(a)), xb = Math.min(width, Math.round(b))
+    for (let y = y0; y < y1; y++) {
+      for (let xx = xa; xx < xb; xx++) {
+        const p = (y * width + xx) * c
+        const r = data[p], g = data[p + 1], bl = data[p + 2]
+        const mx = Math.max(r, g, bl), mn = Math.min(r, g, bl)
+        if (mx > 90 && (mx - mn) / mx > 0.45 && r >= g && g >= bl - 10) { bright.push(mx); ratio.push(g / r) }
+      }
+    }
+  }
+  if (bright.length < 20) return null
+  const cut = [...bright].sort((p, q) => p - q)[Math.floor(bright.length * 0.8)]
+  const top = ratio.filter((_, i) => bright[i] >= cut).sort((p, q) => p - q)
+  return top[Math.floor(top.length / 2)]
+}
 
 /** The identities to add: every card kept (not unsure), once each. */
 export function identitiesFound(matches: CardMatch[]): string[] {

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import atlasMeta from '../data/identity_art.json'
 import { gameData } from './data'
 import {
-  confidenceOf, confidenceWithSinner, findCardGrid, identitiesFound, readIdentityAtlas, readIdentityScreenshot, type IdentityAtlasMeta,
+  confidenceOf, confidenceWithSinner, findCardGrid, frameTier, tierFits, identitiesFound, readIdentityAtlas, readIdentityScreenshot, type IdentityAtlasMeta,
 } from './idscreenshot'
 import icons from '../data/sinner_icons.json'
 import { iconRefs, type SinnerIcons } from './sinnericon'
@@ -129,6 +129,25 @@ describe('identity screenshot import', () => {
     expect(bottom.every((m) => m.confidence !== 'sure' && m.candidates.every((c) => reader.sinnerOf.get(c.id) === m.sinner))).toBe(true)
     // The row under the top bar: no icon to read.
     expect(matches.slice(0, 6).every((m) => !m.sinner)).toBe(true)
+  })
+
+  it("the frame's colour tells 2-star (red) from 3-star (gold), and is never wrong", () => {
+    const rarityOf = new Map(gameData.identities.flatMap((i) => (i.rarity == null ? [] : [[i.id, i.rarity] as const])))
+    const counts = { red: 0, gold: 0, none: 0 }
+    for (const name of ['team-selected.png', 'team-scrolled.png', 'team-cut-top.png', 'identities-selected.png', 'identities-scrolled.png']) {
+      const img = fixture(name)
+      for (const m of readIdentityScreenshot(img, refs)) {
+        if (m.confidence !== 'sure') continue
+        const tier = frameTier(img, m.box.x, m.box.w, m.frame.y, m.frame.h, m.seen)
+        counts[tier ?? 'none']++
+        expect(tierFits(tier, rarityOf.get(m.candidates[0].id))).toBe(true)
+      }
+    }
+    expect(counts.red).toBeGreaterThan(10)
+    expect(counts.gold).toBeGreaterThan(50)
+    // The card under the cursor glows orange; the art still wins (Shi Assoc. is 2-star).
+    const reader = { refs: iconRefs(icons as SinnerIcons), sinnerOf: new Map(gameData.identities.map((i) => [i.id, i.sinner as string])), rarityOf }
+    expect(identitiesFound(readIdentityScreenshot(fixture('team-cut-top.png'), refs, reader))).toContain('shi-assoc-south-section-5-heathcliff')
   })
 
   it('knowing the sinner, part of a card can be enough', () => {

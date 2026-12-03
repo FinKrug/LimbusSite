@@ -11,7 +11,7 @@
  * Mao Branch") give one candidate per sinner, narrowed by the art where part of it shows.
  */
 import { shortName } from './format'
-import { confidenceOf, type CardMatch } from './idscreenshot'
+import { confidenceOf, tierFits, type CardMatch } from './idscreenshot'
 import type { Pixels } from './screenshot'
 import type { Identity } from './types'
 
@@ -156,12 +156,11 @@ export function matchTitle(ocr: string, index: Map<string, { title: string; ids:
  * help.
  */
 export function withName(m: CardMatch, ocr: string, index: Map<string, { title: string; ids: string[] }>,
-  sinnerOf?: ReadonlyMap<string, string>): CardMatch {
+  sinnerOf?: ReadonlyMap<string, string>, rarityOf?: ReadonlyMap<string, number>): CardMatch {
   let titles = matchTitle(ocr, index)
-  // The sinner's icon showed: only their identities' titles.
-  if (m.sinner && sinnerOf) {
-    titles = titles.map((t) => ({ ...t, ids: t.ids.filter((id) => sinnerOf.get(id) === m.sinner) })).filter((t) => t.ids.length)
-  }
+  // The sinner's icon showed: only their identities' titles. The frame's colour: only that rarity's.
+  const fits = (id: string) => (!m.sinner || !sinnerOf || sinnerOf.get(id) === m.sinner) && tierFits(m.tier, rarityOf?.get(id))
+  titles = titles.map((t) => ({ ...t, ids: t.ids.filter(fits) })).filter((t) => t.ids.length)
   if (!titles.length) return m
   const best = titles[0]
   // A whole-card art match that disagrees with a weak name read: keep the art.
@@ -170,10 +169,11 @@ export function withName(m: CardMatch, ocr: string, index: Map<string, { title: 
   const ids = [...best.ids].sort((a, b) => (art.get(b) ?? -1) - (art.get(a) ?? -1))
   // Score: how well the name reads, plus a little for the art where it was compared.
   const candidates = ids.map((id) => ({ id, score: Math.min(1, best.similarity * 0.9 + 0.1 * Math.max(0, art.get(id) ?? 0)) }))
-  // Other titles that read almost as well come after, so they can be picked.
-  for (const t of titles.slice(1, 4)) {
-    if (best.similarity - t.similarity > 0.08) break
-    for (const id of t.ids) if (!candidates.some((c) => c.id === id)) candidates.push({ id, score: t.similarity * 0.9 })
+  // The next titles come after, so they can be picked if the name was misread (part of
+  // "Edgar Family Butler" read as "Edgar Family Heir", say): any that read half as well.
+  const others = matchTitle(ocr, index, 0.5).map((t) => ({ ...t, ids: t.ids.filter(fits) })).filter((t) => t.ids.length && t.title !== best.title)
+  for (const t of others) {
+    for (const id of t.ids) if (candidates.length < 6 && !candidates.some((c) => c.id === id)) candidates.push({ id, score: t.similarity * 0.9 })
   }
   let confidence: CardMatch['confidence']
   // How far ahead of the next-best other title it reads.
@@ -190,7 +190,7 @@ export function withName(m: CardMatch, ocr: string, index: Map<string, { title: 
     const byArt = scored.length >= 2 ? confidenceOf(scored, 1) : 'unsure'
     confidence = byArt === 'sure' && best.similarity >= 0.85 ? 'sure' : byArt !== 'unsure' && best.similarity >= 0.78 ? 'check' : 'unsure'
   }
-  return { ...m, candidates: candidates.slice(0, 5), confidence, via: 'name', nameConfidence }
+  return { ...m, candidates: candidates.slice(0, 6), confidence, via: 'name', nameConfidence }
 }
 
 /**
@@ -232,12 +232,13 @@ export function settleShared(matches: CardMatch[]): CardMatch[] {
 export async function readNames(img: Pixels, matches: CardMatch[], identities: Identity[], recognize: Recognize): Promise<CardMatch[]> {
   const index = titleIndex(identities)
   const sinnerOf = new Map(identities.map((i) => [i.id, i.sinner as string]))
+  const rarityOf = new Map(identities.flatMap((i) => (i.rarity == null ? [] : [[i.id, i.rarity] as const])))
   const out: CardMatch[] = []
   for (const m of matches) {
     if (!m.nameShows) { out.push(m); continue }
     try {
       const text = await recognize(nameCrop(img, m.box.x, m.box.w, m.frame.y, m.frame.h, m.seen))
-      out.push(withName(m, text, index, sinnerOf))
+      out.push(withName(m, text, index, sinnerOf, rarityOf))
     } catch {
       out.push(m)
     }
