@@ -28,6 +28,8 @@ export function MyIdentitiesTab({ identities, stored, onChange, art, onOpenData,
 }) {
   const [query, setQuery] = useState('')
   const [show, setShow] = useState<Show>('all')
+  // "Clear all": asked first, then undoable until something else changes.
+  const [clearing, setClearing] = useState<'ask' | { undo: string[] } | null>(null)
   const owned = useMemo(() => ownedIdentitySet(stored, identities), [stored, identities])
   const groups = useMemo(() => groupBySinner(identities, owned, shortName), [identities, owned])
   const marked = hasMarkedIdentities(stored, identities)
@@ -40,8 +42,10 @@ export function MyIdentitiesTab({ identities, stored, onChange, art, onOpenData,
       && (show === 'all' || (show === 'owned') === owned.has(i.id))),
   })).filter((g) => g.shown.length > 0)
 
-  const toggle = (i: Identity) => onChange(setOwned(stored, i.id, !owned.has(i.id), identities))
-  const setAll = (s: Sinner, own: boolean) => onChange(setSinnerOwned(stored, s, own, identities))
+  // Any other change ends the chance to undo "Clear all".
+  const change = (ids: string[]) => { setClearing(null); onChange(ids) }
+  const toggle = (i: Identity) => change(setOwned(stored, i.id, !owned.has(i.id), identities))
+  const setAll = (s: Sinner, own: boolean) => change(setSinnerOwned(stored, s, own, identities))
 
   return (
     <div className="myids">
@@ -51,13 +55,30 @@ export function MyIdentitiesTab({ identities, stored, onChange, art, onOpenData,
         </p>
         <SaveStatus onOpenData={onOpenData} />
       </div>
+      <div className="myids-clear" role="status">
+        {clearing === 'ask' ? (
+          <>
+            <span>Unmark all {stored.length} you marked? The base LCB Sinners stay.</span>
+            <button className="chip-btn danger" onClick={() => { setClearing({ undo: stored }); onChange([]) }}>Clear all</button>
+            <button className="chip-btn" onClick={() => setClearing(null)}>Cancel</button>
+          </>
+        ) : clearing ? (
+          <>
+            <span className="muted">Cleared.</span>
+            <button className="chip-btn" onClick={() => { onChange(clearing.undo); setClearing(null) }}>Undo</button>
+          </>
+        ) : (
+          <button className="chip-btn" disabled={!marked} onClick={() => setClearing('ask')}
+            title="Unmark every identity you marked (the base ones stay)">Clear all identities</button>
+        )}
+      </div>
       {!marked && (
         <p className="hint myids-hint">
           Tap every identity you have. The 12 base LCB Sinner identities come with the game, so they're already marked.
         </p>
       )}
       <IdentityImport identities={identities} owned={owned} startOpen={importOpen}
-        onAdd={(ids) => onChange(normalizeOwned([...stored, ...ids], identities))} />
+        onAdd={(ids) => change(normalizeOwned([...stored, ...ids], identities))} />
       <div className="myids-tools">
         <input type="search" placeholder="Search identities or affiliations…" value={query} onChange={(e) => setQuery(e.target.value)}
           aria-label="Search identities" />

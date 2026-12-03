@@ -157,6 +157,21 @@ describe('identity screenshot import', () => {
     expect(confidenceWithSinner([{ score: 0.95 }, { score: 0.5 }], 0.05)).toBe('unsure')
   })
 
+  it('team screen cropped to the cards: a column of red frames between gold ones is still found', () => {
+    // Finley's screenshot of 2026-12-03 (256 colours): the fifth column (N Corp. Mittelhammer,
+    // Seven Assoc. South Section 6 Ryōshū, LCCB Assistant Manager) used to be skipped.
+    const matches = readIdentityScreenshot(fixture('team-no-bar.png'), refs)
+    expect(matches.every((m) => m.confidence === 'sure')).toBe(true)
+    expect(identitiesFound(matches)).toEqual([
+      'r-b-chef-de-cuisine-ryoshu', 'seven-assoc-south-section-6-director-outis', 'the-one-who-grips-faust', 'n-corp-gro-hammer-meursault',
+      'n-corp-mittelhammer-rodion', 'lcb-sinner-yi-sang', 'seven-assoc-south-section-6-yi-sang', 'lcb-sinner-faust',
+      'w-corp-l2-cleanup-agent-faust', 'lobotomy-corp-remnant-faust', 'seven-assoc-south-section-6-ryoshu', 'w-corp-l2-cleanup-agent-meursault',
+      'tingtang-gang-gangleader-hong-lu', 'shi-assoc-south-section-5-heathcliff', 'lcb-sinner-ishmael', 'lcb-sinner-rodion',
+      'lccb-assistant-manager-rodion', 'lcb-sinner-sinclair', 'zwei-assoc-south-section-6-sinclair', 'los-mariachis-jefe-sinclair',
+      'g-corp-head-manager-outis',
+    ])
+  })
+
   it('part of a card is never sure, and only "check" with most of it showing', () => {
     const c = [{ score: 0.95 }, { score: 0.6 }]
     expect(confidenceOf(c, 1)).toBe('sure')

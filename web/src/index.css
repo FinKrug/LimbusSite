@@ -1598,6 +1598,9 @@ html.drag-scrolling, html.drag-scrolling * { cursor: grabbing !important; user-s
 .myids-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
 .myids-count { margin: 0; font-size: 16px; }
 .myids-count b { color: var(--accent); }
+.myids-clear { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 8px; font-size: 13px; }
+.myids-clear .chip-btn { padding: 4px 12px; font-size: 13px; }
+.chip-btn.danger { border-color: var(--bad); color: var(--bad); }
 .myids-save { margin: 0; font-size: 13px; color: var(--muted); }
 .myids-save.ok { color: var(--good); }
 .myids-save.busy { color: var(--accent); }

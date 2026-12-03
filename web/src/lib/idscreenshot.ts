@@ -121,6 +121,11 @@ function findColumns(m: Uint8Array, W: number, H: number): { lefts: number[]; cw
   const strong = (x: number) => x >= 0 && x + cw < W && Math.min(near(x), near(x + cw)) >= 0.33 * typical
   for (let x = lefts[lefts.length - 1] + P; strong(x); x += P) lefts.push(x)
   for (let x = lefts[0] - P; strong(x); x -= P) lefts.unshift(x)
+  // A gap in the middle (a column of red frames between gold ones): same test.
+  for (let k = 1; k < lefts.length; k++) {
+    const x = lefts[k - 1] + P
+    if (lefts[k] - x > P / 2 && strong(x)) lefts.splice(k, 0, x)
+  }
   return { lefts, cw, P }
 }
 
