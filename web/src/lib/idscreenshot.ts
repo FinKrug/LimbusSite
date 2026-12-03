@@ -19,6 +19,7 @@
  *     (a dimmed card still matches), at a few small shifts. Cards cut off by the top bar match
  *     nothing well and are left out.
  */
+import { readSinnerIcon, type IconRefs } from './sinnericon'
 import type { Pixels } from './screenshot'
 
 /** Card art is 537 x 827 on the wiki, and so are the cards in game. */
@@ -372,6 +373,10 @@ export interface CardMatch {
   nameShows: boolean
   /** The frame's top and height, for finding the name. */
   frame: { y: number; h: number }
+  /** Whose card it is, from the sinner icon in its corner (lib/sinnericon.ts), when that's clear. */
+  sinner?: string
+  /** For a name several sinners share: how well the name read, as if it were one sinner's (lib/idocr.ts). */
+  nameConfidence?: 'sure' | 'check' | 'unsure'
 }
 
 /**
@@ -390,11 +395,25 @@ export function confidenceOf(candidates: { score: number }[], share = 1): CardMa
 }
 
 /**
+ * Confidence when the sinner is known from the icon, so only that sinner's identities are compared.
+ * Part of a card can then be enough: tried on 115 whole cards from Finley's screenshots cut down
+ * to their top 16-60% (2026-12-02), the best match with these scores was right every time.
+ */
+export function confidenceWithSinner(candidates: { score: number }[], share = 1): CardMatch['confidence'] {
+  const [a, b] = candidates
+  if (!a) return 'unsure'
+  if (share >= 0.95) return confidenceOf(candidates, 1)
+  const margin = b ? a.score - b.score : 1
+  if (share >= 0.25 && a.score >= 0.9 && margin >= 0.2) return 'sure'
+  return share >= 0.1 && a.score >= 0.8 && margin >= 0.1 ? 'check' : 'unsure'
+}
+
+/**
  * Compare a card's art with the references. `seen` limits it to the rows of the screenshot that
  * show the card: cells outside them are left out of the comparison (a card cut off by the top
  * bar or the screen's edge); with under 40% of the compared part showing, it isn't tried.
  */
-export function matchCard(img: Pixels, box: CardBox, refs: IdentityRef[], top = 5, seen: [number, number] = [0, img.height]):
+export function matchCard(img: Pixels, box: CardBox, refs: IdentityRef[], top = 5, seen: [number, number] = [0, img.height], minShare = 0.4):
   { candidates: { id: string; score: number }[]; share: number } {
   const regionH = (REGION[3] - REGION[1]) * box.h
   // Cells whose middle shows (for the unshifted position).
@@ -404,7 +423,7 @@ export function matchCard(img: Pixels, box: CardBox, refs: IdentityRef[], top = 
     return y >= seen[0] && y < seen[1]
   })
   const share = idx.length / MASK_IDX.length
-  if (share < 0.4) return { candidates: [], share }
+  if (share < minShare || !idx.length) return { candidates: [], share }
   const full = idx.length === MASK_IDX.length
   const feats: Float32Array[] = []
   for (const dx of SHIFTS) {
@@ -448,9 +467,16 @@ function hasCard(img: Pixels, x: number, w: number, y0: number, y1: number): boo
  * cut off by the top bar or the screen's edge is read from the part that shows (and checked by
  * its name, lib/idocr.ts, if that shows); one with too little showing is left out.
  */
-export function readIdentityScreenshot(img: Pixels, refs: IdentityRef[]): CardMatch[] {
+export function readIdentityScreenshot(img: Pixels, refs: IdentityRef[], icons?: IconReader): CardMatch[] {
   const grid = findCardGrid(img)
   if (!grid) return []
+  const bySinner = new Map<string, IdentityRef[]>()
+  if (icons) {
+    for (const r of refs) {
+      const s = icons.sinnerOf.get(r.id)
+      if (s) bySinner.set(s, [...(bySinner.get(s) ?? []), r])
+    }
+  }
   const out: CardMatch[] = []
   const artH = grid.width * ASPECT
   for (const t of grid.tops) {
@@ -464,17 +490,35 @@ export function readIdentityScreenshot(img: Pixels, refs: IdentityRef[]): CardMa
     for (const x of grid.lefts) {
       if (!hasCard(img, x, grid.width, s0, s1)) continue
       const box = { x, y: t - (artH - grid.height) / 2, w: grid.width, h: artH }
-      const { candidates, share } = matchCard(img, box, refs, 5, [s0, s1])
+      const art = matchCard(img, box, refs, 5, [s0, s1])
+      let { candidates, share } = art
+      let confidence = candidates.length ? confidenceOf(candidates, share) : 'unsure'
+      // The sinner's icon in the corner, if it shows: only that sinner's identities are compared.
+      const icon = icons ? readSinnerIcon(img, x, grid.width, t, [s0, s1], icons.refs) : null
+      const sinner = icon?.sure ? icon.sinner : undefined
+      const mine = sinner ? bySinner.get(sinner) : undefined
+      if (sinner && mine?.length) {
+        const own = matchCard(img, box, mine, 5, [s0, s1], 0.1)
+        if (own.candidates.length) {
+          ({ candidates, share } = own)
+          confidence = confidenceWithSinner(candidates, share)
+          // The art alone was sure of someone else's identity: worth a look.
+          const artTop = art.candidates[0]
+          if (confidence === 'sure' && artTop && icons!.sinnerOf.get(artTop.id) !== sinner && confidenceOf(art.candidates, art.share) === 'sure') confidence = 'check'
+        }
+      }
       if (!candidates.length && !nameShows) continue
-      const confidence = candidates.length ? confidenceOf(candidates, share) : 'unsure'
       out.push({
         box, seen: [s0, s1], candidates, confidence, via: share >= 0.95 ? 'art' : 'partial',
-        nameShows: nameShows && confidence !== 'sure', frame: { y: t, h: grid.height },
+        nameShows: nameShows && confidence !== 'sure', frame: { y: t, h: grid.height }, ...(sinner ? { sinner } : {}),
       })
     }
   }
   return out
 }
+
+/** Reads the sinner icon (lib/sinnericon.ts): the references, and whose each identity is. */
+export interface IconReader { refs: IconRefs[]; sinnerOf: ReadonlyMap<string, string> }
 
 /** The identities to add: every card kept (not unsure), once each. */
 export function identitiesFound(matches: CardMatch[]): string[] {

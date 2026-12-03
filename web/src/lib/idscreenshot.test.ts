@@ -4,8 +4,10 @@ import { describe, expect, it } from 'vitest'
 import atlasMeta from '../data/identity_art.json'
 import { gameData } from './data'
 import {
-  confidenceOf, findCardGrid, identitiesFound, readIdentityAtlas, readIdentityScreenshot, type IdentityAtlasMeta,
+  confidenceOf, confidenceWithSinner, findCardGrid, identitiesFound, readIdentityAtlas, readIdentityScreenshot, type IdentityAtlasMeta,
 } from './idscreenshot'
+import icons from '../data/sinner_icons.json'
+import { iconRefs, type SinnerIcons } from './sinnericon'
 import { readPng } from './__fixtures__/readpng'
 
 const fixture = (name: string) => readPng(new URL(`./__fixtures__/${name}`, import.meta.url))
@@ -112,6 +114,28 @@ describe('identity screenshot import', () => {
       'w-corp-l2-cleanup-agent-meursault', 'tingtang-gang-gangleader-hong-lu', 'shi-assoc-south-section-5-heathcliff',
       'lccb-assistant-manager-rodion', 'zwei-assoc-south-section-6-sinclair', 'los-mariachis-jefe-sinclair', 'g-corp-head-manager-outis',
     ])
+  })
+
+  it("team screen: the sinner's icon names whose card it is, so a card cut off below can still be guessed", () => {
+    const reader = { refs: iconRefs(icons as SinnerIcons), sinnerOf: new Map(gameData.identities.map((i) => [i.id, i.sinner as string])) }
+    const plain = readIdentityScreenshot(fixture('team-scrolled.png'), refs)
+    const matches = readIdentityScreenshot(fixture('team-scrolled.png'), refs, reader)
+    // Whole cards: the same answers, and the icon agrees with each.
+    expect(matches.slice(6, 24).map((m) => [m.candidates[0].id, m.confidence])).toEqual(plain.slice(6, 24).map((m) => [m.candidates[0].id, m.confidence]))
+    expect(matches.slice(6, 24).every((m) => m.sinner === reader.sinnerOf.get(m.candidates[0].id))).toBe(true)
+    // The last row (only its top shows): whose each card is, from the icons; guesses only among their identities, never "sure".
+    const bottom = matches.slice(24)
+    expect(bottom.map((m) => m.sinner)).toEqual(['Ryōshū', 'Outis', 'Heathcliff', 'Faust', 'Heathcliff', 'Yi Sang'])
+    expect(bottom.every((m) => m.confidence !== 'sure' && m.candidates.every((c) => reader.sinnerOf.get(c.id) === m.sinner))).toBe(true)
+    // The row under the top bar: no icon to read.
+    expect(matches.slice(0, 6).every((m) => !m.sinner)).toBe(true)
+  })
+
+  it('knowing the sinner, part of a card can be enough', () => {
+    expect(confidenceWithSinner([{ score: 0.93 }, { score: 0.6 }], 0.3)).toBe('sure')
+    expect(confidenceWithSinner([{ score: 0.82 }, { score: 0.7 }], 0.15)).toBe('check')
+    expect(confidenceWithSinner([{ score: 0.75 }, { score: 0.5 }], 0.3)).toBe('unsure')
+    expect(confidenceWithSinner([{ score: 0.95 }, { score: 0.5 }], 0.05)).toBe('unsure')
   })
 
   it('part of a card is never sure, and only "check" with most of it showing', () => {

@@ -45,16 +45,22 @@ describe('identity names', () => {
     expect(withName(card(), '', index)).toMatchObject({ via: 'partial', candidates: [] })
   })
 
+  it("a shared title is settled by the sinner's icon when it shows", () => {
+    const sinnerOf = new Map(gameData.identities.map((i) => [i.id, i.sinner as string]))
+    expect(withName(card({ sinner: 'Rodion' }), 'N Corp.\nMittelhammer', index, sinnerOf))
+      .toMatchObject({ confidence: 'sure', candidates: [{ id: 'n-corp-mittelhammer-rodion' }] })
+  })
+
   it('a shared title is settled by the other cards in the screenshot', () => {
     const rodion = card({ via: 'art', confidence: 'sure', candidates: [{ id: 'n-corp-mittelhammer-rodion', score: 0.95 }] })
     const named = withName(card(), 'N Corp.\nMittelhammer', index)
     const settled = settleShared([named, rodion])[0]
-    expect(settled.confidence).toBe('check')
+    expect(settled.confidence).toBe('sure')
     expect(settled.candidates[0].id).toBe('n-corp-mittelhammer-don-quixote')
     // Two cards, two sinners: both are owned, whichever is which.
     const a = withName(card(), 'Rosespanner\nWorkshop\nFixer', index), b = withName(card(), 'Rosespanner\nWorkshop\nFixer', index)
     const [x, y] = settleShared([a, b])
-    expect([x.confidence, y.confidence]).toEqual(['check', 'check'])
+    expect([x.confidence, y.confidence]).toEqual(['sure', 'sure'])
     expect([x.candidates[0].id, y.candidates[0].id].sort()).toEqual(['rosespanner-workshop-fixer-gregor', 'rosespanner-workshop-fixer-meursault'])
   })
 
@@ -82,6 +88,8 @@ describe('identity names', () => {
       ])
       expect(new Set([cut[1].candidates[0].id, cut[2].candidates[0].id]).size).toBe(2)
       expect([...scrolled, ...cut].every((m) => m.confidence !== 'unsure')).toBe(true)
+      // Two Rosespanner cards, two sinners with it: both owned, whichever is which.
+      expect([cut[1].confidence, cut[2].confidence]).toEqual(['sure', 'sure'])
     } finally {
       await worker.terminate()
     }

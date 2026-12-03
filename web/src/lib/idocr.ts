@@ -155,8 +155,13 @@ export function matchTitle(ocr: string, index: Map<string, { title: string; ids:
  * any part of the art was compared. Returns the updated match, or the old one if the name didn't
  * help.
  */
-export function withName(m: CardMatch, ocr: string, index: Map<string, { title: string; ids: string[] }>): CardMatch {
-  const titles = matchTitle(ocr, index)
+export function withName(m: CardMatch, ocr: string, index: Map<string, { title: string; ids: string[] }>,
+  sinnerOf?: ReadonlyMap<string, string>): CardMatch {
+  let titles = matchTitle(ocr, index)
+  // The sinner's icon showed: only their identities' titles.
+  if (m.sinner && sinnerOf) {
+    titles = titles.map((t) => ({ ...t, ids: t.ids.filter((id) => sinnerOf.get(id) === m.sinner) })).filter((t) => t.ids.length)
+  }
   if (!titles.length) return m
   const best = titles[0]
   // A whole-card art match that disagrees with a weak name read: keep the art.
@@ -174,23 +179,26 @@ export function withName(m: CardMatch, ocr: string, index: Map<string, { title: 
   // How far ahead of the next-best other title it reads.
   const next = titles.find((t) => !t.ids.every((id) => best.ids.includes(id)))
   const lead = next ? best.similarity - next.similarity : 1
+  // How sure the title is (whoever's it is).
+  const nameConfidence: CardMatch['confidence'] = best.similarity >= 0.9 && lead >= 0.05 ? 'sure'
+    : (best.similarity >= 0.78 && lead >= 0.01) || (best.similarity >= 0.62 && lead >= 0.12) ? 'check' : 'unsure'
   if (best.ids.length === 1) {
-    confidence = best.similarity >= 0.9 && lead >= 0.05 ? 'sure'
-      : (best.similarity >= 0.78 && lead >= 0.01) || (best.similarity >= 0.62 && lead >= 0.12) ? 'check' : 'unsure'
+    confidence = nameConfidence
   } else {
     // Several sinners share the title: the art decides if it clearly can, else ask.
     const scored = ids.filter((id) => art.has(id)).map((id) => ({ score: art.get(id)! }))
     const byArt = scored.length >= 2 ? confidenceOf(scored, 1) : 'unsure'
     confidence = byArt === 'sure' && best.similarity >= 0.85 ? 'sure' : byArt !== 'unsure' && best.similarity >= 0.78 ? 'check' : 'unsure'
   }
-  return { ...m, candidates: candidates.slice(0, 5), confidence, via: 'name' }
+  return { ...m, candidates: candidates.slice(0, 5), confidence, via: 'name', nameConfidence }
 }
 
 /**
  * Cards read from a name several sinners share, settled by the rest of the screenshot: if the other
  * cards already account for all but one of those sinners, it's that one; if there are as many such
  * cards as sinners left (two "Rosespanner Workshop Fixer" cards, two sinners have it), each sinner
- * is one of them, so both are owned whichever card is which. Those become "check".
+ * is one of them, so both are owned whichever card is which. Those are as sure as their names read
+ * ("sure" if clearly, else "check").
  */
 export function settleShared(matches: CardMatch[]): CardMatch[] {
   const out = matches.map((m) => ({ ...m }))
@@ -210,7 +218,8 @@ export function settleShared(matches: CardMatch[]): CardMatch[] {
     cards.forEach((m, k) => {
       const id = left[k]
       m.candidates = [m.candidates.find((c) => c.id === id)!, ...m.candidates.filter((c) => c.id !== id)]
-      m.confidence = 'check'
+      // Which card is whose may be a guess, but all of them are owned: as sure as the name reads.
+      m.confidence = m.nameConfidence === 'sure' ? 'sure' : 'check'
     })
   }
   return out
@@ -222,12 +231,13 @@ export function settleShared(matches: CardMatch[]): CardMatch[] {
  */
 export async function readNames(img: Pixels, matches: CardMatch[], identities: Identity[], recognize: Recognize): Promise<CardMatch[]> {
   const index = titleIndex(identities)
+  const sinnerOf = new Map(identities.map((i) => [i.id, i.sinner as string]))
   const out: CardMatch[] = []
   for (const m of matches) {
     if (!m.nameShows) { out.push(m); continue }
     try {
       const text = await recognize(nameCrop(img, m.box.x, m.box.w, m.frame.y, m.frame.h, m.seen))
-      out.push(withName(m, text, index))
+      out.push(withName(m, text, index, sinnerOf))
     } catch {
       out.push(m)
     }

@@ -6,6 +6,7 @@ import {
   readIdentityAtlas, readIdentityScreenshot, type CardMatch, type IdentityAtlasMeta, type IdentityRef,
 } from '../lib/idscreenshot'
 import { readNames, type Recognize } from '../lib/idocr'
+import { iconRefs, type IconRefs, type SinnerIcons } from '../lib/sinnericon'
 import type { Pixels } from '../lib/screenshot'
 import type { Identity } from '../lib/types'
 
@@ -53,6 +54,7 @@ function atlasPixels(src: string): Promise<Pixels> {
 }
 
 let idRefs: Promise<IdentityRef[]> | null = null
+let sinnerIcons: Promise<IconRefs[]> | null = null
 let egoRefs: Promise<EgoRef[]> | null = null
 
 /** The identity card-art references (scraper/identity_art.py), loaded the first time a screenshot comes in. */
@@ -61,6 +63,13 @@ function loadIdentityRefs(): Promise<IdentityRef[]> {
     .then(async ([png, meta]) => readIdentityAtlas(await atlasPixels(png.default), meta.default as IdentityAtlasMeta))
   idRefs.catch(() => { idRefs = null })
   return idRefs
+}
+
+/** The sinner icons in the cards' corners (lib/sinnericon.ts). */
+function loadSinnerIcons(): Promise<IconRefs[]> {
+  sinnerIcons ??= import('../data/sinner_icons.json').then((m) => iconRefs(m.default as SinnerIcons))
+  sinnerIcons.catch(() => { sinnerIcons = null })
+  return sinnerIcons
 }
 
 /** The E.G.O art references (scraper/ego_art.py). */
@@ -110,8 +119,9 @@ function cropFor(m: CardMatch): Found['crop'] {
 }
 
 async function readIdentities(pixels: Pixels, identities: Identity[], progress: (text: string) => void): Promise<Found[]> {
-  const refs = await loadIdentityRefs()
-  let matches = readIdentityScreenshot(pixels, refs)
+  const [refs, icons] = await Promise.all([loadIdentityRefs(), loadSinnerIcons()])
+  const sinnerOf = new Map(identities.map((i) => [i.id, i.sinner as string]))
+  let matches = readIdentityScreenshot(pixels, refs, { refs: icons, sinnerOf })
   // Cards whose art doesn't settle it but whose name shows (cut off by the top bar, say): read the name.
   if (matches.some((m) => m.nameShows)) {
     progress(ocr ? 'Reading names…' : 'Reading names… (the first time, this loads the text reader: about 7 MB)')
@@ -265,6 +275,51 @@ function ScreenshotImport({ owned, onAdd, startOpen = false, read, noun, pitch, 
   const newOnes = picked.filter((id) => !owned.has(id))
   const cards = shots.reduce((n, s) => n + s.matches.length, 0)
 
+  // Which cards need a look: only "check" ones that would add something new. A card whose best
+  // match is already marked, or is a sure match on another card (the same card in two overlapping
+  // screenshots), needs nothing from you; nor does one too cut off to tell that's one of those.
+  const sureIds = new Set(shots.flatMap((s) => s.matches.filter((m) => m.confidence === 'sure').map((m) => m.candidates[0].id)))
+  const groups = { check: [] as [Shot, number][], found: [] as [Shot, number][], unsure: [] as [Shot, number][] }
+  for (const s of shots) {
+    s.matches.forEach((m, i) => {
+      const top = m.candidates[0].id
+      const settled = owned.has(top) || (m.confidence !== 'sure' && sureIds.has(top))
+      if (m.confidence === 'sure' || (m.confidence === 'check' && settled)) groups.found.push([s, i])
+      else if (m.confidence === 'check') groups.check.push([s, i])
+      else if (!settled) groups.unsure.push([s, i])
+    })
+  }
+  const foundIds = [...new Set(groups.found.map(([s, i]) => picks[`${s.key}:${i}`]).filter((id): id is string => !!id))]
+  const foundNew = foundIds.filter((id) => !owned.has(id))
+
+  const card = ([s, i]: [Shot, number]) => {
+    const m = s.matches[i]
+    const key = `${s.key}:${i}`
+    const pick = picks[key] ?? null
+    const name = pick ? label(pick) : null
+    return (
+      <li key={key} className={`idimport-card import-${m.confidence}${pick ? '' : ' import-off'}`}>
+        <img src={s.crops[i]} alt="" width={48} height={64} className="import-crop" />
+        <div className="import-body">
+          <div className="import-top">
+            {name ? <span className="idimport-name">{name}</span> : <span className="muted">Left out</span>}
+            {m.confidence === 'check' && <span className="pill pill-check">Check this</span>}
+            {m.via === 'name' && <span className="tag" title="Most of this card was hidden, so it was read from the name on it">Read from its name</span>}
+            {m.via === 'partial' && <span className="tag" title="Part of this card was cut off; it was matched on what shows">Part of the card</span>}
+            {pick && owned.has(pick) && <span className="muted small">Already marked</span>}
+          </div>
+          <select value={pick ?? ''} aria-label={`Which ${noun[0]} is this?`}
+            onChange={(e) => setPicks((p) => ({ ...p, [key]: e.target.value || null }))}>
+            {m.candidates.map((c) => (
+              <option key={c.id} value={c.id}>{optionLabel(c.id)} ({Math.round(c.score * 100)}%)</option>
+            ))}
+            <option value="">Not one I own / leave it out</option>
+          </select>
+        </div>
+      </li>
+    )
+  }
+
   const apply = () => {
     onAdd(newOnes)
     setDone(`Marked ${newOnes.length} ${plural(newOnes.length)} as owned.`)
@@ -307,6 +362,7 @@ function ScreenshotImport({ owned, onAdd, startOpen = false, read, noun, pitch, 
         <div key={s.key} className="idimport-shot">
           <div className="idimport-shot-head">
             <b>Screenshot {si + 1}</b> <span className="muted small">{s.name}</span>
+            {s.status === 'done' && s.matches.length > 0 && <span className="muted small">· {s.matches.length} {s.matches.length === 1 ? 'card' : 'cards'}</span>}
             <button className="link-btn" onClick={() => setShots((x) => x.filter((y) => y.key !== s.key))}>Remove</button>
           </div>
           {s.status === 'reading' && <p className="muted small">{s.progress ?? 'Reading…'}</p>}
@@ -314,45 +370,42 @@ function ScreenshotImport({ owned, onAdd, startOpen = false, read, noun, pitch, 
           {s.status === 'done' && s.matches.length === 0 && (
             <p className="reason reason-bad small">{notFound}</p>
           )}
-          {s.matches.length > 0 && (
-            <ol className="idimport-cards">
-              {s.matches.map((m, i) => {
-                const key = `${s.key}:${i}`
-                const pick = picks[key] ?? null
-                const name = pick ? label(pick) : null
-                return (
-                  <li key={key} className={`idimport-card import-${m.confidence}${pick ? '' : ' import-off'}`}>
-                    <img src={s.crops[i]} alt="" width={48} height={64} className="import-crop" />
-                    <div className="import-body">
-                      <div className="import-top">
-                        {name ? <span className="idimport-name">{name}</span> : <span className="muted">Left out</span>}
-                        {m.confidence === 'check' && <span className="pill pill-check">Check this</span>}
-                        {m.via === 'name' && <span className="tag" title="Most of this card was hidden, so it was read from the name on it">Read from its name</span>}
-                        {m.via === 'partial' && <span className="tag" title="Part of this card was cut off; it was matched on what shows">Part of the card</span>}
-                        {pick && owned.has(pick) && <span className="muted small">Already marked</span>}
-                      </div>
-                      <select value={pick ?? ''} aria-label={`Which ${noun[0]} is this?`}
-                        onChange={(e) => setPicks((p) => ({ ...p, [key]: e.target.value || null }))}>
-                        {m.candidates.map((c) => (
-                          <option key={c.id} value={c.id}>{optionLabel(c.id)} ({Math.round(c.score * 100)}%)</option>
-                        ))}
-                        <option value="">Not one I own / leave it out</option>
-                      </select>
-                    </div>
-                  </li>
-                )
-              })}
-            </ol>
-          )}
         </div>
       ))}
+
+      {groups.check.length > 0 && (
+        <div className="idimport-group">
+          <h4>Check {groups.check.length === 1 ? 'this one' : `these ${groups.check.length}`}</h4>
+          <p className="muted small">Each looks a lot like another {noun[0]}: compare it with the picture, and change it if it's wrong.</p>
+          <ol className="idimport-cards">{groups.check.map(card)}</ol>
+        </div>
+      )}
+      {groups.found.length > 0 && (
+        <details className="idimport-group">
+          <summary>
+            <b>Found for sure: {foundNew.length} new</b>
+            {foundIds.length > foundNew.length && <span className="muted"> · {foundIds.length - foundNew.length} already marked</span>}
+            <span className="muted small"> (show)</span>
+          </summary>
+          <ol className="idimport-cards">{groups.found.map(card)}</ol>
+        </details>
+      )}
+      {groups.unsure.length > 0 && (
+        <details className="idimport-group">
+          <summary>
+            <b>Left out: {groups.unsure.length} {groups.unsure.length === 1 ? 'card' : 'cards'} too cut off to tell</b>
+            <span className="muted small"> (show, to pick one yourself; they're usually whole in your next screenshot)</span>
+          </summary>
+          <ol className="idimport-cards">{groups.unsure.map(card)}</ol>
+        </details>
+      )}
 
       {cards > 0 && (
         <div className="idimport-apply">
           <p>
             <b>{picked.length}</b> {plural(picked.length)} found
             {picked.length > newOnes.length ? `, ${picked.length - newOnes.length} already marked` : ''}.
-            <span className="muted small"> Cards marked "Check this" look a lot like another {noun[0]}: compare them with the picture.</span>
+            {groups.check.length > 0 && <span className="muted small"> Look over the {groups.check.length} to check first.</span>}
           </p>
           <button className="btn primary" disabled={!newOnes.length} onClick={apply}>
             Mark {newOnes.length} as owned
