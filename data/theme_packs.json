@@ -8660,7 +8660,7 @@
     "id": "the-wedge-in-the-wake-of-dawnbreak",
     "name": "The Wedge in the Wake of Dawnbreak",
     "pool": "themed",
-    "group": null,
+    "group": "Walpurgis Night Themes",
     "floors": {
       "normal": [
         5,
@@ -10700,7 +10700,7 @@
     "appear_rate": null,
     "clear_rewards": [],
     "reward_auto": false,
-    "wiki_url": null
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/Mirror_of_Names_and_Spiders"
   },
   {
     "id": "bearers-of-weight",
