@@ -6926,6 +6926,138 @@
     "pack": "miracle-in-district-20-bokgak"
   },
   {
+    "id": "mirror-of-names-and-spiders",
+    "name": "Mirror of Names and Spiders",
+    "gifts": [],
+    "variants": [
+      {
+        "name": "Yield My Flesh",
+        "note": "",
+        "story": "Long eaves of the tile-roofing cast an impenetrable umbra. Beneath it stands a figure, submerged in the shadow, leaning against the wall.\n\nThey regard us in momentary silence before muttering in a low voice a question.\n\n\"Are you... prepared to yield your flesh, if it meant cleaving into your enemy's bones?\"\n\"Take this blade, if you carry such determination.\"\n\nEven at a glance, there's something ab",
+        "choices": [
+          {
+            "label": "Take the sword.",
+            "desc": "Select to gain a Cursed E.G.O Gift",
+            "check": null,
+            "result": {
+              "text": "E.G.O Gift Baleful Hwando obtained!",
+              "gifts": [
+                "baleful-hwando"
+              ],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": false
+            }
+          },
+          {
+            "label": "Don't take the sword.",
+            "desc": "",
+            "check": null,
+            "result": {
+              "text": "Nothing happened.",
+              "gifts": [],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": true
+            }
+          }
+        ]
+      },
+      {
+        "name": "T Corp. Time Prepayment Apparatus",
+        "note": "",
+        "story": "Behind an old billboard that's seen better days stands a vending machine emblazoned with a half-faded T Corp. logo.\n\nThe machine is tall, with dozens of thin clock hands ticking and turning down its cylindrical body; there's a promotional tagline written beneath it.\n\n\"Stop borrowing time!\"\n\"Pre-pay with your disposable time, and buy time without delay when in a pinch!\"\n\nThere's a small slot next t",
+        "choices": [
+          {
+            "label": "Use the device.",
+            "desc": "Select to gain a Cursed E.G.O Gift",
+            "check": null,
+            "result": {
+              "text": "E.G.O Gift Tarnished Gauntlet obtained!",
+              "gifts": [
+                "tarnished-gauntlet"
+              ],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": false
+            }
+          },
+          {
+            "label": "Don't use the device.",
+            "desc": "",
+            "check": null,
+            "result": {
+              "text": "Nothing happened.",
+              "gifts": [],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": true
+            }
+          }
+        ]
+      },
+      {
+        "name": "Audio Logs of That Day",
+        "note": "",
+        "story": "We see an old voice recorder with a faded label.\n\n\n\nThe \"Play\" button is smooth and worn from use—as though someone pressed it hundreds of times.",
+        "choices": [
+          {
+            "label": "Play the recording.",
+            "desc": "Select to gain a Cursed E.G.O Gift",
+            "check": null,
+            "result": {
+              "text": "E.G.O Gift Record Logs of That Day obtained!",
+              "gifts": [
+                "record-logs-of-that-day"
+              ],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": false
+            }
+          },
+          {
+            "label": "Leave.",
+            "desc": "",
+            "check": null,
+            "result": {
+              "text": "Nothing happened.",
+              "gifts": [],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": true
+            }
+          }
+        ]
+      }
+    ],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/Mirror_of_Names_and_Spiders",
+    "pack": "audio-logs-of-that-day"
+  },
+  {
     "id": "mnestic-experience-theme-pack",
     "name": "Mnestic Experience Theme Pack",
     "gifts": [],
