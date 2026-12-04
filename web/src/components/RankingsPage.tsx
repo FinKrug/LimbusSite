@@ -2,7 +2,8 @@ import { Fragment, useEffect, useMemo, useState } from 'react'
 import { shortName } from '../lib/format'
 import type { ArtVariant } from '../lib/images'
 import type { Ego } from '../lib/ego'
-import { ANY_TEAM_MIN, getNextPicks, giftsFor, rankEgosOverall, rankGiftsOverall, rankIdentitiesOverall, type GiftRanking } from '../lib/rankings'
+import { ANY_TEAM_MIN, getNextPicks, giftRankings, giftsFor, peekGiftRankings, valueLabel, rankEgosOverall, rankIdentitiesOverall, type GiftRanking } from '../lib/rankings'
+import { giftLinkProps } from '../lib/route'
 import { clashLabel } from '../lib/strength'
 import { CORE_KEYWORDS, SINNERS, type CoreKeyword, type GameData, type Sinner } from '../lib/types'
 import { KeywordChip, TierBadge } from './bits'
@@ -12,8 +13,6 @@ import { EGO_ART, EgoArt } from './MyEgoTab'
 import { Portrait } from './Portrait'
 
 export type RankingsView = 'gifts' | 'identities' | 'egos'
-
-let giftCache: GiftRanking[] | null = null
 
 /** Rankings: the best E.G.O gifts and identities for Mirror Dungeon, whatever you own. */
 export function RankingsPage({ view, data, ownedIdentities, hasMarked, ownedEgos, art, onOpenMyIdentities }: {
@@ -36,24 +35,17 @@ export function RankingsPage({ view, data, ownedIdentities, hasMarked, ownedEgos
 
 type GiftFilter = 'all' | 'any' | CoreKeyword
 
-function valueLabel(v: number): { text: string; cls: string } {
-  if (v >= 1) return { text: 'Top pick', cls: 'v-top' }
-  if (v >= 0.8) return { text: 'Strong', cls: 'v-strong' }
-  if (v >= 0.6) return { text: 'Good', cls: 'v-good' }
-  return { text: 'Situational', cls: 'v-sit' }
-}
-
 function BestGifts({ data }: { data: GameData }) {
-  const [list, setList] = useState<GiftRanking[] | null>(giftCache)
+  const [list, setList] = useState<GiftRanking[] | null>(() => peekGiftRankings(data))
   const [filter, setFilter] = useState<GiftFilter>('all')
   const [query, setQuery] = useState('')
   const [shown, setShown] = useState(30)
   useEffect(() => {
-    if (giftCache) return
+    if (list) return
     // Seven keyword teams' worth of scoring: let the page draw first.
-    const t = setTimeout(() => { giftCache = rankGiftsOverall(data); setList(giftCache) }, 30)
+    const t = setTimeout(() => setList(giftRankings(data)), 30)
     return () => clearTimeout(t)
-  }, [data])
+  }, [data, list])
 
   // A gift's place in the list for the teams picked, kept when you search (Finley, 2026-11-15).
   const full = useMemo(() => (list ? giftsFor(list, filter) : []), [list, filter])
@@ -124,9 +116,10 @@ function BestGifts({ data }: { data: GameData }) {
               <GiftIcon gift={g.gift} size={40} />
               <span className="rank-main">
                 <span className="rank-title">
-                  <TierBadge tier={g.gift.tier} /> <b>{g.gift.name}</b> <KeywordChip keyword={g.gift.keyword} />
+                  <TierBadge tier={g.gift.tier} /> <a className="rank-name" {...giftLinkProps(g.gift.id)} title="Details: what it does, where to get it, what it fuses into"><b>{g.gift.name}</b></a> <KeywordChip keyword={g.gift.keyword} />
                   {g.gift.reward_only && <span className="tag" title="Only from clearing a pack or a hidden boss, never in shops">Reward only</span>}
                   {recipe && <span className="tag" title={`Fused from ${recipe}`}>Fusion</span>}
+                  {g.gift.wiki_url && <a className="rank-wiki small" href={g.gift.wiki_url} target="_blank" rel="noreferrer" title="Open on the Limbus Company Wiki">Wiki ↗</a>}
                 </span>
                 {reason && <span className="rank-why muted small">{reason}</span>}
               </span>

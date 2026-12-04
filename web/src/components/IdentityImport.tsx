@@ -96,7 +96,8 @@ let ocr: Promise<Recognize> | null = null
 function loadOcr(): Promise<Recognize> {
   ocr ??= (async () => {
     const { createWorker, PSM } = await import('tesseract.js')
-    const base = new URL('ocr/', document.baseURI).href
+    // From the site's root, not the page's folder (a gift page is /gifts/<id>/).
+    const base = new URL(`${import.meta.env.BASE_URL}ocr/`, document.baseURI).href
     const worker = await createWorker('eng', 1, {
       workerPath: `${base}worker.min.js`, corePath: base, langPath: base.replace(/\/$/, ''), gzip: true,
     })

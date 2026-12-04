@@ -102,6 +102,28 @@ export function rankGiftsOverall(data: GameData, tiers: TierOverrides = {}): Gif
   return out.sort((a, b) => b.overall - a.overall || b.anyTeam - a.anyTeam || a.gift.name.localeCompare(b.gift.name))
 }
 
+// Scoring every gift for seven teams takes a moment: done once, shared by Rankings and the gift pages.
+let overallCache: { data: GameData; list: GiftRanking[] } | null = null
+
+/** The gift rankings if they've been worked out already (for drawing the page without waiting). */
+export function peekGiftRankings(data: GameData): GiftRanking[] | null {
+  return overallCache?.data === data ? overallCache.list : null
+}
+
+/** The gift rankings, worked out on first use. */
+export function giftRankings(data: GameData): GiftRanking[] {
+  if (overallCache?.data !== data) overallCache = { data, list: rankGiftsOverall(data) }
+  return overallCache.list
+}
+
+/** A gift's value (1 ≈ a top-10 pick for that team) in words, with its style class. */
+export function valueLabel(v: number): { text: string; cls: string } {
+  if (v >= 1) return { text: 'Top pick', cls: 'v-top' }
+  if (v >= 0.8) return { text: 'Strong', cls: 'v-strong' }
+  if (v >= 0.6) return { text: 'Good', cls: 'v-good' }
+  return { text: 'Situational', cls: 'v-sit' }
+}
+
 /**
  * The list for a filter: everything, gifts for any team, or one keyword's team. Any team lists every
  * gift by its worst team (Finley, 2026-12-01: it stopped at 21); the page draws a line at ANY_TEAM_MIN.

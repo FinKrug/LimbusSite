@@ -57,6 +57,8 @@ import { MyCollection } from './components/MyCollection'
 import { OWNED_EGOS_KEY, hasMarkedEgos, ownedEgoSet } from './lib/myegos'
 import { ownedKeywordTeams } from './lib/rankings'
 import { RankingsPage } from './components/RankingsPage'
+import { GiftPage, type GiftForTeam } from './components/GiftPage'
+import { navigate, readRoute, useRoute } from './lib/route'
 import { Tour, type TourStep } from './components/Tour'
 import { SETUP_KEY, SetupWizard, type SetupState } from './components/SetupWizard'
 import { StartRun } from './components/StartRun'
@@ -182,6 +184,8 @@ function legacyRun(): RunSettings {
 }
 
 export default function App() {
+  // A page with its own address (a gift's page, /gifts/<id>/), or null for the main site.
+  const route = useRoute()
   const [team, setTeam] = usePersistentState<Equipped>('limbussite.team.v1', {})
   const [firstSelection] = useState(legacySelection)
   const [selection, setSelection] = usePersistentState<Sinner[]>('limbussite.selection.v1', firstSelection)
@@ -306,7 +310,8 @@ export default function App() {
   useEffect(() => sync.init(lookups), [lookups])
   const syncDialogs = <SyncDialogs open={dataOpen} onClose={() => setDataOpen(false)} look={lookups} />
   // Welcome screen: first visit, or the GesellschaftMD title.
-  const [home, setHome] = useState(firstVisit)
+  // Opening a gift's page from a link skips the welcome screen and first-time setup.
+  const [home, setHome] = useState(() => firstVisit() && !readRoute())
   const [, setWelcomed] = usePersistentState<boolean>('limbussite.welcomed.v1', false)
   const leaveHome = (to: Tab) => { setHome(false); setSetupOpen(false); setWelcomed(true); setTab(to); window.scrollTo(0, 0) }
   const [touring, setTouring] = useState(false)
@@ -316,7 +321,7 @@ export default function App() {
   const [setupState, setSetupState] = usePersistentState<SetupState>(SETUP_KEY, null)
   const unconfigured = order.length === 0 && !hasMarkedIdentities(myIdentities, gameData.identities)
     && !hasMarkedEgos(myEgos, gameData.egos ?? [])
-  const [setupOpen, setSetupOpen] = useState(() => !home && setupState === null && unconfigured)
+  const [setupOpen, setSetupOpen] = useState(() => !home && !readRoute() && setupState === null && unconfigured)
   const openSetup = () => { setHome(false); setWelcomed(true); setSetupOpen(true); window.scrollTo(0, 0) }
   const loadDemo = () => {
     // Keep the lineup you had: save it first unless it's already saved.
@@ -423,6 +428,15 @@ export default function App() {
     const pos = new Map(rankedGifts.map((g, i) => [g.gift.id, i]))
     return (s: GiftScore) => giftVerdict(s, ctx, rankedGifts, pos.get(s.gift.id) ?? -1)
   }, [ctx, rankedGifts])
+  // A gift's page: how it does for your team (only with a team picked).
+  const routeGiftForTeam = useMemo<GiftForTeam | null>(() => {
+    if (route?.kind !== 'gift' || !teamIdentities.length) return null
+    const i = rankedGifts.findIndex((g) => g.gift.id === route.id)
+    if (i < 0) return null
+    return { score: rankedGifts[i], rank: i + 1, of: rankedGifts.length, verdict: judgeGift(rankedGifts[i]) }
+  }, [route, teamIdentities, rankedGifts, judgeGift])
+  // The header's buttons leave a gift's page for the main site.
+  const leaveRoute = () => { if (route) navigate(null) }
   const reachable = useMemo(() => (stage !== 'yourgifts' ? null
     : rankedGifts.filter((r) => availability(r.gift, ctx, packsForGift).where !== 'no')), [stage, rankedGifts, ctx, packsForGift])
   // The Cost you have at the shop: buying, enhancing, swaps and refreshes marked here take their price
@@ -743,7 +757,9 @@ export default function App() {
     <>
       {gameData.gifts.length} gifts · {gameData.themePacks.length} theme packs · {gameData.identities.length} identities · {(gameData.events ?? []).length} events · data from the{' '}
       <a href="https://limbuscompany.wiki.gg/" target="_blank" rel="noreferrer">Limbus Company Wiki</a>
-      {gameData.generatedAt && <>, {new Date(gameData.generatedAt).toLocaleDateString()}</>}. A fan project, not affiliated with Project Moon.
+      {gameData.generatedAt && <>, {new Date(gameData.generatedAt).toLocaleDateString()}</>}, under{' '}
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a> (reformatted for this site).
+      {' '}A fan project, not affiliated with Project Moon; game names and images are Project Moon's.
     </>
   )
   const inRun = run.floor !== null
@@ -759,25 +775,25 @@ export default function App() {
   const startStep = START_STEPS.findIndex((x) => x.id === tab)
 
   return (
-    <FeedbackProvider screen={`${tab} (${stage})`} look={lookups} giftsById={ctx.giftsById} dataVersion={gameData.generatedAt ?? 'unknown'}>
+    <FeedbackProvider screen={route ? `gift page: ${route.id}` : `${tab} (${stage})`} look={lookups} giftsById={ctx.giftsById} dataVersion={gameData.generatedAt ?? 'unknown'}>
     <div className="app">
       <header className="top">
-        <button className="top-home" data-tour="title" onClick={() => { setHome(true); window.scrollTo(0, 0) }} title="Back to the home page">
+        <button className="top-home" data-tour="title" onClick={() => { leaveRoute(); setHome(true); window.scrollTo(0, 0) }} title="Back to the home page">
           <h1>GesellschaftMD</h1>
           <p className="sub">Mirror Dungeon planner</p>
         </button>
         <nav className="main-nav" aria-label="Main">
-          <button className={`main-nav-btn${stage === 'home' ? ' on' : ''}`} aria-current={stage === 'home' ? 'page' : undefined}
-            data-tour="home-nav" onClick={() => { setBuildingForRun(false); openStage('home') }}>
+          <button className={`main-nav-btn${stage === 'home' && !route ? ' on' : ''}`} aria-current={stage === 'home' && !route ? 'page' : undefined}
+            data-tour="home-nav" onClick={() => { leaveRoute(); setBuildingForRun(false); openStage('home') }}>
             <b>Home</b><small>Team, identities, settings</small>
           </button>
-          <button className={`main-nav-btn${stage === 'rankings' ? ' on' : ''}`} aria-current={stage === 'rankings' ? 'page' : undefined}
-            data-tour="rankings-nav" onClick={() => { setBuildingForRun(false); openStage('rankings') }}>
+          <button className={`main-nav-btn${stage === 'rankings' || route ? ' on' : ''}`} aria-current={stage === 'rankings' && !route ? 'page' : undefined}
+            data-tour="rankings-nav" onClick={() => { leaveRoute(); setBuildingForRun(false); openStage('rankings') }}>
             <b>Rankings</b><small>Best gifts and identities</small>
           </button>
-          <button className={`main-nav-btn run${stage === 'start' || runStage ? ' on' : ''}${inRun ? ' live' : ''}`}
-            aria-current={stage === 'start' || runStage ? 'page' : undefined}
-            data-tour="run-nav" onClick={() => { setBuildingForRun(false); openRun() }}>
+          <button className={`main-nav-btn run${(stage === 'start' || runStage) && !route ? ' on' : ''}${inRun ? ' live' : ''}`}
+            aria-current={(stage === 'start' || runStage) && !route ? 'page' : undefined}
+            data-tour="run-nav" onClick={() => { leaveRoute(); setBuildingForRun(false); openRun() }}>
             <b>{inRun ? 'Your run' : 'Start a run'}</b>
             <small>{inRun ? `Floor ${run.floor} of ${run.floors}${currentPack ? ` · ${currentPack.name}` : ''}` : 'Lineup, Starlight, first gifts'}</small>
           </button>
@@ -799,7 +815,7 @@ export default function App() {
             current={currentTeam} selection={order} onApply={applyLineup} identities={gameData.identities} art={art} />
         </Dialog>
       )}
-      {stage === 'shop' && run.floor !== null && costAsked !== run.floor && (
+      {!route && stage === 'shop' && run.floor !== null && costAsked !== run.floor && (
         <Dialog title={`Floor ${run.floor} shop: how much Cost do you have?`} onClose={() => setCostAsked(run.floor)}>
           <CostAsk last={shopCost} onSkip={() => setCostAsked(run.floor)}
             onSet={(c) => { setShopCost(c); setCostLog([]); setCostAsked(run.floor) }} />
@@ -824,6 +840,13 @@ export default function App() {
         </Dialog>
       )}
 
+      {route?.kind === 'gift' ? (
+        <GiftPage id={route.id} data={gameData} giftsById={ctx.giftsById} packsForGift={packsForGift} owned={ctx.owned}
+          forTeam={routeGiftForTeam} hasTeam={teamIdentities.length > 0}
+          onBack={() => { navigate(null); setTab('rank-gifts') }}
+          onOpenTeam={() => { navigate(null); setTab('team') }} />
+      ) : (
+      <>
       {stage === 'home' && homeSub}
       {stage === 'rankings' && (
         <nav className="tabs sub-tabs home-tabs" role="tablist" aria-label="Rankings">
@@ -1101,6 +1124,8 @@ export default function App() {
             <span className="next-arrow" aria-hidden="true">→</span>
           </button>
         </div>
+      )}
+      </>
       )}
       {cleared && <ClearedToast key={`cleared-${cleared.key}`} title={cleared.title} sub={cleared.sub} onDone={() => setCleared(null)} />}
       {finishUndo && (

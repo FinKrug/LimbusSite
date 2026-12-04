@@ -234,7 +234,8 @@ export function Welcome({ equipped, art, counts, hasTeam, onDemo, onBuild, onCon
       </div>
 
       <p className="welcome-foot rise" style={{ '--d': '1.6s' } as CSSProperties}>
-        Data scraped from the <a href="https://limbuscompany.wiki.gg/" target="_blank" rel="noreferrer">Limbus Company Wiki</a>.
+        Data scraped from the <a href="https://limbuscompany.wiki.gg/" target="_blank" rel="noreferrer">Limbus Company Wiki</a>
+        {' '}(<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>).
         A fan project, not affiliated with Project Moon.
       </p>
     </div>
