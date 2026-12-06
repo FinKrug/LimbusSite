@@ -16,7 +16,7 @@ function storeWith(entries: Record<string, string>) {
   return s
 }
 
-describe('feedback reports (t15)', () => {
+describe('feedback reports', () => {
   it('the four kinds the rules allow', () => {
     expect(FEEDBACK_TYPES.map((t) => t.id)).toEqual(['bad_pick', 'wrong_data', 'idea', 'bug'])
   })
@@ -52,7 +52,7 @@ describe('feedback reports (t15)', () => {
   })
 })
 
-describe('run snapshots (t16)', () => {
+describe('run snapshots', () => {
   const saved = {
     'limbussite.team.v1': '{"Yi Sang":"lcb-sinner-yi-sang"}',
     'limbussite.owned.v1': '["lunar-memory"]',

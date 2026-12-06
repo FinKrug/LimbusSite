@@ -15,7 +15,7 @@ const team = readTeam(makeContext(gameData, heishou, [], { run, deployed: 7 }))
 const read = (over: Partial<TeamRead> = {}): TeamRead => ({ clash: 0.5, strength: 0.6, egoLean: 0.3, tremor: 0, size: 7, struggling: false, ...over })
 const adv = (floor: number, id: string) => ADVERSITIES.find((a) => a.floor === floor && a.id === id)!
 
-describe('Parallel Superposition adversities (PRO150 req 4)', () => {
+describe('Parallel Superposition adversities', () => {
   it('has the wiki table: 6 per floor on floors 10–14, 60 points in all', () => {
     const floors = offersByFloor()
     expect([...floors.keys()]).toEqual([10, 11, 12, 13, 14])
@@ -50,7 +50,7 @@ describe('Parallel Superposition adversities (PRO150 req 4)', () => {
     expect(setHarm([adv(13, 'level-boost'), adv(14, 'level-boost')], t, 10)).toBeCloseTo(harmPerFloor(adv(14, 'level-boost'), t) * 3)
   })
 
-  it('t12: everything at 0 (nothing taken, nothing worth it) still makes a sensible plan', () => {
+  it('everything at 0 (nothing taken, nothing worth it) still makes a sensible plan', () => {
     const weak = read({ clash: 0.05, strength: 0, struggling: true })
     // Only the harshest offers on the table: a weak, struggling team on Safe takes none.
     const harsh = ADVERSITIES.filter((a) => ['brutality', 'sp-fatigue-ii', 'nerve-acceleration-ii'].includes(a.id))

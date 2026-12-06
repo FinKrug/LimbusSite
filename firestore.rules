@@ -49,7 +49,7 @@ service cloud.firestore {
         && optString(d, 'snapshot', 300000);
     }
 
-    // Community feedback (PRO150 req 5): anyone, signed in or not, can add a report; nobody can
+    // Community feedback: anyone, signed in or not, can add a report; nobody can
     // read, change or delete one except the owner, who can only change its status.
     match /feedback/{id} {
       allow create: if validFeedback(request.resource.data);

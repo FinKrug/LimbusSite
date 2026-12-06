@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { describeProblem, kindOf, retryDelay, withTimeout } from './syncproblem'
 
-describe('sync problem messages (t11)', () => {
+describe('sync problem messages', () => {
   it('sorts Firebase errors into what the player can do about them', () => {
     expect(kindOf({ code: 'auth/popup-blocked' })).toBe('popup-blocked')
     expect(kindOf({ code: 'auth/network-request-failed' })).toBe('offline')

@@ -21,7 +21,7 @@ const fake = vi.hoisted(() => ({
   user: null as CloudUser | null,
   cloudCbs: [] as ((c: CloudCopy | null) => void)[],
   writes: 0,
-  /** t11: make the next calls fail. `writeErrors` are used one per write; 'hang' never answers. */
+  /** Make the next calls fail. `writeErrors` are used one per write; 'hang' never answers. */
   writeErrors: [] as (unknown | 'hang')[],
   readErrors: [] as unknown[],
   signInErrors: [] as unknown[],
@@ -68,7 +68,7 @@ vi.mock('./cloud', () => {
 
 const storage = new MemoryStorage()
 vi.stubGlobal('localStorage', storage)
-// The browser's connection state and online/offline events (t11).
+// The browser's connection state and online/offline events.
 const net = { onLine: true }
 vi.stubGlobal('navigator', net)
 const win = new EventTarget()
@@ -250,7 +250,7 @@ describe('cloud sync', () => {
   })
 })
 
-describe('sync problems: a specific message, Try again, and changes kept here until saved (t11)', () => {
+describe('sync problems: a specific message, Try again, and changes kept here until saved', () => {
   async function signedIn() {
     storage.setItem('limbussite.team.v1', team)
     const e = await engine()
@@ -392,7 +392,7 @@ describe('sync problems: a specific message, Try again, and changes kept here un
   })
 })
 
-describe('rapid repeated changes (t12)', () => {
+describe('rapid repeated changes', () => {
   const owned = 'limbussite.owned.v1'
   async function signedIn() {
     storage.setItem('limbussite.team.v1', team)

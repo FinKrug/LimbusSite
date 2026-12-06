@@ -23,7 +23,7 @@ if (!sandboxId) {
     </StrictMode>,
   )
 } else {
-  // A player's feedback snapshot (t16): load it into this tab's own storage, then show the site.
+  // A player's feedback snapshot: load it into this tab's own storage, then show the site.
   root.render(<SandboxMessage text="Loading the player's snapshot…" />)
   void import('./lib/sandbox').then(({ loadSandbox }) => loadSandbox(sandboxId!)).then((info) => {
     if ('error' in info) {

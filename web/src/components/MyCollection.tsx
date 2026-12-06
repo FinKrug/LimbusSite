@@ -32,7 +32,7 @@ export function MyCollection({ identities, storedIdentities, onIdentitiesChange,
         <button role="tab" aria-selected={kind === 'ego'} className={kind === 'ego' ? 'seg-btn on' : 'seg-btn'}
           onClick={() => setKind('ego')}>E.G.O <span className="muted">{nEgos}/{egos.length}</span></button>
       </div>
-      {/* key: the switch fades the other list in (t14). */}
+      {/* key: the switch fades the other list in. */}
       <div className="collection-view" key={kind}>
       {kind === 'identities'
         ? <MyIdentitiesTab identities={identities} stored={storedIdentities} onChange={onIdentitiesChange} art={art}

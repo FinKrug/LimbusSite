@@ -20,7 +20,7 @@ const VERDICT: Record<Verdict, { label: string; cls: string }> = {
 }
 
 /**
- * Parallel Superposition EXTREME (PRO150 requirement 4): after clearing each of floors 10–14 the
+ * Parallel Superposition EXTREME: after clearing each of floors 10–14 the
  * game offers that floor's adversities. This screen shows the floor's offer as cards, like in game,
  * each with Take / Maybe / Skip for your team and why, a plan for the floors still to come
  * (Level Boost 0–5 and so on), and what the plan earns: Starlight, Projection Rate (weekly cap)
@@ -190,7 +190,7 @@ function PlanSummary({ plan, state, onChange }: { plan: Plan; state: AdversitySt
         </div>
       </dl>
       {r.score === 0 && (
-        // t12: everything at 0 is a real answer, not a broken screen.
+        // Everything at 0 is a real answer, not a broken screen.
         <p className="adv-none hint small">
           The plan takes no adversities: for this team each one costs more than its points are worth
           {plan.team.struggling ? ', and Struggling in fights is on' : ''}. That's fine, you still clear the run, just without the

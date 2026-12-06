@@ -1,4 +1,4 @@
-// t12: a double click, or a fast second tap, on a button that adds or records something
+// A double click, or a fast second tap, on a button that adds or records something
 // ("Got it", "I took it", Send feedback) counts once. Without this, the first click can
 // re-rank a list and slide another "Got it" under the pointer, which the second click
 // then presses too. Opt in with the data-tap-once attribute; +/- steppers aren't affected.

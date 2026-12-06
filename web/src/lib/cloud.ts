@@ -69,7 +69,7 @@ type Firebase = Awaited<ReturnType<typeof load>>
 let loading: Promise<Firebase> | null = null
 
 /**
- * App Check (t15): proves requests come from this site, so the feedback collection, which anyone
+ * App Check: proves requests come from this site, so the feedback collection, which anyone
  * can write to, can't be spammed from a script. Needs a reCAPTCHA v3 site key in
  * VITE_FIREBASE_APPCHECK_KEY (Firebase console > App Check); without one it's simply off.
  */
@@ -116,7 +116,7 @@ function googleProvider(fb: Firebase) {
 
 /**
  * Sign in with Google in a popup. A blocked popup throws auth/popup-blocked, so the
- * player sees why and can allow pop-ups or use signInOnGooglePage (t11).
+ * player sees why and can allow pop-ups or use signInOnGooglePage.
  */
 export async function signIn(): Promise<void> {
   const fb = await firebase()
@@ -204,7 +204,7 @@ export async function writeCloud(uid: string, changes: Record<string, string | n
   else await fb.store.setDoc(ref, body, { merge: true })
 }
 
-// ---------- feedback (t15, t16) ----------
+// ---------- feedback ----------
 
 /**
  * Who can read feedback and open its snapshots: the site's owner. Keep in step with

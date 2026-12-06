@@ -1,4 +1,4 @@
-// What went wrong with sign-in or cloud saving, in words a player can act on (t11).
+// What went wrong with sign-in or cloud saving, in words a player can act on.
 // lib/sync.ts turns every Firebase error into one of these; the screens show the
 // title and detail with a Try again button (components/SyncPanel.tsx, ProblemNote).
 
@@ -103,7 +103,7 @@ export function retryDelay(attempt: number): number {
   return [5000, 15000, 30000][attempt] ?? 60000
 }
 
-/** "Signing in with Google…" → "Signing in…": the short form for buttons and status lines (t14). */
+/** "Signing in with Google…" → "Signing in…": the short form for buttons and status lines. */
 export function busyLabel(what: string): string {
   if (/^(Signing|Opening|Connecting)/.test(what)) return 'Signing in…'
   if (/^(Checking|Loading)/.test(what)) return 'Loading your data…'

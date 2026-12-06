@@ -1,4 +1,4 @@
-// The site owner's feedback inbox (t16), on Home › Settings when signed in as the owner
+// The site owner's feedback inbox, on Home › Settings when signed in as the owner
 // (cloud.ADMIN_EMAILS; firestore.rules is what actually lets only them read reports).
 // Each report can be opened as a test tab with the player's snapshot (lib/sandbox.ts).
 import { useEffect, useMemo, useState } from 'react'

@@ -25,6 +25,12 @@ export function identityArt(i: Identity, width = 240, variant: ArtVariant = 'bas
   return thumb(`${wikiFileName(i.name)}${variant === 'uptie' ? '_Uptied' : ''}.png`, Math.min(width, 537))
 }
 
+/** Base LCB Sinner identities (rarity 1, the 12 everyone starts with) have no Uptie III art on
+ *  the wiki, so asking for it is a 404 in the console before the fallback kicks in. */
+export function hasUptieArt(i: Identity): boolean {
+  return i.rarity !== 1
+}
+
 /** Square face portrait for small icons (source is 256px). */
 export function identityProfile(i: Identity, width = 96): string {
   return thumb(`${wikiFileName(i.name)}_Profile.png`, Math.min(width, 256))

@@ -7,7 +7,7 @@ const dataDir = fileURLToPath(new URL('../data', import.meta.url))
 
 export default defineConfig({
   plugins: [react()],
-  // When this copy was built: sent with feedback so a report can be matched to the code (t15).
+  // When this copy was built: sent with feedback so a report can be matched to the code.
   define: { __BUILD_TIME__: JSON.stringify(new Date().toISOString().slice(0, 16) + 'Z') },
   // Absolute asset paths: gift pages live at /gifts/<id>/, so a relative ./assets/ would point into
   // that folder (2026-12-04). The site is served from the domain's root (gesellschaftmd.com); the

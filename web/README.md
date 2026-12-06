@@ -107,7 +107,7 @@ Testing without a real project: `firebase emulators:start --only auth,firestore 
 demo-limbussite`, then run the app with `VITE_FIREBASE_EMULATOR=1` (and any placeholder
 values for the other `VITE_FIREBASE_*` settings).
 
-### Feedback (PRO150 requirement 5)
+### Feedback
 
 Players can send feedback from any screen, signed in or not. There's a Feedback button in the header, and "Bad pick?" on gift recommendations. Each report goes to the Firestore `feedback` collection (`src/lib/feedback.ts`, `src/components/FeedbackDialog.tsx`) with:
 - the screen it was sent from
@@ -121,7 +121,7 @@ The rules in `firestore.rules`:
 - Only the owner (`isAdmin()`, which must match `ADMIN_EMAILS` in `src/lib/cloud.ts`) can read reports or change their status.
 - The browser itself allows one report every 30 s.
 
-Check the rules with `node scripts/check-rules.mjs` against the emulator (see `docs/TESTING.md`).
+Check the rules against the emulator: `firebase emulators:start --only auth,firestore --project demo-limbussite` in the repo root, then `node scripts/check-rules.mjs` in `web/` (every line should say PASS).
 
 Signed in as the owner, Home › Settings shows a **Feedback inbox**. **Open snapshot** opens `?snapshot=<id>` in a new tab. That tab swaps in an in-memory `localStorage` before anything else loads (`src/lib/sandboxstart.ts`), fills it with the player's data (`src/lib/sandbox.ts`) and turns sync off. You see exactly what they saw, and your own saved data is never touched.
 

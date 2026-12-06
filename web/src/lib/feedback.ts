@@ -1,4 +1,4 @@
-// Community feedback (PRO150 req 5, t15/t16): any player, signed in or not, can send a report
+// Community feedback: any player, signed in or not, can send a report
 // from any screen. It goes to the Firestore `feedback` collection (firestore.rules: anyone can
 // create one, nobody but the site's owner can read them) with a snapshot of the player's run,
 // so the owner can open the site exactly as they saw it (lib/sandbox.ts).

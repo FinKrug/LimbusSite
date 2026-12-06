@@ -1,4 +1,4 @@
-// The banner across a "Load this snapshot" tab (t16): whose report it is and that nothing is saved.
+// The banner across a "Load this snapshot" tab: whose report it is and that nothing is saved.
 import { gameData } from '../lib/data'
 import { FEEDBACK_TYPES } from '../lib/feedback'
 import type { SandboxInfo } from '../lib/sandbox'

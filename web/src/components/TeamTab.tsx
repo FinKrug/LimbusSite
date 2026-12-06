@@ -333,7 +333,7 @@ function BuildControl({ identities, onBuild, canOwned, onOpenMyIdentities }: {
           <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> Only mine
         </label>
       ) : (
-        // t12: nothing marked yet, so Build can't stick to what you own; say so instead of hiding it.
+        // Nothing marked yet, so Build can't stick to what you own; say so instead of hiding it.
         <span className="build-note small muted" title="You haven't marked any identities as owned, so Build picks from all of them">
           From every identity ·{' '}
           <button type="button" className="link-btn accent" onClick={onOpenMyIdentities}>mark yours →</button>

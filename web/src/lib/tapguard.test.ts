@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { TAP_GAP, shouldSwallow } from './tapguard'
 
-describe('tap guard (t12: rapid repeated taps count once)', () => {
+describe('tap guard (rapid repeated taps count once)', () => {
   it('lets a first press through', () => {
     expect(shouldSwallow(1, 1000, undefined)).toBe(false)
   })

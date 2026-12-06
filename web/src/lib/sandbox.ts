@@ -1,4 +1,4 @@
-// "Load this snapshot" (t16), part 2: fetch the report (only the site's owner may read it,
+// "Load this snapshot", part 2: fetch the report (only the site's owner may read it,
 // firestore.rules) and fill this tab's in-memory storage (lib/sandboxstart.ts) with the
 // player's saved data, opened on the screen they sent it from.
 import * as cloud from './cloud'

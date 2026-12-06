@@ -20,14 +20,14 @@ export function SyncButton({ onOpen }: { onOpen: () => void }) {
   )
 }
 
-/** A small spinning ring for anything that's loading (t14). */
+/** A small spinning ring for anything that's loading. */
 export function Spinner({ label }: { label?: string }) {
   return <span className="spinner" role={label ? 'status' : undefined} aria-label={label} aria-hidden={label ? undefined : true} />
 }
 
 /**
- * A thin moving bar across the top of the page while signing in or loading your saved data
- * (t14), so it's clear something is happening on every screen. The page stays usable.
+ * A thin moving bar across the top of the page while signing in or loading your saved data,
+ * so it's clear something is happening on every screen. The page stays usable.
  */
 export function SyncLoadingBar() {
   const { status } = useSync()
@@ -54,7 +54,7 @@ function nextLine(p: SyncProblem): string | null {
 }
 
 /**
- * A sign-in or save problem: what happened, what it means for your data, and Try again (t11).
+ * A sign-in or save problem: what happened, what it means for your data, and Try again.
  * `compact`: one line with Try again and a Details link (My identities, Settings).
  */
 export function ProblemNote({ problem, compact, onDetails }: { problem: SyncProblem; compact?: boolean; onDetails?: () => void }) {

@@ -1,4 +1,4 @@
-// Checks firestore.rules for the feedback collection (t15) against the Firebase emulator.
+// Checks firestore.rules for the feedback collection against the Firebase emulator.
 // In the repo root: firebase emulators:start --only auth,firestore --project demo-limbussite
 // then in web/: node scripts/check-rules.mjs   (every line should say PASS)
 import { createRequire } from 'module'

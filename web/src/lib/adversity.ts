@@ -1,4 +1,4 @@
-// Parallel Superposition EXTREME: which Mounting Adversities to take (PRO150 requirement 4).
+// Parallel Superposition EXTREME: which Mounting Adversities to take.
 //
 // How the game does it (wiki, Mirror Dungeon › Mounting Adversities; scraped into
 // data/adversities.json): after clearing each of floors 10 to 14 of a 15-floor EXTREME run, that

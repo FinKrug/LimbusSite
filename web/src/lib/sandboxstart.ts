@@ -1,4 +1,4 @@
-// "Load this snapshot" (t16), part 1: runs before anything else (first import in main.tsx).
+// "Load this snapshot", part 1: runs before anything else (first import in main.tsx).
 // With ?snapshot=<feedback id> in the address, the page swaps localStorage for an empty
 // in-memory store, so a player's snapshot can be opened without touching the owner's own
 // saved data, and nothing done in that tab is kept. lib/sandbox.ts then fills it in.

@@ -1,4 +1,4 @@
-// Send feedback from any screen (PRO150 req 5, t15/t16). The header has a Feedback button,
+// Send feedback from any screen. The header has a Feedback button,
 // gift recommendations have "Bad pick?", and both open this dialog. Reports go to Firestore
 // (cloud.addFeedback) with a snapshot of the player's run unless they untick it.
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
