@@ -2,7 +2,106 @@
 
 A Mirror Dungeon helper for Limbus Company: pick your team and the E.G.O gifts you
 already have, and it recommends which gifts to take, which theme packs to enter or
-skip, and what to fuse.
+skip, and what to fuse. Live at **https://gesellschaftmd.com**.
+
+## Tech stack
+
+| Part | What it uses |
+|---|---|
+| Web app (`web/`) | React 19, TypeScript, Vite 8; all scoring runs in the browser |
+| Sign-in and saved data | Firebase Authentication (Google sign-in) and Cloud Firestore |
+| Hosting | Cloudflare Worker with static assets; every push to `main` deploys |
+| Game data (`scraper/`, `data/`) | Python scraper of the Limbus Company Wiki's MediaWiki API, run daily by GitHub Actions |
+| Tests | Vitest (site), Python `unittest` (scraper), Firebase emulator (security rules) |
+
+## Prerequisites
+
+- **Node.js 22.12 or newer** (20.19+ also works) with npm
+- **Git**
+- Optional: **Python 3.10+**, only to re-scrape the game data (the data is already in `data/`)
+- Optional: **Java 21+** and the **Firebase CLI** (`npm install -g firebase-tools`), only for the
+  local database emulator and the security-rules tests
+
+## Install
+
+```
+git clone https://github.com/FinKrug/LimbusSite.git
+cd LimbusSite/web
+npm install
+```
+
+## Run
+
+From `web/`:
+
+```
+npm run dev
+```
+
+Then open http://localhost:5173. That's all you need: the game data is committed, and the site
+works without signing in (your data is saved in the browser). Signing in with Google works on
+`localhost` against the live Firebase project.
+
+## Environment variables
+
+They live in `web/.env`, which is committed because every value in it is public (they end up in
+the site's JavaScript; `firestore.rules` is what keeps each account's data private).
+`web/.env.example` lists them all.
+
+| Variable | Needed? | What it is |
+|---|---|---|
+| `VITE_FIREBASE_API_KEY` | Yes (already set) | Firebase web app API key |
+| `VITE_FIREBASE_AUTH_DOMAIN` | Yes (already set) | Firebase sign-in domain |
+| `VITE_FIREBASE_PROJECT_ID` | Yes (already set) | Firebase project id |
+| `VITE_FIREBASE_APP_ID` | Yes (already set) | Firebase web app id |
+| `VITE_FIREBASE_EMULATOR` | No | Set to `1` to use the local Firebase emulators instead of the real project |
+| `VITE_FIREBASE_APPCHECK_KEY` | No | reCAPTCHA v3 site key for Firebase App Check (spam protection for feedback) |
+| `LIMBUS_SCRAPER_UA` | No | User-Agent the scraper sends to the wiki |
+
+## Database setup
+
+The site uses **Cloud Firestore**, with two collections:
+
+- `users/{uid}`: one player's saved data (team, lineups, gifts, owned identities and E.G.O, run).
+  Only that signed-in player can read or write it.
+- `feedback/{id}`: feedback reports. Anyone can create one; only the site owner can read them.
+
+The rules are in `firestore.rules`. There is no schema to create: documents are made on first save.
+
+**Use the live project (default):** nothing to do; `web/.env` already points at it.
+
+**Use the local emulator (no Google account needed):**
+
+```
+firebase emulators:start --only auth,firestore --project demo-limbussite   # repo root, leave running
+```
+
+then in another terminal, from `web/`:
+
+```
+VITE_FIREBASE_EMULATOR=1 npm run dev          # macOS/Linux
+set VITE_FIREBASE_EMULATOR=1&& npm run dev    # Windows cmd
+```
+
+**Use your own Firebase project:** see "Cloud sync setup" in [web/README.md](web/README.md)
+(create the project, turn on Google sign-in and Firestore, copy its web config into `web/.env`,
+then `firebase deploy --only firestore:rules`).
+
+## Run the tests
+
+| What | Where | Command |
+|---|---|---|
+| Site tests (Vitest) | `web/` | `npm test` |
+| Type check, lint and production build | `web/` | `npm run build` and `npm run lint` |
+| Scraper tests | repo root | `python -m unittest discover -s tests -t .` |
+| Firestore security rules | repo root, then `web/` | `firebase emulators:start --only auth,firestore --project demo-limbussite`, then `node scripts/check-rules.mjs` (every line should say PASS) |
+
+## Build and deploy
+
+`npm run build` (in `web/`) writes the production site to `web/dist/`, including a page per gift and
+a sitemap. Cloudflare Workers Builds runs it and `npx wrangler deploy` on every push to `main`.
+`npx wrangler dev` serves the production build locally. Details: "Putting it online" in
+[web/README.md](web/README.md).
 
 ## Roadmap
 
@@ -12,13 +111,12 @@ skip, and what to fuse.
    packs and fusions. See [web/README.md](web/README.md).
 3. **Desktop overlay**: the same logic in an always-on-top window, optionally reading the screen.
 
-## Quick start
+## Refreshing the game data
+
+The data in `data/` updates itself every day (see "Automatic updates" below). To refresh it by hand:
 
 ```
-python -m scraper          # refresh data/ from the wiki (after a patch)
-cd web
-npm install                # first time only
-npm run dev                # open http://localhost:5173
+python -m scraper          # repo root: re-scrape the wiki into data/
 ```
 
 ## Running the scraper
