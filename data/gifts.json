@@ -8194,6 +8194,41 @@
     "icon": "Bio-venom Vial Gift.png"
   },
   {
+    "id": "black-faceguard",
+    "name": "Black Faceguard",
+    "sin": "sloth",
+    "tier": 3,
+    "cost": 248,
+    "keyword": "Tremor",
+    "secondary_keyword": null,
+    "status_effects": [
+      "Linebreaker"
+    ],
+    "traits": [
+      "H Corp."
+    ],
+    "needs": [],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "When a Sinner becomes Staggered, their Attack Type Resist. is fixed to 0.5 while Staggered (once per Encounter; excluding forced Staggers)\n- If the said Sinner is an \"H Corp.\" Identity, heal 50% HP\n- Immediately recovering from Stagger does not count toward the limit of this effect's activation\n\n[Heishou Pack - Wu Branch Adept Yi Sang Exclusive Effect]\nTurn Start: Gain 3 Linebreaker\n\nIf this unit's Speed is faster than the Skill's targeted unit, \"Cavalry's Vanguard Charge\" and \"Obsidian Stormrider's Crescent Decapitator\" gain +2 Coin Power",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [
+      "spring-cultivation-bokgak"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Black%20Faceguard",
+    "icon": "Black Faceguard Gift.png"
+  },
+  {
     "id": "bloody-flesh-fleshy-blood",
     "name": "Bloody Flesh, Fleshy Blood",
     "sin": "lust",
@@ -8273,6 +8308,45 @@
     "other_sources": [],
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Blue%20Starshard",
     "icon": "Blue Starshard Gift.png"
+  },
+  {
+    "id": "bottle-of-clear-wine",
+    "name": "Bottle of Clear Wine",
+    "sin": "wrath",
+    "tier": 3,
+    "cost": 248,
+    "keyword": "Poise",
+    "secondary_keyword": null,
+    "status_effects": [
+      "Poise",
+      "Crit DMG Up",
+      "Rupture",
+      "Mental Awakening -Drunken Haze-",
+      "Swig (眞) (Ally)"
+    ],
+    "traits": [],
+    "needs": [
+      "Rupture"
+    ],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "When an Identity with an Attack Skill that applies or gains Poise Potency or Poise Count hits Critically, gain 1 Crit DMG Up next turn (once per turn per Identity)\n- If the Skill inflicts Rupture Potency or Rupture Count, gain 2 Crit DMG Up instead\n\n[Night Drifter of the Drunken Palm Sinclair Exclusive Effect]\nUpon entering the Encounter for the first time, gain 1 Mental Awakening -Drunken Haze- (once per Encounter)\n\nIf this unit has 4+ Swig (眞) (Ally), take -20% damage\n\nBase Attack Skills used against enemies that have 15+ Rupture Potency gain +(8 / # of Coints) Final Power (min 1, rounded down)",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [
+      "spring-cultivation-bokgak"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Bottle%20of%20Clear%20Wine",
+    "icon": "Bottle of Clear Wine Gift.png"
   },
   {
     "id": "broken-blade",
@@ -8847,6 +8921,44 @@
     "icon": "CQC Manual Gift.png"
   },
   {
+    "id": "crimson-fan",
+    "name": "Crimson Fan",
+    "sin": "envy",
+    "tier": 3,
+    "cost": 258,
+    "keyword": "Rupture",
+    "secondary_keyword": null,
+    "status_effects": [
+      "Rupture",
+      "Launcher -始-",
+      "Ready -待-",
+      "Offense Level Up"
+    ],
+    "traits": [],
+    "needs": [
+      "Rupture"
+    ],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "Deal +20% damage using Skills against enemies that have 6+ negative effects (checked per Part in Focused Encounters)\n\n[Family Hierarch Candidate Ishmael Exclusive Effect]\nBase Skills used against enemies that have 6+ negative effects gain +(8 / # of Coins) Final Power (min 1, rounded down; in Focused Encounters, the Part)\n\nBefore using \"Crimson Spring\", if the main target has 20+ Rupture, the final Coin deals additional Envy damage to the main target equal to 100% final damage On Hit\n\nDouble the amount of Launcher -始- gained via the Launcher -始- effect\n\nWhen another allied Identity hits an enemy using an Unopposed Attack, gain 1 Ready -待- (once per Skill)\n\nCombat Start: If this unit has 3 Ready -待-, use \"Crimson Strike - Launcher [始]\" against a random target before any other Skills (does not activate on the turn this unit Substitutes in or Returns to the field)\n\nTurn End: When Staggered, recover from Stagger, then apply 1 Offense Level Up to all allies at the start of the next turn (once per Encounter; excluding forced Stagger)",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [
+      "spring-cultivation-bokgak"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Crimson%20Fan",
+    "icon": "Crimson Fan Gift.png"
+  },
+  {
     "id": "crown-of-thorns",
     "name": "Crown of Thorns",
     "sin": "pride",
@@ -9132,6 +9244,46 @@
     "other_sources": [],
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Distant%20Star",
     "icon": "Distant Star Gift.png"
+  },
+  {
+    "id": "dragon-motif-playing-tiles",
+    "name": "Dragon-Motif Playing Tiles",
+    "sin": "pride",
+    "tier": 3,
+    "cost": 268,
+    "keyword": "Rupture",
+    "secondary_keyword": null,
+    "status_effects": [
+      "Unrelenting Storm"
+    ],
+    "traits": [
+      "Heishou Pack Adept",
+      "Heishou Pack",
+      "H Corp."
+    ],
+    "needs": [],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [
+      "pride",
+      "gluttony"
+    ],
+    "team_gate": false,
+    "effect": "If this unit is faster than the Skill's main target, the said Skill deals +10% damage for every speed difference (max 30%)\n\n[H Corp. Identity Exclusive Effect]\nIf there are 5+ \"H Corp.\" Identities, activate the following effect for this Encounter (excluding Backup Identities)\n\nSkill 3 deals +(50 / # of Coins)% damage (including empowered Skills)\n- Pride Skills deal an additional +20% damage\n\n[Heishou Pack Identity Exclusive Effect]\n\"Heishou Pack Adept\" Identities' Base Skills gain Coin Power +1\n\nBase Skills gain Base Power equal to Unrelenting Storm on this unit\n- Gluttony Skills and Skill 3 gain Base Power +2 for every Unrelenting Storm instead",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [
+      "spring-cultivation-bokgak"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Dragon%2DMotif%20Playing%20Tiles",
+    "icon": "Dragon-Motif Playing Tiles Gift.png"
   },
   {
     "id": "dry-to-the-bone-breast-md",
@@ -11328,24 +11480,25 @@
       "Battlefield Retreat",
       "Slash Power Up",
       "Slash DMG Up",
-      "Power Up"
+      "Power Up",
+      "Leash-holder of All Heishou"
     ],
-    "traits": [],
+    "traits": [
+      "Heishou Pack"
+    ],
     "needs": [],
     "applies": [],
     "attack_types": [],
     "affinities": [],
     "affinity_bonus": [],
     "team_gate": false,
-    "effect": "[Effects apply only to #1 Deployed Identity]\n\nWhen other allies use an Unopposed Attack to hit an enemy, gain 1 Offense Level Up next turn (they can activate this only once per turn per Identity; effect itself activates up to 6 times per turn)\n\nWhen other allies Battlefield Retreat, gain 1 Slash Power Up and 1 Slash DMG Up next turn (once per turn)\n\nWhen all above conditions are met, gain 1 Power Up next turn (once per turn)",
+    "effect": "[Effects apply only to #1 Deployed Identity]\n\nWhen other allies use an Unopposed Attack to hit an enemy, gain 1 Offense Level Up next turn (they can activate this only once per turn per Identity; effect itself activates up to 6 times per turn)\n\nWhen other allies Battlefield Retreat, gain 1 Slash Power Up and 1 Slash DMG Up next turn (once per turn)\n\nWhen all above conditions are met, gain 1 Power Up next turn (once per turn)\n\n[The Lord of Hongyuan Hong Lu Exclusive Effect]\nBase Skills gain Coin Power +1 and Base Power +2\n\nBase Skills gain Final Power +1 for every 3 Leash-holder of All Heishou (max 3)\n\nGain Offense Level at the next Turn Start equal to the number of Skills used by \"Heishou Pack\" Identities this turn",
     "max_level": 0,
     "upgrades": [],
     "pools": [
       "themed"
     ],
-    "theme_packs": [
-      "spring-cultivation"
-    ],
+    "theme_packs": [],
     "events": [],
     "fusion_recipe": null,
     "other_sources": [],
@@ -11977,6 +12130,44 @@
     "icon": "Secret Cookbook Gift.png"
   },
   {
+    "id": "seven-association-badge",
+    "name": "Seven Association Badge",
+    "sin": "gluttony",
+    "tier": 3,
+    "cost": 247,
+    "keyword": "Rupture",
+    "secondary_keyword": null,
+    "status_effects": [
+      "Rupture"
+    ],
+    "traits": [
+      "Seven Association"
+    ],
+    "needs": [
+      "Rupture"
+    ],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "Clash Start: If the enemy has 40+/60+/80+ Rupture Potency, the said enemy loses 1/2/3 Clash Power (in Focused Encounters, the Part)\n\n[Seven Association Identity Exclusive Effect]\nReplace the above effect with the following:\n- Clash Start: If the enemy has 20+/30+/40+ Rupture Potency, the said enemy loses 3/4/5 Clash Power (in Focused Encounters, the Part)\n\nIf there are 2+/3+/4+ Seven Association Identities, their Base Attack Skills gain the following effects for this Encounter (excluding Backup Units):\n- 2+: Deal +70% damage to enemies with a Fatal Attack Type or Affinity Resist.\n- 3+: Before Attack: If the main target has 7+ Rupture Potency, the said Skill gains Final Power +2\n- 4+: Before Attack: If the main target has 7+ Rupture Count, the said Skill gains Coin Power +2",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [
+      "excessive-gluttony",
+      "unrelenting-might"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Seven%20Association%20Badge",
+    "icon": "Seven Association Badge Gift.png"
+  },
+  {
     "id": "shadow-bamboo-hat",
     "name": "Shadow Bamboo Hat",
     "sin": "gluttony",
@@ -12129,6 +12320,54 @@
     "other_sources": [],
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Smokes%20and%20Wires",
     "icon": "Smokes and Wires Gift.png"
+  },
+  {
+    "id": "snakeskin-scarf",
+    "name": "Snakeskin Scarf",
+    "sin": "gloom",
+    "tier": 3,
+    "cost": 248,
+    "keyword": "Poise",
+    "secondary_keyword": null,
+    "status_effects": [
+      "Rupture",
+      "Poise",
+      "Deathrite -Venom-",
+      "Crit DMG Up",
+      "Serpent Arm"
+    ],
+    "traits": [
+      "Heishou Pack - Si Branch"
+    ],
+    "needs": [],
+    "applies": [
+      {
+        "status": "Rupture",
+        "when": "always"
+      },
+      {
+        "status": "Poise",
+        "when": "always"
+      }
+    ],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "Attack End: If the enemy has any type of Deathrite, activate the following effects (2 times per turn)\n- Inflict +3 Rupture Count on target\n- Gain 5 Poise Potency and +2 Poise Count\n\nWhen Deathrite -Venom- triggers Rupture damage on an enemy, deal additional Envy damage equal to that damage\n\n[Heishou Pack - Si Branch Identity Exclusive Effect]\nTurn Start: Gain 1 Crit DMG Up for every Serpent Arm on self\n\nWhen Heishou Pack - Si Branch Rodion uses \"Serpent's Mortal Flurry\", Heishou Pack - Si Branch Gregor uses \"Serpentshear Puncturing Arm\", or Heishou Pack - Si Branch Adept Meursault uses \"Garroting Serpentcoil\" or \"Headserpent's Mortal Flurry\", inflict Deathrite -Venom- on the main target\n\nWhen using Skill 3 against a target that has Deathrite -Venom-, Final Power +(5 / # of Coins) (min 1, rounded down; including empowered Skills)",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [
+      "spring-cultivation-bokgak"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Snakeskin%20Scarf",
+    "icon": "Snakeskin Scarf Gift.png"
   },
   {
     "id": "someone-s-device",
@@ -14400,45 +14639,6 @@
     "icon": "Cultivation Gift.png"
   },
   {
-    "id": "cultivation-cut-file-carve-polish",
-    "name": "Cultivation: Cut, File, Carve, Polish",
-    "sin": "gloom",
-    "tier": 4,
-    "cost": 399,
-    "keyword": "Rupture",
-    "secondary_keyword": null,
-    "status_effects": [
-      "Rupture",
-      "Offense Level Up",
-      "Defense Level Up",
-      "Haste",
-      "Protection"
-    ],
-    "traits": [],
-    "needs": [],
-    "applies": [],
-    "attack_types": [],
-    "affinities": [],
-    "affinity_bonus": [],
-    "team_gate": false,
-    "effect": "[Effects apply only to #6 Deployed Identity]\n\nWhen using an Attack Skill(including E.G.O Skills) that inflicts Rupture Potency or Rupture Count to win a clash, heal 20 HP, gain 3 Offense Level Up, and gain 3 Defense Level Up next turn (once per turn)\n- If this unit is a Family Hierarch Candidate: apply 1 Haste, 1 Protection, and 3 Offense Level Up to all allies, including this unit",
-    "max_level": 0,
-    "upgrades": [],
-    "pools": [
-      "themed"
-    ],
-    "theme_packs": [],
-    "events": [],
-    "fusion_recipe": [
-      "virtue-zhi",
-      "virtue-yong",
-      "virtue-ren"
-    ],
-    "other_sources": [],
-    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Cultivation%3A%20Cut%2C%20File%2C%20Carve%2C%20Polish",
-    "icon": "Cultivation Cut, File, Carve, Polish Gift.png"
-  },
-  {
     "id": "desperado",
     "name": "Desperado",
     "sin": "pride",
@@ -15596,6 +15796,41 @@
     "reward_only": "hidden_boss"
   },
   {
+    "id": "inverted-scale-flower-burying-wedge",
+    "name": "Inverted Scale: Flower-burying Wedge",
+    "sin": "gluttony",
+    "tier": 4,
+    "cost": 400,
+    "keyword": null,
+    "secondary_keyword": null,
+    "status_effects": [
+      "Flower-burying Wedge",
+      "Inverted Scale"
+    ],
+    "traits": [],
+    "needs": [],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "[Effects apply only to #1 Deployed Identity]\nEncounter Start: Gain 1 Flower-burying Wedge\n\nDeal +1% damage for every 1% missing HP on self\n\nWhen this Identity takes damage that brings its HP down to 0, the damage does not reduce its HP below 1 for the turn, it recovers from Staggers due to damage, and gains Shield equal to 50% of its max HP (once per Encounter; excluding forced Staggers)\n- Shield gained from this effect does not expire at Turn End\n- When this effect activates, Flower-burying Wedge expires\n\nTurn Start: If the affected Identity is The Lord of Hongyuan Hong Lu, apply 1 Inverted Scale (once per turn)\n\nWhen an Identity that has Inverted Scale is hit by an enemy, Inverted Scale expires; then, all ally Skills gain Final Power +2 and deal +20% damage for the rest of the turn",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "extreme"
+    ],
+    "theme_packs": [
+      "line-6-tarnishing"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Inverted%20Scale%3A%20Flower%2Dburying%20Wedge",
+    "icon": "Inverted Scale Flower-burying Wedge Gift.png",
+    "reward_only": "clear"
+  },
+  {
     "id": "jolly-plushie",
     "name": "Jolly Plushie",
     "sin": "sloth",
@@ -16539,6 +16774,40 @@
     "icon": "Raincloud Gift.png"
   },
   {
+    "id": "randomizedcyclicalrewardapparatus",
+    "name": "RandomizedCyclicalRewardApparatus",
+    "sin": "gluttony",
+    "tier": 4,
+    "cost": 408,
+    "keyword": null,
+    "secondary_keyword": null,
+    "status_effects": [
+      "Cycle"
+    ],
+    "traits": [],
+    "needs": [],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "Turn Start: Gain (Current Turn Count + Floor Count) Cycle\n- Cycle randomly gives one of the following effects (max 15 times):\n· Deal +10% Wrath damage\n· Deal +10% Lust damage\n· Deal +10% Sloth damage\n· Deal +10% Gluttony damage\n· Deal +10% Gloom damage\n· Deal +10% Pride damage\n· Deal +10% Envy damage",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "extreme"
+    ],
+    "theme_packs": [
+      "line-2-terminus"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=RandomizedCyclicalRewardApparatus",
+    "icon": "RandomizedCyclicalRewardApparatus Gift.png",
+    "reward_only": "clear"
+  },
+  {
     "id": "red-stained-gossypium",
     "name": "Red-stained Gossypium",
     "sin": "lust",
@@ -16746,6 +17015,38 @@
     "other_sources": [],
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Rules%20of%20the%20Middle",
     "icon": "Rules of the Middle Gift.png",
+    "reward_only": "clear"
+  },
+  {
+    "id": "safety-scissors",
+    "name": "Safety Scissors",
+    "sin": "envy",
+    "tier": 4,
+    "cost": 402,
+    "keyword": null,
+    "secondary_keyword": null,
+    "status_effects": [],
+    "traits": [],
+    "needs": [],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "When the ally with the earliest Deployment Order at Turn Start cracks its Coin in a Clash, the Skill gains Clash Power +2 for every broken Coin (max 10)\n\nThe ally with the earliest Deployment Order at Turn Start: At Cracked Unbreakable Coin Attack Start, Final Power +2 and deal +50% damage",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "extreme"
+    ],
+    "theme_packs": [
+      "line-6-recollection"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Safety%20Scissors",
+    "icon": "Safety Scissors Gift.png",
     "reward_only": "clear"
   },
   {
@@ -17435,6 +17736,40 @@
     "reward_only": "hidden_boss"
   },
   {
+    "id": "the-egg-of-an-abnormality-that-scattered-pink-petals",
+    "name": "The Egg of an Abnormality that Scattered Pink Petals",
+    "sin": "envy",
+    "tier": 4,
+    "cost": 404,
+    "keyword": null,
+    "secondary_keyword": null,
+    "status_effects": [
+      "Faint Aroma of the Pink Bouquet"
+    ],
+    "traits": [],
+    "needs": [],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "When the ally with the earliest Deployment Order hits an enemy, if no target has Faint Aroma of the Pink Bouquet, inflict Faint Aroma of the Pink Bouquet on the target of the said attack (once per turn; in Focused Encounters, the Part)\n- The said ally's Base Attack Skills gain Final Power +1 and deal +10% damage against targets that have Faint Aroma of the Pink Bouquet\n- When a target that has Faint Aroma of the Pink Bouquet is defeated, remove Faint Aroma of the Pink Bouquet and deal 1~500 Gluttony damage 3 times to 1 random enemy (once per turn; in Focused Encounters, also activates when the Part is destroyed or severed)",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "extreme"
+    ],
+    "theme_packs": [
+      "difficult-customers"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=The%20Egg%20of%20an%20Abnormality%20that%20Scattered%20Pink%20Petals",
+    "icon": "The Egg of an Abnormality that Scattered Pink Petals Gift.png",
+    "reward_only": "clear"
+  },
+  {
     "id": "the-end-of-all-evil",
     "name": "The End of all Evil",
     "sin": "pride",
@@ -17718,6 +18053,42 @@
     "other_sources": [],
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Uniform%20%2D%20Liu%20Assoc.",
     "icon": "Uniform - Liu Assoc. Gift.png"
+  },
+  {
+    "id": "unladen-katanakake",
+    "name": "Unladen Katanakake",
+    "sin": "pride",
+    "tier": 4,
+    "cost": 401,
+    "keyword": null,
+    "secondary_keyword": null,
+    "status_effects": [],
+    "traits": [
+      "The House of Spiders"
+    ],
+    "needs": [],
+    "applies": [],
+    "attack_types": [
+      "Slash"
+    ],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": true,
+    "effect": "Turn Start: Activates when there are 5 or more \"The House of Spiders\" Identities (counts all Identities in the Team)\n\nAllies deal +20% Slash damage\n\n\"The House of Spiders\" units:\n- Skill 1 Clash Power +1\n- Skill 2 Base Power +1\n- Skill 3 Coin Power +(3 / # of Coins) (min 1, rounded down)\n\n[The House of Spiders: Apprentice exclusive effects]\nWhen an Apprentice's Nursefather is in the Team: Skill 3 gains Final Power +2 and deals +20% damage (activates even when the Nursefather is defeated; excluding E.G.O Skills)\n\n[The House of Spiders: Nursefather exclusive effects]\nWhen a Nursefather's Apprentice is in the Team: Skill 3 deals +40% damage (activates even when the Apprentice is defeated; excluding E.G.O Skills)\n\n[Blade of the House of Spiders Ryōshū exclusive effects]\nIf there are no surviving allies, Skills deal +40% damage\nOn final Coin Hit using Rend Space - Echoshear [空間斬 - 殘], deal Slash damage equal to 40% of the Coin's final damage",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "extreme"
+    ],
+    "theme_packs": [
+      "line-6-affection-and-resentment"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Unladen%20Katanakake",
+    "icon": "Unladen Katanakake Gift.png",
+    "reward_only": "clear"
   },
   {
     "id": "unmailed-letter",

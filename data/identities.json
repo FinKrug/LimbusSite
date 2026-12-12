@@ -725,6 +725,7 @@
     ],
     "traits": [
       "Blade Lineage",
+      "East",
       "Syndicate"
     ],
     "attack_types": [
@@ -828,6 +829,7 @@
       "Tremor"
     ],
     "traits": [
+      "East",
       "Technology Liberation Alliance"
     ],
     "attack_types": [
@@ -938,7 +940,6 @@
       "Charge"
     ],
     "status_effects": [
-      "Ammo",
       "Blunt Fragility",
       "Charge",
       "Charge Potency",
@@ -1102,11 +1103,13 @@
       "unique Status Effects"
     ],
     "traits": [
+      "East",
       "H Corp.",
       "Heishou Pack - Wu Branch",
       "Heishou Pack Adept",
       "Heishou Pack",
-      "Jia Family"
+      "Jia Family",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash"
@@ -1482,8 +1485,7 @@
       "SP Healing",
       "SP Loss",
       "Sinking",
-      "The Living & The Departed",
-      "Unique Ammo"
+      "The Living & The Departed"
     ],
     "traits": [
       "E.G.O Gear",
@@ -1754,6 +1756,7 @@
       "Poise",
       "Prescript",
       "SP Healing",
+      "Shin (心)",
       "Sinking",
       "Slash Fragility",
       "The Prescript's Target",
@@ -2484,6 +2487,7 @@
     ],
     "traits": [
       "Fixer",
+      "Those Who Attend",
       "Wuthering Heights"
     ],
     "attack_types": [
@@ -2703,6 +2707,7 @@
     ],
     "traits": [
       "Blade Lineage",
+      "East",
       "Syndicate"
     ],
     "attack_types": [
@@ -2983,10 +2988,12 @@
       "unique Status Effects"
     ],
     "traits": [
+      "East",
       "H Corp.",
       "Heishou Pack - Mao Branch",
       "Heishou Pack Adept",
-      "Heishou Pack"
+      "Heishou Pack",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash"
@@ -2998,7 +3005,7 @@
     "skills": [
       {
         "slot": 1,
-        "name": "Blinkstep",
+        "name": "Blinkstep [瞬步]",
         "sin": "sloth",
         "type": "Slash",
         "base": 3,
@@ -3577,6 +3584,7 @@
       "Unclashable Skills"
     ],
     "traits": [
+      "East",
       "Fixer",
       "Shi Association"
     ],
@@ -4203,6 +4211,7 @@
     ],
     "traits": [
       "Blade Lineage",
+      "East",
       "Syndicate"
     ],
     "attack_types": [
@@ -4646,6 +4655,7 @@
     ],
     "traits": [
       "Cinq Association",
+      "East",
       "Fixer"
     ],
     "attack_types": [
@@ -5029,9 +5039,11 @@
       "Unbreakable Coin"
     ],
     "traits": [
+      "East",
       "H Corp.",
       "Heishou Pack - Wei Branch",
-      "Heishou Pack"
+      "Heishou Pack",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Blunt"
@@ -5049,7 +5061,7 @@
     "skills": [
       {
         "slot": 1,
-        "name": "Breakthrough",
+        "name": "Breakthrough [突破]",
         "sin": "lust",
         "type": "Blunt",
         "base": 3,
@@ -5072,7 +5084,7 @@
       },
       {
         "slot": 2,
-        "name": "Seize the Momentum, Shatter the Wall",
+        "name": "Seize the Momentum, Shatter the Wall [破竹之勢]",
         "sin": "gluttony",
         "type": "Blunt",
         "base": 4,
@@ -5433,6 +5445,7 @@
       "SP Healing",
       "SP Loss",
       "Shield",
+      "Shin (心)",
       "Sinking",
       "The Prescript's Target",
       "Unbreakable Coin",
@@ -5564,6 +5577,7 @@
       "Bloodfeast",
       "Clashable Counter",
       "Counter Skills",
+      "Crossed-Out Traits",
       "Damage Up",
       "HP Healing",
       "Increased Atk Weight",
@@ -6622,6 +6636,7 @@
       "Poise",
       "SP Healing",
       "Shield",
+      "Shin (心)",
       "Slash Fragility",
       "Unbreakable Coin",
       "Unclashable Skills",
@@ -6780,7 +6795,9 @@
       "unique Status Effects"
     ],
     "traits": [
-      "H Corp."
+      "East",
+      "H Corp.",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Pierce"
@@ -6914,7 +6931,8 @@
     ],
     "traits": [
       "Edgar Family",
-      "Fixer"
+      "Fixer",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash"
@@ -7179,9 +7197,11 @@
       "Strider -Mao-"
     ],
     "traits": [
+      "East",
       "H Corp.",
       "Heishou Pack - Mao Branch",
-      "Heishou Pack"
+      "Heishou Pack",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash"
@@ -7193,7 +7213,7 @@
     "skills": [
       {
         "slot": 1,
-        "name": "Blinkstep",
+        "name": "Blinkstep [瞬步]",
         "sin": "lust",
         "type": "Slash",
         "base": 3,
@@ -8601,6 +8621,7 @@
     ],
     "traits": [
       "Blade Lineage",
+      "East",
       "Syndicate"
     ],
     "attack_types": [
@@ -8942,6 +8963,178 @@
       ]
     },
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/Dieci_Assoc._South_Section_4_Director_Meursault"
+  },
+  {
+    "id": "heishou-pack-si-branch-adept-meursault",
+    "name": "Heishou Pack - Si Branch Adept Meursault",
+    "sinner": "Meursault",
+    "rarity": 3,
+    "affinities": [
+      "envy",
+      "gluttony",
+      "pride"
+    ],
+    "keywords": [
+      "Rupture",
+      "Poise"
+    ],
+    "status_effects": [
+      "Clash Power Down",
+      "Clashable Guard",
+      "Coin Reuse",
+      "Deathrite -Venom-",
+      "Defense Level Down",
+      "Guard Skills",
+      "Increased Atk Weight",
+      "Poise",
+      "Rupture",
+      "Serpent Arm",
+      "Unbreakable Coin",
+      "Unfocused Volley",
+      "unique Status Effects"
+    ],
+    "traits": [
+      "East",
+      "H Corp.",
+      "Heishou Pack - Si Branch",
+      "Heishou Pack Adept",
+      "Heishou Pack",
+      "Those Who Attend"
+    ],
+    "attack_types": [
+      "Slash"
+    ],
+    "attack_counts": {
+      "Slash": 4
+    },
+    "order_notes": [
+      {
+        "kind": "sub_ally",
+        "text": "When an allied Identity Substitutes in or Returns to the field, apply 2 Damage Up on the said Identity",
+        "source": "Past the Penumbra, a Fang Slithers into View [暗林出牙]"
+      },
+      {
+        "kind": "sub_self",
+        "text": "On the turn this unit Substituted in or Returned to the field, gain 3 Serpent Arm and +3 Poise Count",
+        "source": "Past the Penumbra, a Fang Slithers into View [暗林出牙]"
+      },
+      {
+        "kind": "first",
+        "text": "Combat Start: The ally with the earliest Deployment order gains +2 Poise Count",
+        "source": "To Fell Your Enemies, Slay Their King [擒賊擒王]"
+      },
+      {
+        "kind": "first",
+        "text": "On Use Apply +2 Poise Count on 2 other allied Heishou Pack - Si Branch Identities with the earliest Deployment orders (2 times per turn)",
+        "source": "Serpent Summons"
+      }
+    ],
+    "skills": [
+      {
+        "slot": 1,
+        "name": "Serpent Summons [巳募]",
+        "sin": "envy",
+        "type": "Slash",
+        "base": 3,
+        "coin_power": 4,
+        "coins": 2,
+        "copies": 3,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Serpent Arm",
+          "Poise",
+          "Rupture",
+          "Snake Venom (Ally)",
+          "Clash Power Down",
+          "Deathrite -Venom-"
+        ],
+        "enemy": [
+          "Rupture",
+          "Poise",
+          "Snake Venom (Ally)",
+          "Clash Power Down",
+          "Deathrite -Venom-"
+        ],
+        "self": [
+          "Serpent Arm",
+          "Poise"
+        ]
+      },
+      {
+        "slot": 2,
+        "name": "Snake Fang",
+        "sin": "gluttony",
+        "type": "Slash",
+        "base": 4,
+        "coin_power": 4,
+        "coins": 3,
+        "copies": 2,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Serpent Arm",
+          "Poise",
+          "Rupture",
+          "Defense Level Down",
+          "Deathrite -Venom-"
+        ],
+        "enemy": [
+          "Rupture",
+          "Defense Level Down",
+          "Deathrite -Venom-"
+        ],
+        "self": [
+          "Serpent Arm",
+          "Poise"
+        ]
+      },
+      {
+        "slot": 3,
+        "name": "Garroting Serpentcoil [絶巳絞殺]",
+        "sin": "pride",
+        "type": "Slash",
+        "base": 4,
+        "coin_power": 3,
+        "coins": 4,
+        "copies": 1,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Headserpent's Shadowskulk -伯巳暗夜-",
+          "Serpent Arm",
+          "Poise",
+          "Rupture",
+          "Deathrite -Venom-",
+          "Snake Venom (Ally)"
+        ],
+        "enemy": [
+          "Rupture",
+          "Deathrite -Venom-",
+          "Snake Venom (Ally)"
+        ],
+        "self": [
+          "Serpent Arm",
+          "Poise"
+        ]
+      }
+    ],
+    "defense": {
+      "name": "Reversal Kick [反蹴]",
+      "sin": "gluttony",
+      "type": "Guard",
+      "kind": "guard",
+      "base": 3,
+      "coin_power": 10,
+      "coins": 1,
+      "statuses": [
+        "Clashable Guard",
+        "Serpent Arm",
+        "Poise",
+        "Unbreakable Coin"
+      ]
+    },
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/Heishou_Pack_-_Si_Branch_Adept_Meursault"
   },
   {
     "id": "lobotomy-e-g-o-hornet-alteration-meursault",
@@ -9345,6 +9538,7 @@
       "Bloodfeast",
       "Clashable Counter",
       "Counter Skills",
+      "Crossed-Out Traits",
       "Defense Level Up",
       "HP Healing",
       "Haste",
@@ -9620,6 +9814,7 @@
       "Clashable Counter",
       "Counter Skills",
       "Increased Atk Weight",
+      "Shin (心)",
       "Tremor",
       "Tremor - Scorch",
       "Tremor Burst",
@@ -9629,6 +9824,7 @@
     ],
     "traits": [
       "Capo",
+      "East",
       "The Fingers",
       "The Thumb"
     ],
@@ -10528,6 +10724,7 @@
     ],
     "traits": [
       "Cinq Association",
+      "East",
       "Fixer"
     ],
     "attack_types": [
@@ -11416,6 +11613,7 @@
       "Unbreakable Coin"
     ],
     "traits": [
+      "East",
       "Fixer",
       "S Corp."
     ],
@@ -11744,7 +11942,9 @@
       "unique Status Effects"
     ],
     "traits": [
-      "H Corp."
+      "East",
+      "H Corp.",
+      "Those Who Govern"
     ],
     "attack_types": [
       "Slash"
@@ -12540,7 +12740,6 @@
       "Haste",
       "Pierce Fragility",
       "Pierce Power Up",
-      "Pierce Resist Down",
       "Poise",
       "Reload",
       "Retreat",
@@ -12839,10 +13038,12 @@
       "unique Status Effects"
     ],
     "traits": [
+      "East",
       "H Corp.",
       "Heishou Pack - You Branch",
       "Heishou Pack Adept",
-      "Heishou Pack"
+      "Heishou Pack",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash"
@@ -12854,7 +13055,7 @@
       {
         "kind": "sub_self",
         "text": "Gain 3 Bloodflame -血炎- and +3 Burn Count in the same turn it Substitutes or Returns in.",
-        "source": "Gamefowl"
+        "source": "Gamefowl [鬪鷄]"
       }
     ],
     "skills": [
@@ -14039,6 +14240,7 @@
       "Tremor Burst"
     ],
     "traits": [
+      "Fixer",
       "Öufi Association"
     ],
     "attack_types": [
@@ -14259,7 +14461,8 @@
     ],
     "traits": [
       "Edgar Family",
-      "Fixer"
+      "Fixer",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash",
@@ -14746,9 +14949,11 @@
       "unique Status Effects"
     ],
     "traits": [
+      "East",
       "Family Hierarch Candidate",
       "H Corp.",
-      "Jia Family"
+      "Jia Family",
+      "Those Who Govern"
     ],
     "attack_types": [
       "Blunt",
@@ -15321,6 +15526,7 @@
     ],
     "traits": [
       "Blade Lineage",
+      "East",
       "LCD",
       "Limbus Company",
       "Syndicate"
@@ -15561,6 +15767,7 @@
       "Defense Level Down",
       "Evade Skills",
       "Fragile",
+      "Rupture Protection",
       "Sinking",
       "Tremor"
     ],
@@ -15677,6 +15884,7 @@
       "Charge"
     ],
     "status_effects": [
+      "Attack Power Up",
       "Charge",
       "Evade Skills",
       "SP Loss",
@@ -16073,7 +16281,6 @@
       "Attack Power Down",
       "Clashable Guard",
       "Defense Level Up",
-      "Defensive Stance",
       "Guard Skills",
       "Tremor",
       "Tremor Burst",
@@ -17181,9 +17388,11 @@
       "Unfocused Volley"
     ],
     "traits": [
+      "East",
       "H Corp.",
       "Heishou Pack - Si Branch",
-      "Heishou Pack"
+      "Heishou Pack",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash",
@@ -17197,7 +17406,7 @@
     "skills": [
       {
         "slot": 1,
-        "name": "Serpent Glint",
+        "name": "Serpent Glint [巳閃]",
         "sin": "envy",
         "type": "Slash",
         "base": 3,
@@ -17247,7 +17456,7 @@
       },
       {
         "slot": 3,
-        "name": "Serpent's Mortal Flurry",
+        "name": "Serpent's Mortal Flurry [絶命巳亂]",
         "sin": "gloom",
         "type": "Pierce",
         "base": 5,
@@ -17274,7 +17483,7 @@
       }
     ],
     "defense": {
-      "name": "Reversal Kick",
+      "name": "Reversal Kick [反蹴]",
       "sin": "gluttony",
       "type": "Guard",
       "kind": "guard",
@@ -17929,6 +18138,7 @@
       "Poise",
       "Reload",
       "SP Healing",
+      "Shin (心)",
       "Tremor",
       "Tremor - Scorch",
       "Tremor Burst",
@@ -18091,7 +18301,8 @@
     "traits": [
       "Bloodfiend",
       "La Manchaland",
-      "Second Kindred"
+      "Second Kindred",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Pierce"
@@ -19070,6 +19281,7 @@
     ],
     "traits": [
       "Blade Lineage",
+      "East",
       "Syndicate"
     ],
     "attack_types": [
@@ -19716,9 +19928,11 @@
       "Wrath DMG Up"
     ],
     "traits": [
+      "East",
       "H Corp.",
       "Heishou Pack - You Branch",
-      "Heishou Pack"
+      "Heishou Pack",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash"
@@ -19730,7 +19944,7 @@
       {
         "kind": "sub_self",
         "text": "Gain 3 Bloodflame -血炎- in the same turn it Substitutes or Returns in",
-        "source": "Gamefowl"
+        "source": "Gamefowl [鬪鷄]"
       }
     ],
     "skills": [
@@ -19823,6 +20037,170 @@
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/Heishou_Pack_-_You_Branch_Sinclair"
   },
   {
+    "id": "night-drifter-of-the-drunken-palm-sinclair",
+    "name": "Night Drifter of the Drunken Palm Sinclair",
+    "sinner": "Sinclair",
+    "rarity": 3,
+    "affinities": [
+      "gluttony",
+      "lust",
+      "pride"
+    ],
+    "keywords": [
+      "Rupture",
+      "Poise"
+    ],
+    "status_effects": [
+      "Coin Reuse",
+      "Crossed-Out Traits",
+      "Discard",
+      "Evade Skills",
+      "Fragile",
+      "Haste",
+      "Increased Atk Weight",
+      "Poise",
+      "Power Up",
+      "Rupture",
+      "SP Healing",
+      "Slash Power Up",
+      "Unbreakable Coin",
+      "unique Status Effects"
+    ],
+    "traits": [
+      "East",
+      "H Corp.",
+      "Teacher"
+    ],
+    "attack_types": [
+      "Slash"
+    ],
+    "attack_counts": {
+      "Slash": 5
+    },
+    "order_notes": [
+      {
+        "kind": "sub_self",
+        "text": "On the turn this unit Substitutes in or Returns to the field, gain 4 Swig (眞) (Ally)",
+        "source": "The unsieved dregs of old, cloudy wine will settle… and the clear, crisp waters shall spring forth."
+      },
+      {
+        "kind": "first",
+        "text": "Combat Start: Apply Blade Art of Unrestrained Ripples to this unit and (highest Reson.) other allies with the earliest Deployment order (max 8 units)",
+        "source": "Teachings of the Drunken Palm"
+      },
+      {
+        "kind": "first",
+        "text": "The ally with the earliest Deployment Order deals +(missing HP percentage on self / 2)% damage using Base Attack Skills that inflict Rupture Potency or Rupture Count (max 20%, rounded down)",
+        "source": "Plastered Training"
+      }
+    ],
+    "skills": [
+      {
+        "slot": 1,
+        "name": "Frontal Swirl [前旋斬]",
+        "sin": "lust",
+        "type": "Slash",
+        "base": 3,
+        "coin_power": 4,
+        "coins": 2,
+        "copies": 3,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Poise",
+          "Swig (眞) (Ally)",
+          "Discard",
+          "Rupture"
+        ],
+        "enemy": [
+          "Rupture"
+        ],
+        "self": [
+          "Poise",
+          "Swig (眞) (Ally)"
+        ]
+      },
+      {
+        "slot": 2,
+        "name": "Drunklaim [取]",
+        "sin": "gluttony",
+        "type": "Slash",
+        "base": 4,
+        "coin_power": 4,
+        "coins": 3,
+        "copies": 2,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Swig (眞) (Ally)",
+          "Haste",
+          "Discard",
+          "Poise",
+          "Rupture"
+        ],
+        "enemy": [
+          "Rupture"
+        ],
+        "self": [
+          "Swig (眞) (Ally)",
+          "Haste",
+          "Poise"
+        ]
+      },
+      {
+        "slot": 3,
+        "name": "True Decapitation Deathblow [眞鎭終斬]",
+        "sin": "pride",
+        "type": "Slash",
+        "base": 5,
+        "coin_power": 4,
+        "coins": 3,
+        "copies": 1,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Power Up",
+          "Swig (眞) (Ally)",
+          "Unrestrained Ripples -浪浪-",
+          "Mental Awakening -Drunken Haze-",
+          "Discard",
+          "Poise",
+          "Rupture",
+          "Blade Art of Unrestrained Ripples",
+          "Unbreakable Coin"
+        ],
+        "enemy": [
+          "Rupture"
+        ],
+        "self": [
+          "Power Up",
+          "Swig (眞) (Ally)",
+          "Unrestrained Ripples -浪浪-",
+          "Mental Awakening -Drunken Haze-",
+          "Poise",
+          "Blade Art of Unrestrained Ripples",
+          "Unbreakable Coin"
+        ]
+      }
+    ],
+    "defense": {
+      "name": "Drunken Shadowwalking [醉影步]",
+      "sin": "gluttony",
+      "type": "Evade",
+      "kind": "evade",
+      "base": 4,
+      "coin_power": 10,
+      "coins": 1,
+      "statuses": [
+        "Discard",
+        "Haste",
+        "Blade Art of Unrestrained Ripples",
+        "Slash Power Up"
+      ]
+    },
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/Night_Drifter_of_the_Drunken_Palm_Sinclair"
+  },
+  {
     "id": "the-house-of-spiders-the-pinky-apprentice-sinclair",
     "name": "The House of Spiders: The Pinky Apprentice Sinclair",
     "sinner": "Sinclair",
@@ -19854,7 +20232,8 @@
       "unique Status Effects"
     ],
     "traits": [
-      "The House of Spiders"
+      "The House of Spiders",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash"
@@ -20220,6 +20599,7 @@
       "Unique Ammo"
     ],
     "traits": [
+      "East",
       "Soldato",
       "The Fingers",
       "The Thumb"
@@ -20596,6 +20976,7 @@
     ],
     "traits": [
       "Blade Lineage",
+      "East",
       "Syndicate"
     ],
     "attack_types": [
@@ -21062,9 +21443,11 @@
       "Strider -Mao-"
     ],
     "traits": [
+      "East",
       "H Corp.",
       "Heishou Pack - Mao Branch",
-      "Heishou Pack"
+      "Heishou Pack",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash"
@@ -21076,7 +21459,7 @@
     "skills": [
       {
         "slot": 1,
-        "name": "Blinkstep",
+        "name": "Blinkstep [瞬步]",
         "sin": "sloth",
         "type": "Slash",
         "base": 4,
@@ -21095,7 +21478,7 @@
       },
       {
         "slot": 2,
-        "name": "Perforating Kill",
+        "name": "Perforating Kill [刺殺]",
         "sin": "gluttony",
         "type": "Slash",
         "base": 4,
@@ -21117,7 +21500,7 @@
       },
       {
         "slot": 3,
-        "name": "Cursewrit Butcherblade",
+        "name": "Cursewrit Butcherblade [刻呪殺劍]",
         "sin": "gloom",
         "type": "Slash",
         "base": 5,
@@ -21838,7 +22221,8 @@
     "traits": [
       "Bloodfiend",
       "La Manchaland",
-      "Third Kindred"
+      "Third Kindred",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash"
@@ -22418,6 +22802,7 @@
     ],
     "traits": [
       "Fixer",
+      "Those Who Attend",
       "Wuthering Heights"
     ],
     "attack_types": [
@@ -23724,9 +24109,11 @@
       "Unbreakable Coin"
     ],
     "traits": [
+      "East",
       "H Corp.",
       "Heishou Pack - Si Branch",
-      "Heishou Pack"
+      "Heishou Pack",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash",
@@ -23796,7 +24183,7 @@
       },
       {
         "slot": 3,
-        "name": "Serpentshear Puncturing Arm",
+        "name": "Serpentshear Puncturing Arm [絶巳捥徹]",
         "sin": "envy",
         "type": "Pierce",
         "base": 8,
@@ -23823,7 +24210,7 @@
       }
     ],
     "defense": {
-      "name": "Reversal Kick",
+      "name": "Reversal Kick [反蹴]",
       "sin": "gluttony",
       "type": "Guard",
       "kind": "guard",
@@ -24315,7 +24702,8 @@
     "traits": [
       "Bloodfiend",
       "La Manchaland",
-      "Third Kindred"
+      "Third Kindred",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Blunt"

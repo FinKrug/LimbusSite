@@ -16,7 +16,7 @@ Line 4: Masquerade: no Featured Floors in the infobox
 Line 4: Masquerade: no E.G.O Gift Rates section (not a theme pack page?)
 The Knight of Despair: no Featured Floors in the infobox
 The Knight of Despair: no E.G.O Gift Rates section (not a theme pack page?)
-added 10 gifts that only pack pages list as Mirror Dungeon drops: ['Aged Sheet Music', 'Brilliant Lamplight', 'Classical-design Letter Opener', 'Goldforged Compass', 'Metal Construct', 'Moonmirror Wine Cup', 'Sea Terror Jerky', 'Sea Terror Notes', 'Silver Key Bundle', 'WB Flask']
+added 11 gifts that only pack pages list as Mirror Dungeon drops: ['Aged Sheet Music', 'Brilliant Lamplight', 'Classical-design Letter Opener', 'Goldforged Compass', 'Metal Construct', 'Moonmirror Wine Cup', 'Red Cloth that Closes the Heart', 'Sea Terror Jerky', 'Sea Terror Notes', 'Silver Key Bundle', 'WB Flask']
 fusion 'Miniature Ferris Wheel': some ingredients can't drop in Mirror Dungeon
 theme pack 'T Corp. Time Prepayment Apparatus': no wiki page found
 theme pack 'Yield My Flesh': no wiki page found

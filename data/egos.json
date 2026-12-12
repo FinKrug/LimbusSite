@@ -230,8 +230,7 @@
       "Tremor",
       "Tremor Burst",
       "Unbreakable Coin",
-      "Unfocused Volley",
-      "Unique Ammo"
+      "Unfocused Volley"
     ],
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/Solemn_Lament_Yi_Sang"
   },
@@ -673,7 +672,6 @@
     },
     "statuses": [
       "7 Atk Weight",
-      "Ammo",
       "Ashen Bullet",
       "Attack Power Up",
       "Black Wings",
@@ -2768,6 +2766,52 @@
       "Sinking"
     ],
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/Blind_Obsession_Ishmael"
+  },
+  {
+    "id": "tears-of-the-tarnished-blood-ishmael",
+    "name": "Tears of the Tarnished Blood 汚血泣淚",
+    "sinner": "Ishmael",
+    "grade": "WAW",
+    "sin": "gluttony",
+    "cost": {
+      "gluttony": 6,
+      "gloom": 2,
+      "envy": 2
+    },
+    "sanity": 10,
+    "base": false,
+    "skill": {
+      "type": "Pierce",
+      "base": 8,
+      "coin_power": 6,
+      "coins": 2,
+      "weight": 7,
+      "statuses": [
+        "Poise",
+        "Flower-burying Wedge - Spring -埋花櫼-春-",
+        "Unbreakable Coin",
+        "Rupture",
+        "Gluttony Fragility",
+        "Damage Down",
+        "Tarnished Bloodtears"
+      ]
+    },
+    "statuses": [
+      "7 Atk Weight",
+      "Clash Power Up",
+      "Damage Down",
+      "Flower-burying Wedge - Spring -埋花櫼-春-",
+      "Gluttony Fragility",
+      "Offense Level Up",
+      "Poise",
+      "Rupture",
+      "SP Healing",
+      "SP Loss",
+      "Tarnished Bloodtears",
+      "Unbreakable Coin",
+      "unique Status Effects"
+    ],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/Tears_of_the_Tarnished_Blood_%E6%B1%9A%E8%A1%80%E6%B3%A3%E6%B7%9A_Ishmael"
   },
   {
     "id": "into-the-sunset-rodion",

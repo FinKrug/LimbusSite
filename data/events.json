@@ -12196,6 +12196,338 @@
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/Spiral_of_Contempt"
   },
   {
+    "id": "spring-cultivation-bokgak-theme-pack",
+    "name": "Spring Cultivation BokGak Theme Pack",
+    "gifts": [],
+    "variants": [
+      {
+        "name": "H Corp.",
+        "note": "",
+        "story": "Children are playing in a narrow alleyway of Hongyuan.\n\n\"Aw, c'mon! I get a Snake, really?!\"\n\n\"Haha! I said I'd win!\"\n\n\"It's best outta three! Let's play again!\"\n\nUnable to move past this curious hubbub, we stand a fair bit of distance away and watch as children play a few more rounds of the game.\nIt appears to be a game played with round, coin-shaped tiles with drawings of animals on them.\n\n\"Hare",
+        "choices": [
+          {
+            "label": "Help the child play with the other children.",
+            "desc": "Pride Advantage check. Pass to gain a Rupture E.G.O Gift.",
+            "check": {
+              "sins": [
+                "pride"
+              ],
+              "adv": 16,
+              "disadv": 32,
+              "bonuses": [
+                {
+                  "who": "The Lord of Hongyuan Hong Lu",
+                  "mod": 6
+                },
+                {
+                  "who": "Ryōshū",
+                  "mod": 3
+                }
+              ]
+            },
+            "pass": {
+              "text": "E.G.O Gift Dragon-Motif Playing Tiles obtained!",
+              "gifts": [
+                "dragon-motif-playing-tiles"
+              ],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": false
+            },
+            "fail": {
+              "text": "Nothing happened.",
+              "gifts": [],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": true
+            }
+          },
+          {
+            "label": "Just move on.",
+            "desc": "No particular effect",
+            "check": null,
+            "result": {
+              "text": "Nothing happened.",
+              "gifts": [],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": true
+            }
+          }
+        ]
+      },
+      {
+        "name": "Jia Xichun",
+        "note": "",
+        "story": "As we were strolling down the streets of Hongyuan, we came across an abandoned fan on the road.\n\nThe striking red color, extravagantly gilted patterns, and the finely twined red threads… all available evidence pointed toward this being Xichun's folding fan.\n\nMaybe she'd dropped it here.\n\nWhat should we do with it?",
+        "choices": [
+          {
+            "label": "Head back to H Corp. to return the fan.",
+            "desc": "Gluttony Advantage check. Pass to gain a Rupture E.G.O Gift.",
+            "check": {
+              "sins": [
+                "gluttony"
+              ],
+              "adv": 12,
+              "disadv": 24,
+              "bonuses": [
+                {
+                  "who": "Family Hierarch Candidate Ishmael",
+                  "mod": 4
+                },
+                {
+                  "who": "Hong Lu",
+                  "mod": 2
+                }
+              ]
+            },
+            "pass": {
+              "text": "E.G.O Gift Crimson Fan obtained!",
+              "gifts": [
+                "crimson-fan"
+              ],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": false
+            },
+            "fail": {
+              "text": "Nothing happened.",
+              "gifts": [],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": true
+            }
+          },
+          {
+            "label": "Leave it.",
+            "desc": "No particular effect",
+            "check": null,
+            "result": {
+              "text": "Nothing happened.",
+              "gifts": [],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": true
+            }
+          }
+        ]
+      },
+      {
+        "name": "Heishou Pack - Wu Branch",
+        "note": "",
+        "story": "\"… Might I bother you for a bit of assistance?\"\n\nA pained voice speaks from the shadows. It belongs to a wounded Wu Heishou, his legs broken and skin soaked in Deathrite venom.\n\n\"Help my herd break through the encirclement, lest the snakes hunt all of them dead.\"\n\nI look over the wounded Wu Heishou's shoulder and see a tangle of Si Heishous slowly coiling around a herd of Wu Heishous, using their ",
+        "choices": [
+          {
+            "label": "Help them.",
+            "desc": "Gluttony Advantage check. Pass to gain a Tremor E.G.O Gift.",
+            "check": {
+              "sins": [
+                "gluttony"
+              ],
+              "adv": 16,
+              "disadv": 32,
+              "bonuses": [
+                {
+                  "who": "The Lord of Hongyuan Hong Lu",
+                  "mod": 12
+                },
+                {
+                  "who": "Heishou Pack - Wu Branch Adept Yi Sang",
+                  "mod": 6
+                }
+              ]
+            },
+            "pass": {
+              "text": "E.G.O Gift Black Faceguard obtained!",
+              "gifts": [
+                "black-faceguard"
+              ],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": false
+            },
+            "fail": {
+              "text": "The Selected Identity took 100% damage.\nAll allies took 15% damage.",
+              "gifts": [],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": true,
+              "weakens": false,
+              "lasting": false,
+              "nothing": false
+            }
+          },
+          {
+            "label": "Refuse to help.",
+            "desc": "No particular effect",
+            "check": null,
+            "result": {
+              "text": "Nothing happened.",
+              "gifts": [],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": true
+            }
+          }
+        ]
+      },
+      {
+        "name": "Heishou Pack - Si Branch",
+        "note": "",
+        "story": "\"Time to get another batch of recruits soaked already?\"\n\nA Heishou looks up from wrapping his arm in bandages and addresses us. Si Branch, by the look of him.\n\n\"Hmm… Look at those dull eyes. Not a whole lot going on behind them, is there?\"\n\n\"So? Once we use these up, we can always bring in more.\"\n\n\"… I think they have us confused with the new Heishou recruits.\"\n\n\"How? And they think there's someth",
+        "choices": [
+          {
+            "label": "Refuse it.",
+            "desc": "Gloom & Envy Advantage check. Pass to gain a Poise E.G.O Gift.",
+            "check": {
+              "sins": [
+                "gloom",
+                "envy"
+              ],
+              "adv": 12,
+              "disadv": 24,
+              "bonuses": [
+                {
+                  "who": "Heishou Pack - Si Branch Identities",
+                  "mod": 4
+                }
+              ]
+            },
+            "pass": {
+              "text": "E.G.O Gift Snakeskin Scarf obtained!",
+              "gifts": [
+                "snakeskin-scarf"
+              ],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": false
+            },
+            "fail": {
+              "text": "Battle!\n\nReinforcements:",
+              "gifts": [],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": true,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": false
+            }
+          },
+          {
+            "label": "Swallow the Bolus.",
+            "desc": "Combat Encounter",
+            "check": null,
+            "result": {
+              "text": "Battle!\n\nReinforcements:",
+              "gifts": [],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": true,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": false
+            }
+          }
+        ]
+      },
+      {
+        "name": "Night Drifter of the Drunken Palm",
+        "note": "",
+        "story": "Emptiness of sound.\nEmptiness of form.\nEmptiness of mind.\n\nThe lesson comes back to us. He used to sit through the night with only his wine for company.",
+        "choices": [
+          {
+            "label": "Erase every sound.",
+            "desc": "Gluttony Advantage check. Pass to heal SP for the selected Identity and reveal the next option.",
+            "check": {
+              "sins": [
+                "gluttony"
+              ],
+              "adv": 10,
+              "disadv": 20,
+              "bonuses": [
+                {
+                  "who": "Night Drifter of the Drunken Palm Sinclair",
+                  "mod": 10
+                },
+                {
+                  "who": "Sinclair",
+                  "mod": 4
+                },
+                {
+                  "who": "Family Hierarch Candidate Ishmael",
+                  "mod": 3
+                }
+              ]
+            },
+            "pass": {
+              "text": "The Selected Identity healed 5.",
+              "gifts": [],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": false
+            },
+            "fail": {
+              "text": "Nothing happened.",
+              "gifts": [],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": true
+            }
+          }
+        ]
+      }
+    ],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/Spring_Cultivation_BokGak_Theme_Pack",
+    "pack": "spring-cultivation-bokgak"
+  },
+  {
     "id": "spring-cultivation-theme-pack",
     "name": "Spring Cultivation Theme Pack",
     "gifts": [],
@@ -18028,7 +18360,8 @@
     "boss": true,
     "packs": [
       "lcb-regular-check-up",
-      "lcb-regular-check-up-bokgak"
+      "lcb-regular-check-up-bokgak",
+      "line-6-recollection"
     ],
     "pack": "lcb-regular-check-up"
   },
@@ -18688,5 +19021,141 @@
       "bearers-of-weight"
     ],
     "pack": "the-outcast"
+  },
+  {
+    "id": "the-refracted-index-nursefather-rien-boss",
+    "name": "The Refracted Index Nursefather - Rien (boss)",
+    "gifts": [],
+    "variants": [
+      {
+        "name": "Combat Event",
+        "note": "A choice event featuring Sunset Wayfarer occurs at the start of the Wave, granting the option to apply either Sunset Wayfarer's Sap A4 or Sunset Wayfarer's Moth B4 to all units for the rest of the Encounter.",
+        "story": "Something glowing yellow is waiting for us.\n\n\"Hello. It's been quite a while.\"\n\n\"There's a child waiting all alone up ahead, unable to arrive at the story's ending.\"\n\n\"I've been waiting here to lend a helping hand to anyone who would show the child what it means to end.\"\n\n\"Tell me, which assistance would you like?\"",
+        "choices": [
+          {
+            "label": "Drink the frozen sap.",
+            "desc": "Select to apply a survivability-enhancing effect on all allied and enemy units throughout this Section",
+            "check": null,
+            "result": {
+              "text": "[All enemies and allies gain the following positive effects for this Section]\n- Gain +50% max HP (max 200; excluding Peccatula Invidiae)\n- When hit by Unbreakable Coins, take -20% damage",
+              "gifts": [],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": true,
+              "weakens": false,
+              "lasting": false,
+              "nothing": false
+            }
+          },
+          {
+            "label": "Take the glittering wing scale.",
+            "desc": "Select to apply a damage-enhancing effect on all allied and enemy units throughout this Section",
+            "check": null,
+            "result": {
+              "text": "[All enemies and allies gain the following positive effects for this Section]\n- Gain 1 Stack of a random status, chosen from Slash DMG Up, Pierce DMG Up, and Blunt DMG Up. When using an E.G.O Skill of the corresponding Attack Type, deal +50% damage\n- On Hit with Unbreakable Coins, deal +20% damage",
+              "gifts": [],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": true,
+              "weakens": false,
+              "lasting": false,
+              "nothing": false
+            }
+          },
+          {
+            "label": "Refuse the help.",
+            "desc": "No particular effect",
+            "check": null,
+            "result": {
+              "text": "Nothing happened.",
+              "gifts": [],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": true
+            }
+          }
+        ]
+      }
+    ],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/Rien/Enemy/The_Refracted_Index_Nursefather_-_Rien",
+    "boss": true,
+    "packs": [
+      "line-6-affection-and-resentment"
+    ],
+    "pack": "line-6-affection-and-resentment"
+  },
+  {
+    "id": "refracted-will-you-play-boss",
+    "name": "Refracted Will You Play? (boss)",
+    "gifts": [],
+    "variants": [
+      {
+        "name": "Combat Event",
+        "note": "A choice event featuring Sunset Wayfarer occurs at the start of the Encounter, granting the option to apply either Sunset Wayfarer's Sap A3 or Sunset Wayfarer's Moth B3 to all units for the rest of the Encounter.",
+        "story": "Something glowing yellow hurriedly steps in front of us, blocking our path.\n\n\"Would you mind stopping for a moment, please?\"\n\n\"You see... there's a rather fussy child playing with her friends up ahead.\"\n\n\"Keeping the child entertained for as long as she wants is a tall order, so I've been waiting here to lend a helping hand.\"\n\n\"Tell me, which assistance would you like?\"",
+        "choices": [
+          {
+            "label": "Drink the rippling sap.",
+            "desc": "Select to apply a survivability-enhancing effect on all allied and enemy units throughout this Section",
+            "check": null,
+            "result": {
+              "text": "[All enemies and allies gain the following positive effects for this Section]\n- Gain +50% max HP (max 200; excluding Peccatula Invidiae)\n- Remove the first Stagger Threshold",
+              "gifts": [],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": false
+            }
+          },
+          {
+            "label": "Take the sunset-tinted butterfly.",
+            "desc": "Select to apply a damage-enhancing effect on all allied and enemy units throughout this Section",
+            "check": null,
+            "result": {
+              "text": "[All enemies and allies gain the following positive effects for this Section]\n- Turn Start: Gain 1 Offense Level Up for every allied unit (including self) in the same faction as self (max 4)",
+              "gifts": [],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": false
+            }
+          },
+          {
+            "label": "Refuse the help.",
+            "desc": "No particular effect",
+            "check": null,
+            "result": {
+              "text": "Nothing happened.",
+              "gifts": [],
+              "unknown_gifts": [],
+              "cost": 0,
+              "combat": false,
+              "hurts": false,
+              "weakens": false,
+              "lasting": false,
+              "nothing": true
+            }
+          }
+        ]
+      }
+    ],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/Will_You_Play%3F/Enemy",
+    "boss": true,
+    "packs": [
+      "line-6-recollection"
+    ],
+    "pack": "line-6-recollection"
   }
 ]
