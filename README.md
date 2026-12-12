@@ -226,3 +226,12 @@ keywords; event-only units the wiki gives no rarity or affinity are left out.
   `--skip-packs` skips the pack pages.
 - Identity data has sin affinities and keywords (from page categories) and each skill's sin,
   type, power, coins and copies (from the page), but not passives' numbers.
+
+## License
+
+Copyright (c) 2026 Finley Krug. **All rights reserved.** The code is public so it can be
+read, not reused: copying, modifying, hosting or redistributing it needs written permission
+(see [LICENSE](LICENSE)). The game data in `data/` is adapted from the
+[Limbus Company Wiki](https://limbuscompany.wiki.gg) and shared under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Limbus Company and its
+artwork belong to Project Moon; this is an unofficial fan project.
