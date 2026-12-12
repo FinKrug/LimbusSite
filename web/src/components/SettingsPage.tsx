@@ -2,7 +2,7 @@ import type { ArtVariant } from '../lib/images'
 import { useSync } from '../lib/sync'
 import { timeAgo } from '../lib/transfer'
 import { ProblemNote } from './SyncPanel'
-import { isAdminEmail } from '../lib/cloud'
+import { isAdminUser } from '../lib/cloud'
 import { FeedbackInbox } from './FeedbackInbox'
 
 /** Home › Settings: card art, your data (sign in, backups), and the first-time setup. */
@@ -75,7 +75,7 @@ export function SettingsPage({ art, onArtChange, onOpenData, onSetup, onTour, da
         </div>
       </section>
 
-      {status.kind === 'synced' && isAdminEmail(status.user.email) && <FeedbackInbox />}
+      {status.kind === 'synced' && isAdminUser(status.user) && <FeedbackInbox />}
 
       <p className="muted small settings-data">{dataNote}</p>
     </div>

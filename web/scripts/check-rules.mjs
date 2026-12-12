@@ -2,7 +2,10 @@
 // In the repo root: firebase emulators:start --only auth,firestore --project demo-limbussite
 // then in web/: node scripts/check-rules.mjs   (every line should say PASS)
 import { createRequire } from 'module'
+import { readFileSync } from 'fs'
 const req = createRequire(import.meta.url)
+// The owner's user id, read from isAdmin() in firestore.rules so the two can't drift apart.
+const OWNER_UID = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8').match(/request\.auth\.uid in \['([^']+)'/)[1]
 const { initializeApp, deleteApp } = req('firebase/app')
 const A = req('firebase/auth')
 const F = req('firebase/firestore')
@@ -11,7 +14,14 @@ async function as(name, who, fn) {
   const app = initializeApp({ apiKey: 'fake', projectId: 'demo-limbussite', appId: '1:1:web:1', authDomain: 'x' }, name)
   const auth = A.getAuth(app); A.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
   const db = F.getFirestore(app); F.connectFirestoreEmulator(db, '127.0.0.1', 8080)
-  if (who) await A.signInWithCredential(auth, A.GoogleAuthProvider.credential(JSON.stringify({ sub: who.sub, email: who.email, email_verified: true })))
+  if (who?.uid) {
+    // The emulator's admin API makes an account with an exact user id (Google sign-in picks its own).
+    await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/demo-limbussite/accounts', {
+      method: 'POST', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ localId: who.uid, email: who.email, password: 'emulator-only', emailVerified: true }),
+    })
+    await A.signInWithEmailAndPassword(auth, who.email, 'emulator-only')
+  } else if (who) await A.signInWithCredential(auth, A.GoogleAuthProvider.credential(JSON.stringify({ sub: who.sub, email: who.email, email_verified: true })))
   await fn(db, auth)
   await deleteApp(app)
 }
@@ -43,7 +53,7 @@ await as('player', { sub: 'player1', email: 'player@example.com' }, async (db, a
   await expect('signed in player: read reports', 'denied', F.getDocs(col))
   await expect('signed in player: mark fixed', 'denied', F.updateDoc(F.doc(db, 'feedback', id), { status: 'fixed' }))
 })
-await as('owner', { sub: 'owner1', email: 'finley.krug@gmail.com' }, async (db) => {
+await as('owner', { uid: OWNER_UID, email: 'owner@example.com' }, async (db) => {
   const col = F.collection(db, 'feedback')
   await expect('owner: read reports', 'ok', F.getDocs(F.query(col, F.orderBy('createdAt', 'desc'))))
   await expect('owner: mark reviewed', 'ok', F.updateDoc(F.doc(db, 'feedback', id), { status: 'reviewed' }))

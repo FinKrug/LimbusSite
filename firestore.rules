@@ -20,12 +20,11 @@ service cloud.firestore {
         && (!('egos_owned_v1' in d) || (d.egos_owned_v1 is string && d.egos_owned_v1.size() <= 20000));
     }
 
-    // The site's owner: reads feedback and opens its snapshots (keep in step with ADMIN_EMAILS
+    // The site's owner: reads feedback and opens its snapshots (keep in step with ADMIN_UIDS
     // in web/src/lib/cloud.ts).
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email in ['finley.krug@gmail.com']
-        && request.auth.token.email_verified == true;
+        && request.auth.uid in ['1SPvc54cK1V7QAD96AtDCJhXNx03'];
     }
     function optString(d, field, max) {
       return !(field in d) || d[field] == null || (d[field] is string && d[field].size() <= max);

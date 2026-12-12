@@ -40,7 +40,7 @@ export async function loadSandbox(id: string, store: Writable = localStorage): P
   if (cloud.cloudConfigMissing()) return { error: 'Cloud sync isn\'t set up on this copy of the site, so reports can\'t be read here.' }
   try {
     const user = await cloud.currentUser()
-    if (!user || !cloud.isAdminEmail(user.email)) {
+    if (!cloud.isAdminUser(user)) {
       return { error: 'Only the site\'s owner can open feedback snapshots. Sign in as the owner in another tab, then reload this one.' }
     }
     const report = await cloud.readFeedback(id)

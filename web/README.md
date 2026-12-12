@@ -118,7 +118,7 @@ Players can send feedback from any screen, signed in or not. There's a Feedback 
 The rules in `firestore.rules`:
 - Anyone can create a report.
 - Only known fields are allowed, with length limits, the server's timestamp and status `new`.
-- Only the owner (`isAdmin()`, which must match `ADMIN_EMAILS` in `src/lib/cloud.ts`) can read reports or change their status.
+- Only the owner (`isAdmin()`, which must match `ADMIN_UIDS` in `src/lib/cloud.ts`) can read reports or change their status.
 - The browser itself allows one report every 30 s.
 
 Check the rules against the emulator: `firebase emulators:start --only auth,firestore --project demo-limbussite` in the repo root, then `node scripts/check-rules.mjs` in `web/` (every line should say PASS).

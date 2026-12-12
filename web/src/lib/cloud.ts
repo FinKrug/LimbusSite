@@ -207,13 +207,14 @@ export async function writeCloud(uid: string, changes: Record<string, string | n
 // ---------- feedback ----------
 
 /**
- * Who can read feedback and open its snapshots: the site's owner. Keep in step with
- * isAdmin() in firestore.rules, which is what actually enforces it.
+ * Who can read feedback and open its snapshots: the site's owner, by Firebase user id
+ * (Firebase console > Authentication > Users > User UID), so no email address is in the code.
+ * Keep in step with isAdmin() in firestore.rules, which is what actually enforces it.
  */
-export const ADMIN_EMAILS = ['finley.krug@gmail.com']
+export const ADMIN_UIDS = ['1SPvc54cK1V7QAD96AtDCJhXNx03']
 
-export function isAdminEmail(email: string | null | undefined): boolean {
-  return !!email && ADMIN_EMAILS.includes(email.toLowerCase())
+export function isAdminUser(user: { uid: string } | null | undefined): boolean {
+  return !!user && ADMIN_UIDS.includes(user.uid)
 }
 
 /** What a player sends (lib/feedback.ts builds it); createdAt and status are added here. */
