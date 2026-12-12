@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { gameData } from './data'
-import { makeContext, rankGifts, rankThemePacks, scoreGift } from './scoring'
+import { makeContext, packPool, rankGifts, rankThemePacks, scoreGift } from './scoring'
 import {
   comboFusions, suggestedFusions, fodder, forecast, fusionIdeas, fusionKeywords, isSpare, setOrComboOf, fusionPoints, fusionTier, keywordChance, lastChanceGifts, matchRecipe, pointsFor, randomPool, recipePlans, superShortcuts,
 } from './fusion'
@@ -47,9 +47,15 @@ describe('fusion rules', () => {
       .map((x) => gameData.identities.find((i) => i.id === x)!)
     const team = [...you, ...burners.filter((i) => i.sinner !== 'Sinclair' && i.sinner !== 'Heathcliff').slice(0, 5)]
     const spring = gameData.themePacks.find((p) => p.id === 'spring-cultivation')!
+    // Packs that can also drop Spring Cultivation's gifts (its BokGak variant) are taken earlier
+    // in this run, so this really is the last chance at them.
+    const sharing = gameData.themePacks.filter((p) => p.id !== spring.id && packPool(p).some((x) => spring.gifts.includes(x)))
+    expect(sharing.length).toBeLessThan(7)
+    const visited: Record<number, string> = { 7: spring.id }
+    sharing.forEach((p, k) => { visited[k + 1] = p.id })
     const vestige = id('Faint Vestige')
     const ctx = makeContext(gameData, team, [vestige, vestige], {
-      run: { difficulty: 'hard', floors: 10, floor: 7, pack: spring.id, visited: { 7: spring.id } },
+      run: { difficulty: 'hard', floors: 10, floor: 7, pack: spring.id, visited },
     })
     const last = lastChanceGifts(ctx, spring)
     expect(last.has('bloodflame-sword')).toBe(true)

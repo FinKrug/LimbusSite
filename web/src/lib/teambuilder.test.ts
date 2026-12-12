@@ -6,6 +6,7 @@ import { intrinsicScore, makeContext, rankGifts, rankThemePacks } from './scorin
 import { clashRating, identityTier, strength } from './strength'
 import { buildTeam, keywordFit, suggestOrder, traitOptions, traitPartner } from './teambuilder'
 import type { GameData, Gift, Identity } from './types'
+import { CULTIVATION, withRetiredGifts } from './__fixtures__/retiredGifts'
 
 function gift(id: string, over: Partial<Gift> = {}): Gift {
   return {
@@ -88,7 +89,10 @@ describe('team builder', () => {
     const built = buildTeam(gameData, { kind: 'trait', value: 'Heishou Pack' })
     const byId = new Map(gameData.identities.map((i) => [i.id, i]))
     const team = Object.values(built.team).map((id) => byId.get(id!)!)
-    expect(team.filter((i) => i.traits.includes('Heishou Pack')).length).toBe(9)
+    // A Heishou identity for every sinner who has one (the count grows as the game adds them).
+    const heishouSinners = new Set(gameData.identities.filter((i) => i.traits.includes('Heishou Pack')).map((i) => i.sinner))
+    expect(heishouSinners.size).toBeGreaterThanOrEqual(7)
+    expect(team.filter((i) => i.traits.includes('Heishou Pack')).length).toBe(heishouSinners.size)
     const { order } = suggestOrder(gameData, team, 7)
     const deployed = order.slice(0, 7).map((s) => team.find((i) => i.sinner === s)!)
     // The Lord of Hongyuan (SSS, also H Corp.) may take the weakest Heishou unit's place.
@@ -218,13 +222,14 @@ describe('identity strength', () => {
 })
 
 describe('conditions on the unit in a slot', () => {
-  const real = gameData
+  // Cultivation (a #6 slot gift wanting a Family Hierarch Candidate) left the game; it's kept as a fixture.
+  const real = withRetiredGifts(gameData)
   const byName = (n: string) => real.gifts.find((g) => g.name === n)!
   const ident2 = (id: string) => real.identities.find((i) => i.id === id)!
   const hierarch = ident2('family-hierarch-candidate-ishmael')
 
   it('reads them from effect text', () => {
-    const cult = holderConditions(byName('Cultivation: Cut, File, Carve, Polish'), real.identities)
+    const cult = holderConditions(CULTIVATION, real.identities)
     expect(cult).toHaveLength(1)
     expect(cult[0]).toMatchObject({ kind: 'trait', traits: ['Family Hierarch Candidate'], noun: 'a Family Hierarch Candidate' })
     expect(cult[0].share).toBeGreaterThan(0.25)
@@ -258,7 +263,7 @@ describe('conditions on the unit in a slot', () => {
   })
 
   it('scores a slot gift higher when the unit in that slot meets its condition', () => {
-    const cult = byName('Cultivation: Cut, File, Carve, Polish')
+    const cult = CULTIVATION
     const rupture = real.identities.filter((i) => i.keywords.includes('Rupture') && i.sinner !== 'Ishmael')
       .filter((i, k, all) => all.findIndex((x) => x.sinner === i.sinner) === k).slice(0, 5)
     const withHierarch = [...rupture, hierarch]
@@ -277,7 +282,7 @@ describe('conditions on the unit in a slot', () => {
   it('suggests the order so the unit meeting the condition gets the slot', () => {
     const rupture = real.identities.filter((i) => i.keywords.includes('Rupture') && i.sinner !== 'Ishmael')
       .filter((i, k, all) => all.findIndex((x) => x.sinner === i.sinner) === k).slice(0, 5)
-    const cult = byName('Cultivation: Cut, File, Carve, Polish')
+    const cult = CULTIVATION
     const { order, notes } = suggestOrder(real, [hierarch, ...rupture], 7, [cult.id])
     expect(order[5]).toBe('Ishmael')
     expect(notes.Ishmael).toMatch(/Family Hierarch Candidate for your Cultivation/)
