@@ -55,7 +55,7 @@ jobs:
 
       - name: Scrape the wiki
         env:
-          LIMBUS_SCRAPER_UA: "GesellschaftMD data updater (https://gesellschaftmd.com; github.com/FinKrug/LimbusSite; one run a day)"
+          LIMBUS_SCRAPER_UA: "GesellschaftMD-updater/1.0 (+https://github.com/FinKrug/LimbusSite; gesellschaftmd-support@googlegroups.com)"
         run: |
           cp data/meta.json "$RUNNER_TEMP/meta-before.json"
           python -m scraper

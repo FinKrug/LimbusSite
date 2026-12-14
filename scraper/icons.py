@@ -26,7 +26,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from .wiki_api import DEFAULT_API, WikiClient, WikiError
+from .wiki_api import DEFAULT_API, MIN_RETRY_WAIT, WikiClient, WikiError
 from .pngsave import save_png_if_changed
 
 ATLAS_N = 24          # reference size; 16 mixes up the Pocket Watch types
@@ -68,8 +68,10 @@ def fetch_icons(client: WikiClient, files: list[str], icon_dir: Path, user_agent
                 except OSError as e:
                     if attempt == 2:
                         warnings.append(f"{name}: {e}")
-                    time.sleep(2 ** (attempt + 1))
-            time.sleep(0.25)
+                    # wiki.gg's Automation policy: honour Retry-After, else wait at least 5 s.
+                    retry_after = getattr(e, "headers", None) and e.headers.get("Retry-After")
+                    time.sleep(max(MIN_RETRY_WAIT, float(retry_after or 0), 2 ** (attempt + 1)))
+            time.sleep(1.0)  # one picture a second, like the API requests
     return warnings
 
 

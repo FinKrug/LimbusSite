@@ -18,7 +18,11 @@ from pathlib import Path
 from typing import Any, Iterator
 
 DEFAULT_API = "https://limbuscompany.wiki.gg/api.php"
-DEFAULT_UA = "LimbusSiteScraper/0.1 (personal non-commercial tool; low request rate)"
+# wiki.gg Automation policy (https://support.wiki.gg/wiki/Automation_policy): a standard
+# "Tool/version (+contact)" user agent with a way to reach us, at most 125 API requests a minute
+# (we make 60), and on a 429 wait for Retry-After, or at least 5 seconds without one.
+DEFAULT_UA = "GesellschaftMD-updater/1.0 (+https://github.com/FinKrug/LimbusSite; gesellschaftmd-support@googlegroups.com)"
+MIN_RETRY_WAIT = 5.0
 
 
 class WikiError(RuntimeError):
@@ -82,7 +86,7 @@ class WikiClient:
                     retry_after = resp.headers.get("Retry-After")
             except urllib.error.HTTPError as e:
                 if e.code in (429, 500, 502, 503, 504) and attempt < 4:
-                    time.sleep(float(e.headers.get("Retry-After") or 2 ** (attempt + 1)))
+                    time.sleep(max(MIN_RETRY_WAIT, float(e.headers.get("Retry-After") or 2 ** (attempt + 1))))
                     continue
                 raise WikiError(f"HTTP {e.code} for {url}") from e
             except (urllib.error.URLError, http.client.HTTPException, OSError) as e:

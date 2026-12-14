@@ -221,7 +221,9 @@ keywords; event-only units the wiki gives no rarity or affinity are left out.
 ## Notes
 
 - The scraper uses the MediaWiki API at about one request per second and sends an
-  identifying User-Agent (override it with the `LIMBUS_SCRAPER_UA` environment variable).
+  identifying User-Agent with a contact, as [wiki.gg's Automation policy](https://support.wiki.gg/wiki/Automation_policy)
+  asks (override it with the `LIMBUS_SCRAPER_UA` environment variable). It stays well under the policy's
+  125 API requests a minute, downloads pictures one a second, and on a 429 waits for `Retry-After` (at least 5 s).
   A full run is about 100 requests (mostly theme pack pages), so roughly two minutes.
   `--skip-packs` skips the pack pages.
 - Identity data has sin affinities and keywords (from page categories) and each skill's sin,
