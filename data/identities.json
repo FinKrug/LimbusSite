@@ -7046,6 +7046,7 @@
       "Charge"
     ],
     "status_effects": [
+      "Aggro",
       "Charge",
       "Charge Potency",
       "Clashable Counter",
@@ -20064,6 +20065,7 @@
       "SP Healing",
       "Slash Power Up",
       "Unbreakable Coin",
+      "Unique Stage Interactions",
       "unique Status Effects"
     ],
     "traits": [
