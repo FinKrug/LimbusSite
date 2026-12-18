@@ -25,7 +25,7 @@ interface Props {
 
 /** A card's trial: one from TRIALS, or typed in ('custom'), and its Enemy Level Up. */
 type TrialPick = { id: string; text: string; level: number }
-type Verdict = { cls: 'take' | 'least' | 'skip' | 'pending'; label: string; reason: string }
+type Verdict = { cls: 'take' | 'skip' | 'pending'; label: string; reason: string }
 const NO_TRIAL: TrialPick = { id: '', text: '', level: 1 }
 
 const KIND_TAG: Record<GiftOffer['kind'], string | null> = {
@@ -74,14 +74,13 @@ export function RewardPicker({ ctx, gifts, owned, onOwnedChange, title, hint, pr
     const j = judged?.get(id)?.j
     if (!j) return null
     if (!j.harm) return { cls: 'pending', label: 'Set its trial', reason: 'Pick its trial below to see if it\'s worth taking.' }
-    if (k < left) {
-      return j.net >= 0
+    // Up to `picks` cards, and only ones worth their trial: you can take none (Finley, 2026-12-18).
+    if (j.net >= 0) {
+      return k < left
         ? { cls: 'take', label: 'Take', reason: 'Worth more to your team than its trial costs.' }
-        : { cls: 'least', label: 'Take (least bad)', reason: `Not worth its trial, but you have to take ${picks} and this costs you the least.` }
+        : { cls: 'skip', label: 'Skip', reason: `Worth it on its own, but you can only take ${picks} and the ${left === 1 ? 'one' : left} above ${left === 1 ? 'is' : 'are'} better.` }
     }
-    return j.net >= 0
-      ? { cls: 'skip', label: 'Skip', reason: `Worth it on its own, but the ${left === 1 ? 'one' : left} above ${left === 1 ? 'is' : 'are'} better.` }
-      : { cls: 'skip', label: 'Skip', reason: j.findable === 'general' && j.harm.harm > j.value
+    return { cls: 'skip', label: 'Skip', reason: j.findable === 'general' && j.harm.harm > j.value
         ? 'A gift you can find anywhere isn\'t worth this trial.'
         : 'Its trial costs more than the gift is worth.' }
   }
@@ -121,17 +120,24 @@ export function RewardPicker({ ctx, gifts, owned, onOwnedChange, title, hint, pr
           {missingTrials > 0 ? (
             <p className="trial-verdict">Set the trial on {missingTrials === ranked.length ? 'each card' : `${missingTrials} more card${missingTrials > 1 ? 's' : ''}`} to see which to take.</p>
           ) : (
-            <p className="trial-verdict">
-              <span className="verdict verdict-take">Take</span> <b>{list(names(order.slice(0, left)))}</b>
-              {order.length > left && <>{'  '}<span className="verdict verdict-skip">Skip</span> {list(names(order.slice(left)))}</>}
-              {order.slice(0, left).every((r) => judged!.get(r.id)!.j.net < 0) && (
-                <span className="muted small"> None of these is really worth its trial for your team; {left === 1 ? 'that one costs' : 'those cost'} the least.</span>
-              )}
-            </p>
+            (() => {
+              const take = order.filter((r, k) => verdictOf(r.id, k)?.cls === 'take')
+              const skip = order.filter((r) => !take.includes(r))
+              return take.length ? (
+                <p className="trial-verdict">
+                  <span className="verdict verdict-take">Take</span> <b>{list(names(take))}</b>
+                  {skip.length > 0 && <>{'  '}<span className="verdict verdict-skip">Skip</span> {list(names(skip))}</>}
+                </p>
+              ) : (
+                <p className="trial-verdict">
+                  <span className="verdict verdict-skip">Take none</span> <b>Press Refuse Gift:</b> none of these gifts is worth its trial for your team.
+                </p>
+              )
+            })()
           )}
           <p className="small muted">
-            You take {picks}. Refusing a gift only makes the game pick one of these trials at random, so take the best {picks}.
-            Trials that make enemies better at clashing cost the most.
+            You can take up to {picks}, or none if none are worth it. A card is worth taking when the gift does more for your team
+            than its trial costs; trials that make enemies better at clashing cost the most.
           </p>
         </div>
       )}
@@ -164,7 +170,7 @@ export function RewardPicker({ ctx, gifts, owned, onOwnedChange, title, hint, pr
               <span className="reward-actions">
                 {!trials && k < Math.max(1, picks - takenCount) && ranked.length > 1 && <span className="reward-pick">Take this</span>}
                 <BadPick giftId={id} context={`Reward choice: ranked #${k + 1} of ${ranked.length}`} />
-                <button className={(trials ? k < left && verdictOf(id, k)?.cls !== 'pending' : k === 0) ? 'btn primary small-btn' : 'btn small-btn'} onClick={() => take(gift)} data-tap-once>Got it</button>
+                <button className={(trials ? verdictOf(id, k)?.cls === 'take' : k === 0) ? 'btn primary small-btn' : 'btn small-btn'} onClick={() => take(gift)} data-tap-once>Got it</button>
                 <button className="icon-btn" aria-label={`Remove ${gift.name}`} onClick={() => setOffered(offered.filter((x) => x !== id))}>×</button>
               </span>
             </li>

@@ -1,8 +1,8 @@
 /**
  * Mounting Trials: on Hard, the boss reward is a choice of E.G.O gifts, each with a trial that
- * buffs enemies for the rest of the run (and raises their level by 1 or 2). You take two cards;
- * refusing a gift makes the game pick one of the offered trials at random. Which two cards?
- * (Finley, 2026-12-18.)
+ * buffs enemies for the rest of the run (and raises their level by 1 or 2). You can take up to two
+ * cards, or none ("you do not have to take 2, you can take none if none are worth it"). Which ones,
+ * if any? (Finley, 2026-12-18.) A card is worth taking when its net (below) is 0 or more.
  *
  * "If you can't clash a skill, the only way you would win without dying would be being faster and
  * doing enough damage to stagger, so clash is typically the best thing to preserve for yourself with

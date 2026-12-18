@@ -1364,7 +1364,6 @@ p.skill-best { background: none; border-color: var(--line); }
 .trial-card-verdict { margin: 2px 0; }
 .verdict { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; border: 1px solid currentColor; }
 .verdict-take { color: var(--good); }
-.verdict-least { color: var(--accent); }
 .verdict-skip { color: var(--bad); }
 .verdict-pending { color: var(--muted); }
 .reward.reward-skip .reward-main > :not(.trial-card-verdict):not(.trial-row) { opacity: 0.6; }
