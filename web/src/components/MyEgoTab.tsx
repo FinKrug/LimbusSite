@@ -25,6 +25,8 @@ export function MyEgoTab({ egos, stored, onChange, onOpenData, importOpen = fals
 }) {
   const [query, setQuery] = useState('')
   const [show, setShow] = useState<Show>('all')
+  // "Clear all": asked first, then undoable until something else changes (same as My identities).
+  const [clearing, setClearing] = useState<'ask' | { undo: string[] } | null>(null)
   const owned = useMemo(() => ownedEgoSet(stored, egos), [stored, egos])
   const groups = useMemo(() => groupEgosBySinner(egos, owned), [egos, owned])
   const marked = hasMarkedEgos(stored, egos)
@@ -37,8 +39,10 @@ export function MyEgoTab({ egos, stored, onChange, onOpenData, importOpen = fals
       && (show === 'all' || (show === 'owned') === owned.has(e.id))),
   })).filter((g) => g.shown.length > 0)
 
-  const toggle = (e: Ego) => onChange(setOwnedEgo(stored, e.id, !owned.has(e.id), egos))
-  const setAll = (s: Sinner, own: boolean) => onChange(setSinnerEgos(stored, s, own, egos))
+  // Any other change ends the chance to undo "Clear all".
+  const change = (ids: string[]) => { setClearing(null); onChange(ids) }
+  const toggle = (e: Ego) => change(setOwnedEgo(stored, e.id, !owned.has(e.id), egos))
+  const setAll = (s: Sinner, own: boolean) => change(setSinnerEgos(stored, s, own, egos))
 
   return (
     <div className="myids">
@@ -46,13 +50,30 @@ export function MyEgoTab({ egos, stored, onChange, onOpenData, importOpen = fals
         <p className="myids-count">You own <b>{owned.size}</b> of {egos.length} E.G.O</p>
         <SaveStatus onOpenData={onOpenData} />
       </div>
+      <div className="myids-clear" role="status">
+        {clearing === 'ask' ? (
+          <>
+            <span>Unmark all {stored.length} you marked? Each sinner's starting E.G.O stays.</span>
+            <button className="chip-btn danger" onClick={() => { setClearing({ undo: stored }); onChange([]) }}>Clear all</button>
+            <button className="chip-btn" onClick={() => setClearing(null)}>Cancel</button>
+          </>
+        ) : clearing ? (
+          <>
+            <span className="muted">Cleared.</span>
+            <button className="chip-btn" onClick={() => { onChange(clearing.undo); setClearing(null) }}>Undo</button>
+          </>
+        ) : (
+          <button className="chip-btn" disabled={!marked} onClick={() => setClearing('ask')}
+            title="Unmark every E.G.O you marked (the starting ones stay)">Clear all E.G.O</button>
+        )}
+      </div>
       {!marked && (
         <p className="hint myids-hint">
           Tap every E.G.O you have, or import them from screenshots. Each sinner's starting E.G.O comes with the game, so it's already marked.
         </p>
       )}
       <EgoImport egos={egos} owned={owned} startOpen={importOpen}
-        onAdd={(ids) => onChange(normalizeOwnedEgos([...stored, ...ids], egos))} />
+        onAdd={(ids) => change(normalizeOwnedEgos([...stored, ...ids], egos))} />
       <div className="myids-tools">
         <input type="search" placeholder="Search E.G.O, grade (HE) or sin…" value={query} onChange={(e) => setQuery(e.target.value)}
           aria-label="Search E.G.O" />
