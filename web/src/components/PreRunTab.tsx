@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import {
-  BONUS_BASE, BUFFS, COST_PER_STARLIGHT, GIFT_SEARCH, planStarlight, rankStartKeywords, startingChoices, tier3Choices,
-  type PreRunState, type StarlightStep,
+  BONUS_BASE, BUFFS, COST_PER_STARLIGHT, GIFT_SEARCH, STARTING_GIFTS, planStarlight, rankStartKeywords, startingChoices, tier3Choices,
+  type PreRunState, type StarlightStep, type StartKeyword,
 } from '../lib/prerun'
 import type { GiftScore, RunContext } from '../lib/scoring'
 import type { ThemePack } from '../lib/types'
@@ -37,7 +37,14 @@ export function PreRunTab({ ctx, packsForGift, rebuild, state, onStateChange, on
   // Every extra choice, for valuing the buffs that give them; then the choices you actually have.
   const keywordsMax = useMemo(() => rankStartKeywords(ctx, 3, 3), [ctx])
   const keywords = useMemo(() => (picks === 3 && t3 === 3 ? keywordsMax : rankStartKeywords(ctx, picks, t3)), [ctx, picks, t3, keywordsMax])
-  const chosen = keywords.find((k) => k.keyword === state.keyword) ?? keywords[0]
+  // Once you have one of a keyword's starting gifts you're on that keyword for the run, like in game:
+  // it stays put (taking a gift lowers its keyword's score, so the advice would jump to another) and
+  // the others can't be picked until Clear run empties your gifts. The one you picked wins; gifts
+  // taken before the keyword was saved (or none picked) lock to the keyword they belong to.
+  const holds = (k: string) => (STARTING_GIFTS[k as StartKeyword] ?? []).some((id) => ctx.owned.has(id))
+  const lockedTo = state.keyword && holds(state.keyword) ? state.keyword
+    : (Object.keys(STARTING_GIFTS) as StartKeyword[]).find(holds) ?? null
+  const chosen = keywords.find((k) => k.keyword === (lockedTo ?? state.keyword)) ?? keywords[0]
   // Gift Search comes after the starting gifts: plan it as if you have them.
   const searchCtx = useMemo(() => {
     const extra = chosen.take.map((g) => g.gift.id).filter((id) => !ctx.owned.has(id))
@@ -181,16 +188,23 @@ export function PreRunTab({ ctx, packsForGift, rebuild, state, onStateChange, on
         <div className="prerun-keyword">
           <div className="plan-now-top">
             <span className="tag">{chosen.keyword}</span>
-            <b>{chosen === keywords[0] ? 'Best keyword for your team' : 'Your keyword'}</b>
-            {state.keyword && <button className="link-btn small" onClick={() => set({ keyword: null })}>Go back to the advice</button>}
+            <b>{lockedTo ? 'Your keyword for this run' : chosen === keywords[0] ? 'Best keyword for your team' : 'Your keyword'}</b>
+            {state.keyword && !lockedTo && <button className="link-btn small" onClick={() => set({ keyword: null })}>Go back to the advice</button>}
           </div>
+          {lockedTo && (
+            <p className="small prerun-bar">
+              Locked in: you took a {lockedTo} starting gift, so the run is on {lockedTo}. It unlocks with your next run (Clear run), or if you
+              remove that gift from Gifts you have.
+            </p>
+          )}
           <p className="muted small prerun-bar">
             It's the run's keyword, not just these 3 gifts: Perfected Possibility and Chance Comet give {chosen.keyword} gifts,
             and random gifts lean toward it. So it counts how much of {chosen.keyword} fits your team too
             {chosen.pool.length > 0 && <>, like {chosen.pool.filter((g) => g.score > 0).slice(0, 3).map((g) => g.gift.name).join(', ')}</>}.
           </p>
           <ol className="reward-list">
-            {chosen.gifts.map((g, k) => <StartGift key={g.gift.id} g={g} take={chosen.take.includes(g)} rank={k + 1} owned={ctx.owned.has(g.gift.id)} onOwn={onOwn} />)}
+            {chosen.gifts.map((g, k) => <StartGift key={g.gift.id} g={g} take={chosen.take.includes(g)} rank={k + 1} owned={ctx.owned.has(g.gift.id)}
+              onOwn={(id) => { set({ keyword: chosen.keyword }); onOwn(id) }} />)}
           </ol>
         </div>
         <details className="prerun-all">
@@ -198,7 +212,8 @@ export function PreRunTab({ ctx, packsForGift, rebuild, state, onStateChange, on
           <ul className="prerun-keywords">
             {keywords.map((k) => (
               <li key={k.keyword}>
-                <button className={`chip-btn${k === chosen ? ' on' : ''}`} onClick={() => set({ keyword: k.keyword })}>{k.keyword}</button>
+                <button className={`chip-btn${k === chosen ? ' on' : ''}`} onClick={() => set({ keyword: k.keyword })}
+                  disabled={!!lockedTo && k !== chosen} title={lockedTo && k !== chosen ? `Locked to ${lockedTo} for this run` : undefined}>{k.keyword}</button>
                 <span className="reward-bar" aria-label={`${k.rating} of 100`}><span style={{ width: `${Math.max(4, k.rating)}%` }} /></span>
                 <span className="muted small">{k.gifts[0]?.gift.name}{k.gifts[0] && `, ${k.gifts.slice(1).map((g) => g.gift.name).join(', ')}`}</span>
               </li>
