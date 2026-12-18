@@ -49,11 +49,34 @@ export function EgoLoadoutPanel({ egos, loadout, onChange, selection, deployed, 
   const take = (r: EgoRec) => set(r.sinner, r.grade, r.best.ego.id)
   const [showAll, setShowAll] = useState(false)
   const SHOWN = 4
+  // Clear only the deployed sinners shown in the table; the rest keep their picks
+  // for when they're deployed again. A cleared ZAYIN falls back to the base E.G.O.
+  const [confirmClear, setConfirmClear] = useState(false)
+  const canClear = sinners.some((s) => Object.keys(loadout[s] ?? {}).length > 0)
+  const clearAll = () => {
+    const next = { ...loadout }
+    for (const s of sinners) delete next[s]
+    onChange(next)
+    setConfirmClear(false)
+  }
 
   return (
     <section className="panel ego-panel">
       <header className="ego-head">
-        <h2>E.G.O loadout</h2>
+        <div className="ego-head-row">
+          <h2>E.G.O loadout</h2>
+          {canClear && (
+            confirmClear ? (
+              <span className="confirm">
+                <button className="link-btn danger" onClick={clearAll}>Clear all</button>
+                <button className="link-btn" onClick={() => setConfirmClear(false)}>Keep</button>
+              </span>
+            ) : (
+              <button className="link-btn" onClick={() => setConfirmClear(true)}
+                title="Unequip every E.G.O on the deployed sinners (ZAYIN goes back to their base E.G.O)">Clear all</button>
+            )
+          )}
+        </div>
         <p className="muted small">
           Pick the E.G.O each deployed sinner has equipped (ZAYIN starts on their base E.G.O, like in game). Skills make E.G.O resources of their sin, so this decides
           how often your E.G.O can come out, and how much E.G.O gifts and skill swaps are worth.
