@@ -219,6 +219,13 @@
     ]
   },
   {
+    "result": "wuthering-heights",
+    "ingredients": [
+      "manor-shaped-music-box",
+      "refraction-glass-pod"
+    ]
+  },
+  {
     "result": "uniform-liu-assoc",
     "ingredients": [
       "polarization",
@@ -235,6 +242,28 @@
     ]
   },
   {
+    "result": "shadow-monster",
+    "ingredients": [
+      "snuffed-lantern",
+      "snuffed-candlestick"
+    ]
+  },
+  {
+    "result": "gift",
+    "ingredients": [
+      "packaging-box",
+      "packaging-ribbon"
+    ]
+  },
+  {
+    "result": "jolly-plushie",
+    "ingredients": [
+      "pom-pom-hat",
+      "huge-gift-sack",
+      "sad-plushie"
+    ]
+  },
+  {
     "result": "sublimity-md",
     "ingredients": [
       "rusted-hilt-md",
@@ -245,6 +274,20 @@
     "result": "unbending-md",
     "ingredients": [
       "rusted-hilt-md",
+      "broken-blade"
+    ]
+  },
+  {
+    "result": "resplendence",
+    "ingredients": [
+      "worn-hilt",
+      "fractured-blade"
+    ]
+  },
+  {
+    "result": "cultivation",
+    "ingredients": [
+      "worn-hilt",
       "broken-blade"
     ]
   },
@@ -305,25 +348,11 @@
     ]
   },
   {
-    "result": "shadow-monster",
+    "result": "cleanup-agent-gear-set-c",
     "ingredients": [
-      "snuffed-lantern",
-      "snuffed-candlestick"
-    ]
-  },
-  {
-    "result": "gift",
-    "ingredients": [
-      "packaging-box",
-      "packaging-ribbon"
-    ]
-  },
-  {
-    "result": "jolly-plushie",
-    "ingredients": [
-      "pom-pom-hat",
-      "huge-gift-sack",
-      "sad-plushie"
+      "w-corp-standard-issue-cap",
+      "e-type-dimensional-dagger",
+      "portable-barrier-battery"
     ]
   },
   {
@@ -331,20 +360,6 @@
     "ingredients": [
       "regular-operational-gear",
       "operation-authorization-card"
-    ]
-  },
-  {
-    "result": "resplendence",
-    "ingredients": [
-      "worn-hilt",
-      "fractured-blade"
-    ]
-  },
-  {
-    "result": "cultivation",
-    "ingredients": [
-      "worn-hilt",
-      "broken-blade"
     ]
   },
   {
@@ -359,52 +374,6 @@
     "ingredients": [
       "strange-glyph-talisman",
       "strange-glyph-inscriptions"
-    ]
-  },
-  {
-    "result": "cultivation-cut-file-carve-polish",
-    "ingredients": [
-      "virtue-zhi",
-      "virtue-yong",
-      "virtue-ren"
-    ]
-  },
-  {
-    "result": "cleanup-agent-gear-set-c",
-    "ingredients": [
-      "w-corp-standard-issue-cap",
-      "e-type-dimensional-dagger",
-      "portable-barrier-battery"
-    ]
-  },
-  {
-    "result": "desperado",
-    "ingredients": [
-      "staticky-two-way-radio",
-      "beak-shaped-necklace",
-      "torn-bandolier"
-    ]
-  },
-  {
-    "result": "pink-bouquet",
-    "ingredients": [
-      "once-a-blessing",
-      "reverberation",
-      "pink-petals"
-    ]
-  },
-  {
-    "result": "artwork-evolving-pulsation",
-    "ingredients": [
-      "universal-skeleton",
-      "artwork-pulsation"
-    ]
-  },
-  {
-    "result": "artwork-taxidermied-ferity",
-    "ingredients": [
-      "universal-instinct",
-      "artwork-ferity"
     ]
   },
   {
@@ -424,11 +393,41 @@
     ]
   },
   {
+    "result": "artwork-evolving-pulsation",
+    "ingredients": [
+      "universal-skeleton",
+      "artwork-pulsation"
+    ]
+  },
+  {
+    "result": "artwork-taxidermied-ferity",
+    "ingredients": [
+      "universal-instinct",
+      "artwork-ferity"
+    ]
+  },
+  {
     "result": "the-book-of-the-homeland-swordplay",
     "ingredients": [
       "overused-whetstone",
       "red-tassel-md",
       "unadorned-sword-guard"
+    ]
+  },
+  {
+    "result": "pink-bouquet",
+    "ingredients": [
+      "once-a-blessing",
+      "reverberation",
+      "pink-petals"
+    ]
+  },
+  {
+    "result": "desperado",
+    "ingredients": [
+      "staticky-two-way-radio",
+      "beak-shaped-necklace",
+      "torn-bandolier"
     ]
   },
   {

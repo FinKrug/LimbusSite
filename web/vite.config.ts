@@ -7,9 +7,12 @@ const dataDir = fileURLToPath(new URL('../data', import.meta.url))
 
 export default defineConfig({
   plugins: [react()],
-  // Relative asset paths so the build also works from a sub-folder
-  // (GitHub Pages) or inside a desktop overlay later.
-  base: './',
+  // When this copy was built: sent with feedback so a report can be matched to the code.
+  define: { __BUILD_TIME__: JSON.stringify(new Date().toISOString().slice(0, 16) + 'Z') },
+  // Absolute asset paths: gift pages live at /gifts/<id>/, so a relative ./assets/ would point into
+  // that folder (2026-12-04). The site is served from the domain's root (gesellschaftmd.com); the
+  // one-file copy inlines everything, so it doesn't care.
+  base: '/',
   resolve: { alias: { '@data': dataDir } },
   server: { fs: { allow: ['..'] } },
   // The bundled gift data makes one ~1 MB chunk (~170 kB gzipped); that's fine.

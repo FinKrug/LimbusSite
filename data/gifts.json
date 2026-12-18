@@ -985,6 +985,41 @@
     "icon": "High-tensility Shoes Gift.png"
   },
   {
+    "id": "hollow-pride",
+    "name": "Hollow Pride",
+    "sin": "pride",
+    "tier": 1,
+    "cost": 150,
+    "keyword": null,
+    "secondary_keyword": null,
+    "status_effects": [
+      "A Test of Despair"
+    ],
+    "traits": [],
+    "needs": [],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "Encounter Start: Apply A Test of Despair to 1 random ally\nThis E.G.O Gift changes into \"Pride of the Knight\" after 6 Encounter wins in which the Identity that has A Test of Despair survives",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed",
+      "cursed"
+    ],
+    "theme_packs": [
+      "the-wedge-in-the-wake-of-dawnbreak",
+      "the-knight-of-despair"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Hollow%20Pride",
+    "icon": "Hollow Pride Gift.png"
+  },
+  {
     "id": "layered-bandages",
     "name": "Layered Bandages",
     "sin": "gloom",
@@ -2565,6 +2600,51 @@
     "icon": "Black Ledger Gift.png"
   },
   {
+    "id": "black-tricorne",
+    "name": "Black Tricorne",
+    "sin": "lust",
+    "tier": 2,
+    "cost": 100,
+    "keyword": "Tremor",
+    "secondary_keyword": null,
+    "status_effects": [
+      "Tremor",
+      "Tremor Burst",
+      "Amplitude Conversion",
+      "Tremor - Superposition"
+    ],
+    "traits": [],
+    "needs": [],
+    "applies": [
+      {
+        "status": "Tremor",
+        "when": "always"
+      },
+      {
+        "status": "Tremor Burst",
+        "when": "always"
+      }
+    ],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "In a Clash, inflict 2 Tremor on the enemy for every Clash (3 times per Skill)\n\nOn Crit by an ally using a Basic Attack Skill against enemies, if the main target has Tremor, trigger Tremor Burst; then, reduce target's Tremor Count by 1 (once per Skill)\n- If the enemy is in Amplitude Conversion state, deal +10% damage on Critical Hit\n- If the enemy is in Tremor - Superposition state, deal an additional +5% damage on Critical Hit for each type of superposed Unique Tremor (max 25%)",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [
+      "the-wedge-in-the-wake-of-dawnbreak"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Black%20Tricorne",
+    "icon": "Black Tricorne Gift.png"
+  },
+  {
     "id": "blackiron-barding",
     "name": "Blackiron Barding",
     "sin": "gluttony",
@@ -2615,7 +2695,7 @@
     "keyword": "Charge",
     "secondary_keyword": null,
     "status_effects": [
-      "Charge Identity",
+      "Charge ID",
       "Offense Level Up",
       "Power Up"
     ],
@@ -2628,7 +2708,7 @@
     "affinities": [],
     "affinity_bonus": [],
     "team_gate": false,
-    "effect": "Identities that equipped Defense Skills this turn take -20% damage from enemy attacks\n- Combat End: If the affected Identity is a Charge Identity, gain 2 Offense Level Up next turn\n- Combat End: If the affected Identity is a \"Sisyphe\" Identity, gain 1 Power Up next turn",
+    "effect": "Identities that equipped Defense Skills this turn take -20% damage from enemy attacks\n- Combat End: If the affected Identity is a Charge ID, gain 2 Offense Level Up next turn\n- Combat End: If the affected Identity is a \"Sisyphe\" Identity, gain 1 Power Up next turn",
     "max_level": 0,
     "upgrades": [],
     "pools": [
@@ -2774,7 +2854,7 @@
     "keyword": "Charge",
     "secondary_keyword": null,
     "status_effects": [
-      "Charge Identity"
+      "Charge ID"
     ],
     "traits": [
       "Sisyphe"
@@ -2787,11 +2867,11 @@
     "affinities": [],
     "affinity_bonus": [],
     "team_gate": false,
-    "effect": "[Effects apply only to #1 Deployed Identity]\n\n\"Sisyphe\" Identity or Charge Identity: On Base Skill final Coin Hit, deal Slash Damage equal to 5% of the said Coin's final damage on the main target (once per Skill)",
+    "effect": "[Effects apply only to #1 Deployed Identity]\n\n\"Sisyphe\" Identity or Charge ID: On Base Skill final Coin Hit, deal Slash Damage equal to 5% of the said Coin's final damage on the main target (once per Skill)",
     "max_level": 2,
     "upgrades": [
-      "[Effects apply only to #1 Deployed Identity]\n\n\"Sisyphe\" Identity or Charge Identity: On Base Skill final Coin Hit, deal Slash Damage equal to 10% of the said Coin's final damage on the main target (once per Skill)",
-      "[Effects apply only to #1 Deployed Identity]\n\n\"Sisyphe\" Identity or Charge Identity: On Base Skill final Coin Hit, deal Slash Damage equal to 15% of the said Coin's final damage on the main target (once per Skill)"
+      "[Effects apply only to #1 Deployed Identity]\n\n\"Sisyphe\" Identity or Charge ID: On Base Skill final Coin Hit, deal Slash Damage equal to 10% of the said Coin's final damage on the main target (once per Skill)",
+      "[Effects apply only to #1 Deployed Identity]\n\n\"Sisyphe\" Identity or Charge ID: On Base Skill final Coin Hit, deal Slash Damage equal to 15% of the said Coin's final damage on the main target (once per Skill)"
     ],
     "pools": [
       "themed"
@@ -2870,6 +2950,41 @@
     "other_sources": [],
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Broken%20Glasses",
     "icon": "Broken Glasses Gift.png"
+  },
+  {
+    "id": "broken-spearhead",
+    "name": "Broken Spearhead",
+    "sin": "gloom",
+    "tier": 2,
+    "cost": 100,
+    "keyword": "Pierce",
+    "secondary_keyword": null,
+    "status_effects": [
+      "Embedded Spearhead"
+    ],
+    "traits": [],
+    "needs": [],
+    "applies": [],
+    "attack_types": [
+      "Pierce"
+    ],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "On Crit using a Pierce Base Attack Skill, inflict Embedded Spearhead on target at Attack End (once per turn per Identity; in Focused Encounters, the Parts)",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [
+      "the-wedge-in-the-wake-of-dawnbreak"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Broken%20Spearhead",
+    "icon": "Broken Spearhead Gift.png"
   },
   {
     "id": "butler-style-binding-arts",
@@ -6022,11 +6137,11 @@
     "affinities": [],
     "affinity_bonus": [],
     "team_gate": false,
-    "effect": "All allies with 2 or more Slash Skills: for this Encounter, gain Clash Power +1 on the first turn, and gain 1 Haste & Clash Power +1 starting from the second turn.\n\nShi Assoc. Identities' HP gets capped to 75% of Max HP. In return, take 50% less damage and receive 50% reduced heal. (activates immediately upon entering an Encounter; except healing from E.G.O Gifts)\n\nShi Assoc. Identities gain 1 Slash Power Up and 1 Slash DMG Up at every Turn Start.",
+    "effect": "All allies with 2 or more Slash Skills: for this Encounter, gain Clash Power +2 on the first turn, and gain 1 Haste & Clash Power +2 starting from the second turn.\n\nShi Assoc. Identities' HP gets capped to 75% of Max HP. In return, take 50% less damage and receive 50% reduced heal. (activates immediately upon entering an Encounter; except healing from E.G.O Gifts)\n\nShi Assoc. Identities gain 1 Slash Power Up and 1 Slash DMG Up at every Turn Start.",
     "max_level": 2,
     "upgrades": [
-      "All allies with 2 or more Slash Skills: for this Encounter, gain Clash Power +1 on the first turn, and gain 2 Haste & Clash Power +1 starting from the second turn.\n\nShi Assoc. Identities' HP gets capped to 50% of Max HP. In return, take 75% less damage and receive 75% reduced heal. (activates immediately upon entering an Encounter; except healing from E.G.O Gifts)\n\nShi Assoc. Identities gain 1 Slash Power Up and 2 Slash DMG Up at every Turn Start.",
-      "All allies with 2 or more Slash Skills: for this Encounter, gain Clash Power +1 on the first turn, and gain 2 Haste & Final Power +1 starting from the second turn.\n\nShi Assoc. Identities' HP gets capped to 49% of Max HP. In return, take 75% less damage and receive 75% reduced heal. (activates immediately upon entering an Encounter; except healing from E.G.O Gifts)\n\nShi Assoc. Identities gain 1 Slash Power Up and 3 Slash DMG Up at every Turn Start."
+      "All allies with 2 or more Slash Skills: for this Encounter, gain Clash Power +2 on the first turn, and gain 2 Haste & Clash Power +2 starting from the second turn.\n\nShi Assoc. Identities' HP gets capped to 50% of Max HP. In return, take 75% less damage and receive 75% reduced heal. (activates immediately upon entering an Encounter; except healing from E.G.O Gifts)\n\nShi Assoc. Identities gain 1 Slash Power Up and 2 Slash DMG Up at every Turn Start.",
+      "All allies with 2 or more Slash Skills: for this Encounter, gain Clash Power +2 on the first turn, and gain 2 Haste & Final Power +1 starting from the second turn.\n- If the affected Identity is at 7+ Speed, the said Identity's Slash Skills deal +10% damage\n\nShi Assoc. Identities' HP gets capped to 49% of Max HP. In return, take 75% less damage and receive 75% reduced heal. (activates immediately upon entering an Encounter; except healing from E.G.O Gifts)\n\nShi Assoc. Identities gain 1 Slash Power Up and 3 Slash DMG Up at every Turn Start."
     ],
     "pools": [
       "main"
@@ -6140,11 +6255,11 @@
     "affinities": [],
     "affinity_bonus": [],
     "team_gate": false,
-    "effect": "[Effects apply only to #2 Deployed Identity]\n\nDeal +1% damage for every 1% missing HP on self (max 10%)",
+    "effect": "[Effects apply only to #2 Deployed Identity]\n\nBase skills deal +1% damage for every 1% missing HP on self (max 10%)",
     "max_level": 2,
     "upgrades": [
-      "[Effects apply only to #2 and #4 Deployed Identities]\n\nDeal +1% damage for every 1% missing HP on self (max 10%)",
-      "[Effects apply only to #2 ,#4, and #6 Deployed Identities]\n\nDeal +1% damage for every 1% missing HP on self (max 10%)"
+      "[Effects apply only to #2 and #4 Deployed Identities]\n\nBase Skills deal +1% damage for every 1% missing HP on self (max 10%)",
+      "[Effects apply only to #2 ,#4, and #6 Deployed Identities]\n\nBase Skills deal +1% damage for every 1% missing HP on self (max 10%)"
     ],
     "pools": [
       "themed"
@@ -6479,7 +6594,8 @@
     "secondary_keyword": null,
     "status_effects": [
       "Crit DMG Up",
-      "Poise"
+      "Poise",
+      "Discard"
     ],
     "traits": [],
     "needs": [],
@@ -6488,7 +6604,7 @@
     "affinities": [],
     "affinity_bonus": [],
     "team_gate": false,
-    "effect": "Combat Start: Allies with Shield gain 1 Crit DMG Up\nOn Crit with ally Skill, said ally gains Shield equal to (Poise / 5) for the next turn (max 15)",
+    "effect": "Combat Start: Allies with Shield gain 1 Crit DMG Up\nOn Crit with ally Skill, said ally gains Shield equal to (Poise / 5) for the next turn (max 15)\n\n[The House of Spiders: The Pinky Apprentice Sinclair exclusive effect]\nCombat End: At more than 30 Poise Count, consume 10 Poise Count to Discard 1 Skill of the lowest Rank in all of this unit's Skill Slots (once per turn)\n\nAmong the E.G.O Gift \"Cask Spirits\" effects, the following does not apply to this unit:\n\"Combat End: At more than 40 Poise Potency, consume 15 Poise Potency to Discard 1 Skill of the lowest rank in all of that unit's Skill Slots (once per turn for each character)\"",
     "max_level": 0,
     "upgrades": [],
     "pools": [
@@ -7882,6 +7998,42 @@
     "icon": "Ashen Constellation's Blessing Gift.png"
   },
   {
+    "id": "backup-body-adaptation-device",
+    "name": "Backup Body Adaptation Device",
+    "sin": "sloth",
+    "tier": 3,
+    "cost": 250,
+    "keyword": "Tremor",
+    "secondary_keyword": null,
+    "status_effects": [
+      "Tremor Burst",
+      "Tremor - Decay"
+    ],
+    "traits": [],
+    "needs": [
+      "Tremor Burst"
+    ],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "When triggering Tremor Burst on enemies that have Tremor - Decay, deal Sloth damage to each target equal to (each target's Defense Level reduction)% of the damage dealt (max 15%)",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [
+      "the-wedge-in-the-wake-of-dawnbreak"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Backup%20Body%20Adaptation%20Device",
+    "icon": "Backup Body Adaptation Device Gift.png"
+  },
+  {
     "id": "baekja-water-dropper",
     "name": "Baekja Water Dropper",
     "sin": "gluttony",
@@ -8042,6 +8194,41 @@
     "icon": "Bio-venom Vial Gift.png"
   },
   {
+    "id": "black-faceguard",
+    "name": "Black Faceguard",
+    "sin": "sloth",
+    "tier": 3,
+    "cost": 248,
+    "keyword": "Tremor",
+    "secondary_keyword": null,
+    "status_effects": [
+      "Linebreaker"
+    ],
+    "traits": [
+      "H Corp."
+    ],
+    "needs": [],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "When a Sinner becomes Staggered, their Attack Type Resist. is fixed to 0.5 while Staggered (once per Encounter; excluding forced Staggers)\n- If the said Sinner is an \"H Corp.\" Identity, heal 50% HP\n- Immediately recovering from Stagger does not count toward the limit of this effect's activation\n\n[Heishou Pack - Wu Branch Adept Yi Sang Exclusive Effect]\nTurn Start: Gain 3 Linebreaker\n\nIf this unit's Speed is faster than the Skill's targeted unit, \"Cavalry's Vanguard Charge\" and \"Obsidian Stormrider's Crescent Decapitator\" gain +2 Coin Power",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [
+      "spring-cultivation-bokgak"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Black%20Faceguard",
+    "icon": "Black Faceguard Gift.png"
+  },
+  {
     "id": "bloody-flesh-fleshy-blood",
     "name": "Bloody Flesh, Fleshy Blood",
     "sin": "lust",
@@ -8121,6 +8308,45 @@
     "other_sources": [],
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Blue%20Starshard",
     "icon": "Blue Starshard Gift.png"
+  },
+  {
+    "id": "bottle-of-clear-wine",
+    "name": "Bottle of Clear Wine",
+    "sin": "wrath",
+    "tier": 3,
+    "cost": 248,
+    "keyword": "Poise",
+    "secondary_keyword": null,
+    "status_effects": [
+      "Poise",
+      "Crit DMG Up",
+      "Rupture",
+      "Mental Awakening -Drunken Haze-",
+      "Swig (眞) (Ally)"
+    ],
+    "traits": [],
+    "needs": [
+      "Rupture"
+    ],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "When an Identity with an Attack Skill that applies or gains Poise Potency or Poise Count hits Critically, gain 1 Crit DMG Up next turn (once per turn per Identity)\n- If the Skill inflicts Rupture Potency or Rupture Count, gain 2 Crit DMG Up instead\n\n[Night Drifter of the Drunken Palm Sinclair Exclusive Effect]\nUpon entering the Encounter for the first time, gain 1 Mental Awakening -Drunken Haze- (once per Encounter)\n\nIf this unit has 4+ Swig (眞) (Ally), take -20% damage\n\nBase Attack Skills used against enemies that have 15+ Rupture Potency gain +(8 / # of Coints) Final Power (min 1, rounded down)",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [
+      "spring-cultivation-bokgak"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Bottle%20of%20Clear%20Wine",
+    "icon": "Bottle of Clear Wine Gift.png"
   },
   {
     "id": "broken-blade",
@@ -8237,6 +8463,43 @@
     "other_sources": [],
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Broken%20Violin",
     "icon": "Broken Violin Gift.png"
+  },
+  {
+    "id": "carefully-selected-medicinal-herbs",
+    "name": "Carefully-selected Medicinal Herbs",
+    "sin": "wrath",
+    "tier": 3,
+    "cost": 250,
+    "keyword": "Pierce",
+    "secondary_keyword": null,
+    "status_effects": [
+      "Joint Combo",
+      "Damage Up",
+      "Attack Power Up"
+    ],
+    "traits": [
+      "Wedge Office"
+    ],
+    "needs": [],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "Attack Skills additionally triggered by Skills that have the Joint Combo effect or triggered by allies' Skill / Passive effects deal +10% damage\n- Deal an additional +2% damage every time the above effect activates (max 10%)\n- For Skills that have the Joint Combo effect, gain 1 Damage Up every time the said Skills are used (max 2 per Identity)\n- If the ally is a \"Dawn Office\" or \"Wedge Office\" Identity, the said ally gains 1 Attack Power Up (max 2 per Identity)",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [
+      "the-wedge-in-the-wake-of-dawnbreak"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Carefully%2Dselected%20Medicinal%20Herbs",
+    "icon": "Carefully-selected Medicinal Herbs Gift.png"
   },
   {
     "id": "cartilage",
@@ -8526,7 +8789,7 @@
     "affinities": [],
     "affinity_bonus": [],
     "team_gate": false,
-    "effect": "Slash Attack Type Skill 1: Clash Power +1, inflict 2 Offense Level Down On Hit.\n- For Kurokumo Clan Identities: the above effects apply to all Slash Attack Type Skills instead\n\nTurn Start: Kurokumo Clan Identities gain 1 Power Up; when inflicting Bleed Potency or Count On Hit with a Base Attack Skill, gain 1 Poise Potency (4 times per turn per Identity)",
+    "effect": "Slash Attack Type Skill 1: Clash Power +1, inflict 2 Offense Level Down On Hit.\n- For Kurokumo Clan Identities: the above effects apply to all Slash Attack Type Base Attack Skills instead\n\nTurn Start: Kurokumo Clan Identities gain 1 Power Up; when inflicting Bleed Potency or Count On Hit with a Base Attack Skill, gain 1 Poise Potency (4 times per turn per Identity)",
     "max_level": 2,
     "upgrades": [
       "Slash Attack Type Skill 1: Clash Power +1, inflict 2 Offense Level Down On Hit.\n- For Kurokumo Clan Identities: the above effects apply to all Slash Attack Type or Lust Affinity Base Attack Skills instead\n\nTurn Start: Kurokumo Clan Identities gain 1 Power Up; when inflicting Bleed Potency or Count On Hit with a Base Attack Skill, gain 1 Poise Potency (6 times per turn per Identity)",
@@ -8656,6 +8919,44 @@
     "other_sources": [],
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=CQC%20Manual",
     "icon": "CQC Manual Gift.png"
+  },
+  {
+    "id": "crimson-fan",
+    "name": "Crimson Fan",
+    "sin": "envy",
+    "tier": 3,
+    "cost": 258,
+    "keyword": "Rupture",
+    "secondary_keyword": null,
+    "status_effects": [
+      "Rupture",
+      "Launcher -始-",
+      "Ready -待-",
+      "Offense Level Up"
+    ],
+    "traits": [],
+    "needs": [
+      "Rupture"
+    ],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "Deal +20% damage using Skills against enemies that have 6+ negative effects (checked per Part in Focused Encounters)\n\n[Family Hierarch Candidate Ishmael Exclusive Effect]\nBase Skills used against enemies that have 6+ negative effects gain +(8 / # of Coins) Final Power (min 1, rounded down; in Focused Encounters, the Part)\n\nBefore using \"Crimson Spring\", if the main target has 20+ Rupture, the final Coin deals additional Envy damage to the main target equal to 100% final damage On Hit\n\nDouble the amount of Launcher -始- gained via the Launcher -始- effect\n\nWhen another allied Identity hits an enemy using an Unopposed Attack, gain 1 Ready -待- (once per Skill)\n\nCombat Start: If this unit has 3 Ready -待-, use \"Crimson Strike - Launcher [始]\" against a random target before any other Skills (does not activate on the turn this unit Substitutes in or Returns to the field)\n\nTurn End: When Staggered, recover from Stagger, then apply 1 Offense Level Up to all allies at the start of the next turn (once per Encounter; excluding forced Stagger)",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [
+      "spring-cultivation-bokgak"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Crimson%20Fan",
+    "icon": "Crimson Fan Gift.png"
   },
   {
     "id": "crown-of-thorns",
@@ -8943,6 +9244,46 @@
     "other_sources": [],
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Distant%20Star",
     "icon": "Distant Star Gift.png"
+  },
+  {
+    "id": "dragon-motif-playing-tiles",
+    "name": "Dragon-Motif Playing Tiles",
+    "sin": "pride",
+    "tier": 3,
+    "cost": 268,
+    "keyword": "Rupture",
+    "secondary_keyword": null,
+    "status_effects": [
+      "Unrelenting Storm"
+    ],
+    "traits": [
+      "Heishou Pack Adept",
+      "Heishou Pack",
+      "H Corp."
+    ],
+    "needs": [],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [
+      "pride",
+      "gluttony"
+    ],
+    "team_gate": false,
+    "effect": "If this unit is faster than the Skill's main target, the said Skill deals +10% damage for every speed difference (max 30%)\n\n[H Corp. Identity Exclusive Effect]\nIf there are 5+ \"H Corp.\" Identities, activate the following effect for this Encounter (excluding Backup Identities)\n\nSkill 3 deals +(50 / # of Coins)% damage (including empowered Skills)\n- Pride Skills deal an additional +20% damage\n\n[Heishou Pack Identity Exclusive Effect]\n\"Heishou Pack Adept\" Identities' Base Skills gain Coin Power +1\n\nBase Skills gain Base Power equal to Unrelenting Storm on this unit\n- Gluttony Skills and Skill 3 gain Base Power +2 for every Unrelenting Storm instead",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [
+      "spring-cultivation-bokgak"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Dragon%2DMotif%20Playing%20Tiles",
+    "icon": "Dragon-Motif Playing Tiles Gift.png"
   },
   {
     "id": "dry-to-the-bone-breast-md",
@@ -10129,7 +10470,7 @@
     "keyword": "Charge",
     "secondary_keyword": null,
     "status_effects": [
-      "Charge Identity"
+      "Charge ID"
     ],
     "traits": [],
     "needs": [],
@@ -10138,7 +10479,7 @@
     "affinities": [],
     "affinity_bonus": [],
     "team_gate": false,
-    "effect": "Combat Start: On Hit from an Identity that has the highest Shield, deal (current Shield / 2) Sloth Damage (2 times per Skill, max 100 damage per tick; rounded down)\n- If 2+ Identities have the same Shield HP, applies to the Identity with the earlier Deployment Order\n\nIf the affected Identity is a Charge Identity, deal Sloth Damage equal to current Shield instead (3 times per skill, max 100 per tick; rounded down)",
+    "effect": "Combat Start: On Hit from an Identity that has the highest Shield, deal (current Shield / 2) Sloth Damage (2 times per Skill, max 100 damage per tick; rounded down)\n- If 2+ Identities have the same Shield HP, applies to the Identity with the earlier Deployment Order\n\nIf the affected Identity is a Charge ID, deal Sloth Damage equal to current Shield instead (3 times per skill, max 100 per tick; rounded down)",
     "max_level": 0,
     "upgrades": [],
     "pools": [
@@ -10258,7 +10599,10 @@
     "status_effects": [
       "Sinking"
     ],
-    "traits": [],
+    "traits": [
+      "Wuthering Heights",
+      "Edgar Family"
+    ],
     "needs": [],
     "applies": [
       {
@@ -10270,7 +10614,7 @@
     "affinities": [],
     "affinity_bonus": [],
     "team_gate": false,
-    "effect": "Turn End: when Staggered, recover from Stagger; then, at the next Turn Start, inflict 4 Sinking Potency and 4 Sinking Count to all enemies (once per Encounter; in Focused Encounters, on all Parts)\n\nOn Kill, 1 enemy that has the least Sinking Count gains +2 Sinking Count (3 times per turn; in Focused Encounters, the Part)",
+    "effect": "Turn End: when Staggered, recover from Stagger; then, at the next Turn Start, inflict 4 Sinking Potency and 4 Sinking Count to all enemies (once per Encounter; in Focused Encounters, on all Parts)\n- The above effect activates ((deployed \"Wuthering Heights\" Identities + deployed \"Edgar Family\" Identities) / 2) more times per Encounter (max 4 times per Encounter; including Backup Units)\n\nOn Kill, 1 enemy that has the least Sinking Count gains +2 Sinking Count (3 times per turn; in Focused Encounters, the Part)",
     "max_level": 0,
     "upgrades": [],
     "pools": [
@@ -11002,6 +11346,41 @@
     "icon": "Prestige Card Gift.png"
   },
   {
+    "id": "pride-of-the-knight",
+    "name": "Pride of the Knight",
+    "sin": "pride",
+    "tier": 3,
+    "cost": 250,
+    "keyword": null,
+    "secondary_keyword": null,
+    "status_effects": [
+      "The One Beyond Despair"
+    ],
+    "traits": [],
+    "needs": [],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "[Effects apply only to #1 Deployed Identity]\nRemove all Stagger thresholds\nEncounter Start: Apply The One Beyond Despair",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed",
+      "cursed"
+    ],
+    "theme_packs": [
+      "the-wedge-in-the-wake-of-dawnbreak",
+      "the-knight-of-despair"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Pride%20of%20the%20Knight",
+    "icon": "Pride of the Knight Gift.png"
+  },
+  {
     "id": "providence-of-the-prescript",
     "name": "Providence of the Prescript",
     "sin": "gloom",
@@ -11101,24 +11480,25 @@
       "Battlefield Retreat",
       "Slash Power Up",
       "Slash DMG Up",
-      "Power Up"
+      "Power Up",
+      "Leash-holder of All Heishou"
     ],
-    "traits": [],
+    "traits": [
+      "Heishou Pack"
+    ],
     "needs": [],
     "applies": [],
     "attack_types": [],
     "affinities": [],
     "affinity_bonus": [],
     "team_gate": false,
-    "effect": "[Effects apply only to #1 Deployed Identity]\n\nWhen other allies use an Unopposed Attack to hit an enemy, gain 1 Offense Level Up next turn (they can activate this only once per turn per Identity; effect itself activates up to 6 times per turn)\n\nWhen other allies Battlefield Retreat, gain 1 Slash Power Up and 1 Slash DMG Up next turn (once per turn)\n\nWhen all above conditions are met, gain 1 Power Up next turn (once per turn)",
+    "effect": "[Effects apply only to #1 Deployed Identity]\n\nWhen other allies use an Unopposed Attack to hit an enemy, gain 1 Offense Level Up next turn (they can activate this only once per turn per Identity; effect itself activates up to 6 times per turn)\n\nWhen other allies Battlefield Retreat, gain 1 Slash Power Up and 1 Slash DMG Up next turn (once per turn)\n\nWhen all above conditions are met, gain 1 Power Up next turn (once per turn)\n\n[The Lord of Hongyuan Hong Lu Exclusive Effect]\nBase Skills gain Coin Power +1 and Base Power +2\n\nBase Skills gain Final Power +1 for every 3 Leash-holder of All Heishou (max 3)\n\nGain Offense Level at the next Turn Start equal to the number of Skills used by \"Heishou Pack\" Identities this turn",
     "max_level": 0,
     "upgrades": [],
     "pools": [
       "themed"
     ],
-    "theme_packs": [
-      "spring-cultivation"
-    ],
+    "theme_packs": [],
     "events": [],
     "fusion_recipe": null,
     "other_sources": [],
@@ -11379,6 +11759,48 @@
     "other_sources": [],
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Rest",
     "icon": "Rest Gift.png"
+  },
+  {
+    "id": "role-model",
+    "name": "Role Model",
+    "sin": "gluttony",
+    "tier": 3,
+    "cost": 250,
+    "keyword": null,
+    "secondary_keyword": null,
+    "status_effects": [
+      "Learning by Example",
+      "Attack Power Up",
+      "Fragile"
+    ],
+    "traits": [
+      "Fixer"
+    ],
+    "needs": [],
+    "applies": [
+      {
+        "status": "Fragile",
+        "when": "always"
+      }
+    ],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "If there are 2 or more \"Fixer\" Identities in the Team Loadout, activate the following effect for 1 \"Fixer\" ally with the lattermost Deployment Order (excluding Backup units):\n- Upon entering the Encounter for the first time, gain Learning by Example\n\nTurn Start: Allied \"Fixer\" Identities heal 2 SP for every 2 allied \"Fixer\" Identities on the field\n\nIf there are 3 or more \"Fixer\" Identities of the same faction on the field, activate the following effect:\n- Base Attack Skills of allies that have Learning by Example deal +(# of \"Fixer\" allies on the field x 3)% damage (max 15%)\n\nIf there are 3 or more \"Fixer\" Identities of different factions on the field, activate the following effect:\n- On Base Attack Skill Use by an ally that has Learning by Example, the said ally gains 1 Attack Power Up (2 times per turn)\n- On Hit using a Base Attack Skill by an ally that has Learning by Example, inflict 1 Fragile (2 times per turn; in Focused Encounters, the Part)",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [
+      "the-wedge-in-the-wake-of-dawnbreak"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Role%20Model",
+    "icon": "Role Model Gift.png"
   },
   {
     "id": "royal-jelly-perfume",
@@ -11708,6 +12130,44 @@
     "icon": "Secret Cookbook Gift.png"
   },
   {
+    "id": "seven-association-badge",
+    "name": "Seven Association Badge",
+    "sin": "gluttony",
+    "tier": 3,
+    "cost": 247,
+    "keyword": "Rupture",
+    "secondary_keyword": null,
+    "status_effects": [
+      "Rupture"
+    ],
+    "traits": [
+      "Seven Association"
+    ],
+    "needs": [
+      "Rupture"
+    ],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "Clash Start: If the enemy has 40+/60+/80+ Rupture Potency, the said enemy loses 1/2/3 Clash Power (in Focused Encounters, the Part)\n\n[Seven Association Identity Exclusive Effect]\nReplace the above effect with the following:\n- Clash Start: If the enemy has 20+/30+/40+ Rupture Potency, the said enemy loses 3/4/5 Clash Power (in Focused Encounters, the Part)\n\nIf there are 2+/3+/4+ Seven Association Identities, their Base Attack Skills gain the following effects for this Encounter (excluding Backup Units):\n- 2+: Deal +70% damage to enemies with a Fatal Attack Type or Affinity Resist.\n- 3+: Before Attack: If the main target has 7+ Rupture Potency, the said Skill gains Final Power +2\n- 4+: Before Attack: If the main target has 7+ Rupture Count, the said Skill gains Coin Power +2",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [
+      "excessive-gluttony",
+      "unrelenting-might"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Seven%20Association%20Badge",
+    "icon": "Seven Association Badge Gift.png"
+  },
+  {
     "id": "shadow-bamboo-hat",
     "name": "Shadow Bamboo Hat",
     "sin": "gluttony",
@@ -11860,6 +12320,54 @@
     "other_sources": [],
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Smokes%20and%20Wires",
     "icon": "Smokes and Wires Gift.png"
+  },
+  {
+    "id": "snakeskin-scarf",
+    "name": "Snakeskin Scarf",
+    "sin": "gloom",
+    "tier": 3,
+    "cost": 248,
+    "keyword": "Poise",
+    "secondary_keyword": null,
+    "status_effects": [
+      "Rupture",
+      "Poise",
+      "Deathrite -Venom-",
+      "Crit DMG Up",
+      "Serpent Arm"
+    ],
+    "traits": [
+      "Heishou Pack - Si Branch"
+    ],
+    "needs": [],
+    "applies": [
+      {
+        "status": "Rupture",
+        "when": "always"
+      },
+      {
+        "status": "Poise",
+        "when": "always"
+      }
+    ],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "Attack End: If the enemy has any type of Deathrite, activate the following effects (2 times per turn)\n- Inflict +3 Rupture Count on target\n- Gain 5 Poise Potency and +2 Poise Count\n\nWhen Deathrite -Venom- triggers Rupture damage on an enemy, deal additional Envy damage equal to that damage\n\n[Heishou Pack - Si Branch Identity Exclusive Effect]\nTurn Start: Gain 1 Crit DMG Up for every Serpent Arm on self\n\nWhen Heishou Pack - Si Branch Rodion uses \"Serpent's Mortal Flurry\", Heishou Pack - Si Branch Gregor uses \"Serpentshear Puncturing Arm\", or Heishou Pack - Si Branch Adept Meursault uses \"Garroting Serpentcoil\" or \"Headserpent's Mortal Flurry\", inflict Deathrite -Venom- on the main target\n\nWhen using Skill 3 against a target that has Deathrite -Venom-, Final Power +(5 / # of Coins) (min 1, rounded down; including empowered Skills)",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [
+      "spring-cultivation-bokgak"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Snakeskin%20Scarf",
+    "icon": "Snakeskin Scarf Gift.png"
   },
   {
     "id": "someone-s-device",
@@ -12442,7 +12950,7 @@
     "affinities": [],
     "affinity_bonus": [],
     "team_gate": false,
-    "effect": "When an ally hits with a Skill, if target has -20 or less SP, deal Gloom damage equal to Sinking on target (once per Skill)\n\n- If it was a Pierce Skill, deal (Sinking Count on target / 2) bonus fixed damage (once per Skill)",
+    "effect": "When an ally hits with a Skill, if target has -20 or less SP, deal Gloom damage equal to Sinking on target (once per Skill)\n\n- If it was a Pierce Skill, deal (Sinking Count on target / 2) bonus fixed damage",
     "max_level": 0,
     "upgrades": [],
     "pools": [
@@ -12487,6 +12995,39 @@
     "other_sources": [],
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Tango%20Marinade",
     "icon": "Tango Marinade Gift.png"
+  },
+  {
+    "id": "the-measure-of-frost",
+    "name": "The Measure of Frost",
+    "sin": "pride",
+    "tier": 3,
+    "cost": 250,
+    "keyword": null,
+    "secondary_keyword": null,
+    "status_effects": [
+      "E.G.O Resource Amp"
+    ],
+    "traits": [],
+    "needs": [],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "Turn Start: At 40+ SP, or at -40 SP or lower, gain 1 E.G.O Resource Amp\n\n[Effect exclusive to Identities that have 2 or more Minus Coin Skills]\nTurn Start: Lose 15 SP (this unit's SP does not drop below -40 from this effect)\n\nIn this Encounter, when taking SP damage that would reduce this unit's SP to -45, this unit's SP cannot drop below -44 for the turn (once per Encounter)\n(※ Applies only to SP damage; does not apply to SP-changing effects, or SP-consuming effects such as using E.G.O Skills)\n\nBefore Attack using Skill 3 or an E.G.O Skill, consume up to 5 E.G.O Resources of the same Affinity as the said Skill to deal +(E.G.O Resources consumed x 10)% damage",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [
+      "the-unloving"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=The%20Measure%20of%20Frost",
+    "icon": "The Measure of Frost Gift.png"
   },
   {
     "id": "the-middle-styled-knuckle-dusters",
@@ -12895,6 +13436,42 @@
     ],
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Twinkling%20Vestige",
     "icon": "Twinkling Vestige Gift.png"
+  },
+  {
+    "id": "white-cravat",
+    "name": "White Cravat",
+    "sin": "sloth",
+    "tier": 3,
+    "cost": 250,
+    "keyword": "Pierce",
+    "secondary_keyword": null,
+    "status_effects": [
+      "Momentum",
+      "Dawn's Camaraderie"
+    ],
+    "traits": [
+      "Wedge Office"
+    ],
+    "needs": [],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": true,
+    "effect": "Turn Start: Activates when there are 3 or more \"Wedge Office\" Identities (counts Backup Identities)\n\n[Wedge Office Rep Outis Exclusive Effect]\n- Turn Start: If the condition above was met for the first time, gain 20 Momentum\n- Upon using \"Assume Wedge Formation\", \"... All units, engage for collision.\", \"The Wedge in the Wake of Dawnbreak\", gain 1 Dawn's Camaraderie next turn (2 times per turn)\n- If \"Assume Wedge Formation\" was used, regain half of the consumed Momentum at the next Turn Start (once per turn, rounded down)",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [
+      "the-wedge-in-the-wake-of-dawnbreak"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=White%20Cravat",
+    "icon": "White Cravat Gift.png"
   },
   {
     "id": "wing-shaped-waxen-candle",
@@ -13625,6 +14202,7 @@
       "Poise",
       "Haste",
       "Offense Level Up",
+      "Damage Up",
       "Discard"
     ],
     "traits": [],
@@ -13639,7 +14217,7 @@
     "affinities": [],
     "affinity_bonus": [],
     "team_gate": true,
-    "effect": "Turn Start: This Gift activates for the whole Encounter when 5 or more Identities have Attack Skills that apply or gain Poise Potency or Count. (except E.G.O Skills; except Backup Units)\n\nTurn End: If an ally has more than 20 Poise Potency on self, the ally consumes 1 Poise Potency to gain 1 Poise Count\n\nTurn End: 1 ally with the highest Poise Potency and 1 ally with the highest Poise Count] gain 2 Haste and 1 Offense Level Up (can activate on the same Identity)\n\nWhen gaining Poise Potency from Skill effects, gain additional 2 Poise Potency and +2 Poise Count. If the sum of Poise Potency and Count on self is less than 20, gain 3 Poise Potency and +3 Poise Count instead.\n\nCombat End: at more than 40 Poise Potency, consume 15 Poise Potency to Discard 1 Skill of the lowest rank in all of that unit's Skill Slots (once per turn for each character)",
+    "effect": "Turn Start: This Gift activates for the whole Encounter when 5 or more Identities have Attack Skills that apply or gain Poise Potency or Count. (except E.G.O Skills; except Backup Units)\n\nTurn End: If an ally has more than 20 Poise Potency on self, the ally consumes 1 Poise Potency to gain 1 Poise Count\n\nTurn End: 1 ally with the highest Poise Potency and 1 ally with the highest Poise Count gain 2 Haste, 1 Offense Level Up, and 1 Damage Up next turn (can activate on the same Identity)\n\nWhen gaining Poise Potency from Skill effects, gain additional 2 Poise Potency and +2 Poise Count. If the sum of Poise Potency and Count on self is less than 20, gain 3 Poise Potency and +3 Poise Count instead.\n\nCombat End: at more than 40 Poise Potency, consume 15 Poise Potency to Discard 1 Skill of the lowest rank in all of that unit's Skill Slots (once per turn for each character)",
     "max_level": 0,
     "upgrades": [],
     "pools": [
@@ -14061,45 +14639,6 @@
     "icon": "Cultivation Gift.png"
   },
   {
-    "id": "cultivation-cut-file-carve-polish",
-    "name": "Cultivation: Cut, File, Carve, Polish",
-    "sin": "gloom",
-    "tier": 4,
-    "cost": 399,
-    "keyword": "Rupture",
-    "secondary_keyword": null,
-    "status_effects": [
-      "Rupture",
-      "Offense Level Up",
-      "Defense Level Up",
-      "Haste",
-      "Protection"
-    ],
-    "traits": [],
-    "needs": [],
-    "applies": [],
-    "attack_types": [],
-    "affinities": [],
-    "affinity_bonus": [],
-    "team_gate": false,
-    "effect": "[Effects apply only to #6 Deployed Identity]\n\nWhen using an Attack Skill(including E.G.O Skills) that inflicts Rupture Potency or Rupture Count to win a clash, heal 20 HP, gain 3 Offense Level Up, and gain 3 Defense Level Up next turn (once per turn)\n- If this unit is a Family Hierarch Candidate: apply 1 Haste, 1 Protection, and 3 Offense Level Up to all allies, including this unit",
-    "max_level": 0,
-    "upgrades": [],
-    "pools": [
-      "themed"
-    ],
-    "theme_packs": [],
-    "events": [],
-    "fusion_recipe": [
-      "virtue-zhi",
-      "virtue-yong",
-      "virtue-ren"
-    ],
-    "other_sources": [],
-    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Cultivation%3A%20Cut%2C%20File%2C%20Carve%2C%20Polish",
-    "icon": "Cultivation Cut, File, Carve, Polish Gift.png"
-  },
-  {
     "id": "desperado",
     "name": "Desperado",
     "sin": "pride",
@@ -14209,7 +14748,7 @@
     "affinities": [],
     "affinity_bonus": [],
     "team_gate": false,
-    "effect": "Pierce Base Attack Skills gain Clash Power +2. On Combat Start, gain Offense Level Up equal to the number of Identities who are using Pierce base Attack Skills this turn. (max 3)\n\nAllies with Pierce Attack Type for all of their base Attack Skills gain 2 Pierce DMG Up at Turn Start. (except for Empowered Skills or Skills that need unique conditionals)\n\nEvade Skill Power +2. Every time an allied Identity successfully Evades 2 times within a single turn, they gain 1 Damage Up next turn (max 3)\n\nAt Turn Start, Cinq Association Identities gain 1 Pierce Power Up and 2 Pierce DMG Up; if a Cinq Association Identity dealt damage On Hit against an enemy inflicted by their 'Declared Duel', 'Nerve Strike', or 'Focused Attack', gain 2 Pierce DMG Up and 1 Haste next turn. (once per Identity per turn)",
+    "effect": "Pierce Base Attack Skills gain Clash Power +2. On Combat Start, gain Offense Level Up equal to the number of Identities who are using Pierce base Attack Skills this turn. (max 3)\n\nAllies with Pierce Attack Type for all of their base Attack Skills gain 2 Pierce DMG Up at Turn Start. (except for Empowered Skills or Skills that need unique conditionals)\n\nEvade Skill Power +2. Every time an allied Identity successfully Evades 2 times within a single turn, they gain 1 Damage Up next turn (max 3)\n\nAt Turn Start, Cinq Association Identities gain 1 Pierce Power Up and 2 Pierce DMG Up; if a Cinq Association Identity, using Base Skills to attack, dealt damage On Hit against an enemy inflicted by their 'Declared Duel', 'Nerve Strike', or 'Focused Attack', gain 2 Pierce DMG Up and 1 Haste next turn. (once per Identity per turn)",
     "max_level": 0,
     "upgrades": [],
     "pools": [
@@ -15257,6 +15796,41 @@
     "reward_only": "hidden_boss"
   },
   {
+    "id": "inverted-scale-flower-burying-wedge",
+    "name": "Inverted Scale: Flower-burying Wedge",
+    "sin": "gluttony",
+    "tier": 4,
+    "cost": 400,
+    "keyword": null,
+    "secondary_keyword": null,
+    "status_effects": [
+      "Flower-burying Wedge",
+      "Inverted Scale"
+    ],
+    "traits": [],
+    "needs": [],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "[Effects apply only to #1 Deployed Identity]\nEncounter Start: Gain 1 Flower-burying Wedge\n\nDeal +1% damage for every 1% missing HP on self\n\nWhen this Identity takes damage that brings its HP down to 0, the damage does not reduce its HP below 1 for the turn, it recovers from Staggers due to damage, and gains Shield equal to 50% of its max HP (once per Encounter; excluding forced Staggers)\n- Shield gained from this effect does not expire at Turn End\n- When this effect activates, Flower-burying Wedge expires\n\nTurn Start: If the affected Identity is The Lord of Hongyuan Hong Lu, apply 1 Inverted Scale (once per turn)\n\nWhen an Identity that has Inverted Scale is hit by an enemy, Inverted Scale expires; then, all ally Skills gain Final Power +2 and deal +20% damage for the rest of the turn",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "extreme"
+    ],
+    "theme_packs": [
+      "line-6-tarnishing"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Inverted%20Scale%3A%20Flower%2Dburying%20Wedge",
+    "icon": "Inverted Scale Flower-burying Wedge Gift.png",
+    "reward_only": "clear"
+  },
+  {
     "id": "jolly-plushie",
     "name": "Jolly Plushie",
     "sin": "sloth",
@@ -16200,6 +16774,40 @@
     "icon": "Raincloud Gift.png"
   },
   {
+    "id": "randomizedcyclicalrewardapparatus",
+    "name": "RandomizedCyclicalRewardApparatus",
+    "sin": "gluttony",
+    "tier": 4,
+    "cost": 408,
+    "keyword": null,
+    "secondary_keyword": null,
+    "status_effects": [
+      "Cycle"
+    ],
+    "traits": [],
+    "needs": [],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "Turn Start: Gain (Current Turn Count + Floor Count) Cycle\n- Cycle randomly gives one of the following effects (max 15 times):\n· Deal +10% Wrath damage\n· Deal +10% Lust damage\n· Deal +10% Sloth damage\n· Deal +10% Gluttony damage\n· Deal +10% Gloom damage\n· Deal +10% Pride damage\n· Deal +10% Envy damage",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "extreme"
+    ],
+    "theme_packs": [
+      "line-2-terminus"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=RandomizedCyclicalRewardApparatus",
+    "icon": "RandomizedCyclicalRewardApparatus Gift.png",
+    "reward_only": "clear"
+  },
+  {
     "id": "red-stained-gossypium",
     "name": "Red-stained Gossypium",
     "sin": "lust",
@@ -16261,7 +16869,7 @@
     "affinities": [],
     "affinity_bonus": [],
     "team_gate": false,
-    "effect": "Regular Encounters) On Hit against enemies with 10+ (sum of Sinking Count and Potency):\nif the target is at -45 SP, deal (Sinking Potency on target) / 2) Gloom damage (once per Skill)\n\nFocused Encounters) On Hit against enemies with 10+ (sum of Sinking Count and Potency):\ndeal (Sinking Potency on target) / 2) Gloom damage (once per Skill)\n\nIf the Skill that hit an enemy inflicts Sinking(including Sinking Count and Unique Sinking), instead of dealing (Sinking Potency on target / 2) Gloom damage, deal (Sinking Potency on target) Gloom damage\n(Each turn, this applies only to the first Sinking-inflicting Skill that hits)",
+    "effect": "On Hit against SP Units, if target has -45 SP, deal Gloom damage equal to Sinking Potency on target\n\nIn Focused Encounters, On Hit against enemies that have 10+ (Sinking Potency + Sinking Count):\nDeal ((Sinking Potency on target) / 2) Gloom damage (once per Skill)\n\nIf the Skill that hit an enemy inflicts Sinking(including Sinking Count and Unique Sinking), instead of dealing (Sinking Potency on target / 2) Gloom damage, deal (Sinking Potency on target) Gloom damage\n(Each turn, this applies only to the first Sinking-inflicting Skill that hits)",
     "max_level": 0,
     "upgrades": [],
     "pools": [
@@ -16393,7 +17001,7 @@
     ],
     "affinity_bonus": [],
     "team_gate": true,
-    "effect": "Blunt Attack Type Base Skills: Coin Power +1; The Middle Identities gain Coin Power +2 instead\nWhen an ally is hit, all allies gain 2 Offense Level Up next turn (3 times per turn)\n\nThe following effects activate when there are 3 or more 'The Middle' Identities in the Encounter.\nCombat Start: Gain 1 Attack Power Up and 1 Protection for every Envy Reson. (max 3)\nWhen The Middle-faction Identity uses an Envy Base Attack Skill, convert its Coins to Unbreakable Coins, they take -50% damage, and gain 2 Blunt DMG Up this turn and next turn",
+    "effect": "Blunt Attack Type Base Skills: Coin Power +1; \"The Middle\" Identities gain Coin Power +2 instead\nWhen an ally is hit, all allies gain 2 Offense Level Up next turn (3 times per turn)\n\nThe following effects activate when there are 3 or more \"The Middle\" in the Encounter.\nCombat Start: Gain 1 Attack Power Up and 1 Protection for every Envy Reson. (max 3)\nWhen \"The Middle\" Identity uses an Envy Base Skill, convert its Coins to Unbreakable Coins, they take -50% damage, and gain 2 Blunt DMG Up this turn and next turn",
     "max_level": 0,
     "upgrades": [],
     "pools": [
@@ -16407,6 +17015,38 @@
     "other_sources": [],
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Rules%20of%20the%20Middle",
     "icon": "Rules of the Middle Gift.png",
+    "reward_only": "clear"
+  },
+  {
+    "id": "safety-scissors",
+    "name": "Safety Scissors",
+    "sin": "envy",
+    "tier": 4,
+    "cost": 402,
+    "keyword": null,
+    "secondary_keyword": null,
+    "status_effects": [],
+    "traits": [],
+    "needs": [],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "When the ally with the earliest Deployment Order at Turn Start cracks its Coin in a Clash, the Skill gains Clash Power +2 for every broken Coin (max 10)\n\nThe ally with the earliest Deployment Order at Turn Start: At Cracked Unbreakable Coin Attack Start, Final Power +2 and deal +50% damage",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "extreme"
+    ],
+    "theme_packs": [
+      "line-6-recollection"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Safety%20Scissors",
+    "icon": "Safety Scissors Gift.png",
     "reward_only": "clear"
   },
   {
@@ -16809,6 +17449,42 @@
     "icon": "Swarmcloud Gift.png"
   },
   {
+    "id": "sword-laced-with-grief",
+    "name": "Sword Laced with Grief",
+    "sin": "pride",
+    "tier": 4,
+    "cost": 400,
+    "keyword": "Sinking",
+    "secondary_keyword": null,
+    "status_effects": [
+      "Sinking",
+      "Deep Tears"
+    ],
+    "traits": [],
+    "needs": [],
+    "applies": [],
+    "attack_types": [
+      "Pierce"
+    ],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "Pierce Base Skills that inflict Sinking Potency, Count, or Unique Sinking gain Final Power +1\n\nOn Hit by an ally using a Skill, if target has -20 or lower SP, deal Gloom damage equal to Sinking Potency to target (once per Skill)\n- If the said Skill was a Pierce Skill, deal additional fixed damage equal to (Sinking Count on target / 2) (once per Skill)\n\n[Lobotomy E.G.O::The Sword Sharpened with Tears Rodion Exclusive Effect]\nOn Hit against an enemy using the final Coin of a Base Skill that consumes Deep Tears and has 1 Atk Weight, deal Pride damage to all enemies equal to (Deep Tears Potency consumed)% of final damage\n\n[The Sword Sharpened with Tears Hong Lu E.G.O Skill Exclusive Effect]\nE.G.O Skill Final Power +1",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [
+      "the-wedge-in-the-wake-of-dawnbreak"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Sword%20Laced%20with%20Grief",
+    "icon": "Sword Laced with Grief Gift.png"
+  },
+  {
     "id": "t-1-perpetual-motion-machine",
     "name": "T-1 Perpetual Motion Machine",
     "sin": "lust",
@@ -17058,6 +17734,40 @@
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=The%20Book%20of%20Vengeance%3A%20Annex",
     "icon": "The Book of Vengeance - Annex Gift.png",
     "reward_only": "hidden_boss"
+  },
+  {
+    "id": "the-egg-of-an-abnormality-that-scattered-pink-petals",
+    "name": "The Egg of an Abnormality that Scattered Pink Petals",
+    "sin": "envy",
+    "tier": 4,
+    "cost": 404,
+    "keyword": null,
+    "secondary_keyword": null,
+    "status_effects": [
+      "Faint Aroma of the Pink Bouquet"
+    ],
+    "traits": [],
+    "needs": [],
+    "applies": [],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "When the ally with the earliest Deployment Order hits an enemy, if no target has Faint Aroma of the Pink Bouquet, inflict Faint Aroma of the Pink Bouquet on the target of the said attack (once per turn; in Focused Encounters, the Part)\n- The said ally's Base Attack Skills gain Final Power +1 and deal +10% damage against targets that have Faint Aroma of the Pink Bouquet\n- When a target that has Faint Aroma of the Pink Bouquet is defeated, remove Faint Aroma of the Pink Bouquet and deal 1~500 Gluttony damage 3 times to 1 random enemy (once per turn; in Focused Encounters, also activates when the Part is destroyed or severed)",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "extreme"
+    ],
+    "theme_packs": [
+      "difficult-customers"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=The%20Egg%20of%20an%20Abnormality%20that%20Scattered%20Pink%20Petals",
+    "icon": "The Egg of an Abnormality that Scattered Pink Petals Gift.png",
+    "reward_only": "clear"
   },
   {
     "id": "the-end-of-all-evil",
@@ -17345,6 +18055,42 @@
     "icon": "Uniform - Liu Assoc. Gift.png"
   },
   {
+    "id": "unladen-katanakake",
+    "name": "Unladen Katanakake",
+    "sin": "pride",
+    "tier": 4,
+    "cost": 401,
+    "keyword": null,
+    "secondary_keyword": null,
+    "status_effects": [],
+    "traits": [
+      "The House of Spiders"
+    ],
+    "needs": [],
+    "applies": [],
+    "attack_types": [
+      "Slash"
+    ],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": true,
+    "effect": "Turn Start: Activates when there are 5 or more \"The House of Spiders\" Identities (counts all Identities in the Team)\n\nAllies deal +20% Slash damage\n\n\"The House of Spiders\" units:\n- Skill 1 Clash Power +1\n- Skill 2 Base Power +1\n- Skill 3 Coin Power +(3 / # of Coins) (min 1, rounded down)\n\n[The House of Spiders: Apprentice exclusive effects]\nWhen an Apprentice's Nursefather is in the Team: Skill 3 gains Final Power +2 and deals +20% damage (activates even when the Nursefather is defeated; excluding E.G.O Skills)\n\n[The House of Spiders: Nursefather exclusive effects]\nWhen a Nursefather's Apprentice is in the Team: Skill 3 deals +40% damage (activates even when the Apprentice is defeated; excluding E.G.O Skills)\n\n[Blade of the House of Spiders Ryōshū exclusive effects]\nIf there are no surviving allies, Skills deal +40% damage\nOn final Coin Hit using Rend Space - Echoshear [空間斬 - 殘], deal Slash damage equal to 40% of the Coin's final damage",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "extreme"
+    ],
+    "theme_packs": [
+      "line-6-affection-and-resentment"
+    ],
+    "events": [],
+    "fusion_recipe": null,
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Unladen%20Katanakake",
+    "icon": "Unladen Katanakake Gift.png",
+    "reward_only": "clear"
+  },
+  {
     "id": "unmailed-letter",
     "name": "Unmailed Letter",
     "sin": "envy",
@@ -17408,7 +18154,7 @@
     "affinities": [],
     "affinity_bonus": [],
     "team_gate": false,
-    "effect": "Turn Start: If an Identity has Substituted in, the said Identity heals 10 SP and gains 2 Attack Power Up, 2 2 Clash Power Up, and gains 1 E.G.O resource for each one of their Skills 1, 2, and 3",
+    "effect": "Turn Start: If an Identity has Substituted in, the said Identity heals 10 SP and gains 2 Attack Power Up, 2 Clash Power Up, and gains 1 E.G.O resource for each one of their Skills 1, 2, and 3",
     "max_level": 0,
     "upgrades": [],
     "pools": [
@@ -17463,6 +18209,51 @@
     "other_sources": [],
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Wholeness",
     "icon": "Wholeness Gift.png"
+  },
+  {
+    "id": "wuthering-heights",
+    "name": "Wuthering Heights",
+    "sin": "gloom",
+    "tier": 4,
+    "cost": 404,
+    "keyword": "Sinking",
+    "secondary_keyword": null,
+    "status_effects": [
+      "Sinking",
+      "Dullahan",
+      "Coffin",
+      "Thundercrack"
+    ],
+    "traits": [
+      "Wuthering Heights",
+      "Edgar Family"
+    ],
+    "needs": [],
+    "applies": [
+      {
+        "status": "Sinking",
+        "when": "always"
+      }
+    ],
+    "attack_types": [],
+    "affinities": [],
+    "affinity_bonus": [],
+    "team_gate": false,
+    "effect": "Turn End: when Staggered, recover from Stagger; then, at the next Turn Start, inflict 4 Sinking Potency and +4 Sinking Count to all enemies (once per Encounter; in Focused Encounters, on all Parts)\n- The above effect activates ((deployed \"Wuthering Heights\" Identities + deployed \"Edgar Family\" Identities) / 2) more times per Encounter (max 4 times per Encounter; including Backup Units)\n\nOn Kill, 1 enemy that has the least Sinking Count gains +2 Sinking Count (in Focused Encounters, the Part)\n\nOn Hit against SP Units, if target has -45 SP, deal Gloom damage equal to Sinking Potency on target\n\nIn Focused Encounters, On Hit against enemies that have 10+ (Sinking Potency + Sinking Count):\nDeal ((Sinking Potency on target) / 2) Gloom damage (once per Skill)\n\nIf the Skill that hit an enemy inflicts Sinking (including Sinking Count and Unique Sinking), instead of dealing (Sinking Potency on target / 2) Gloom damage, deal (Sinking Potency on target) Gloom damage\n(Each turn, this applies only to the first Sinking-inflicting Skill that hits)\n\n[Wild Hunt Heathcliff exclusive effect]\nTurn Start: If this unit does not have Dullahan, gain 1 Dullahan\n- At 5/10 Coffin, gain 2/3 Dullahan\n- Apply 1 Thundercrack on \"Wuthering Heights\" and \"Edgar Family\" Identities (3 times per Identity per Encounter)\n\nDouble the amount of Coffin gained\n- Gain 2 Coffin when \"Wuthering Heights\" or \"Edgar Family\" Identities defeat an enemy\n\n\"Lament, Mourn, and Despair\" Skill effects:\n- Lose 15 more SP from the \"On Use\" effect\n· The effects of the Skill or this E.G.O Gift cannot reduce this unit's SP below -40\n- On final Coin Hit, if the enemy has 20+ Sinking deal Gloom damage equal to 100% of this Coin's final damage",
+    "max_level": 0,
+    "upgrades": [],
+    "pools": [
+      "themed"
+    ],
+    "theme_packs": [],
+    "events": [],
+    "fusion_recipe": [
+      "manor-shaped-music-box",
+      "refraction-glass-pod"
+    ],
+    "other_sources": [],
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/List_of_E.G.O_Gifts#:~:text=Wuthering%20Heights",
+    "icon": "Wuthering Heights Gift.png"
   },
   {
     "id": "lunar-memory",

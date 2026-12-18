@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { giftOfferValue, type GiftOffer } from '../lib/events'
+import { BadPick } from './FeedbackDialog'
 import type { RunContext } from '../lib/scoring'
 import type { Gift } from '../lib/types'
 import { addGift, removeOne } from '../lib/vestiges'
@@ -86,7 +87,8 @@ export function RewardPicker({ ctx, gifts, owned, onOwnedChange, title, hint, pr
               </span>
               <span className="reward-actions">
                 {k < Math.max(1, picks - takenCount) && ranked.length > 1 && <span className="reward-pick">Take this</span>}
-                <button className={k === 0 ? 'btn primary small-btn' : 'btn small-btn'} onClick={() => take(gift)}>Got it</button>
+                <BadPick giftId={id} context={`Reward choice: ranked #${k + 1} of ${ranked.length}`} />
+                <button className={k === 0 ? 'btn primary small-btn' : 'btn small-btn'} onClick={() => take(gift)} data-tap-once>Got it</button>
                 <button className="icon-btn" aria-label={`Remove ${gift.name}`} onClick={() => setOffered(offered.filter((x) => x !== id))}>×</button>
               </span>
             </li>

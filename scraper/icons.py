@@ -26,7 +26,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from .wiki_api import DEFAULT_API, WikiClient, WikiError
+from .wiki_api import DEFAULT_API, MIN_RETRY_WAIT, WikiClient, WikiError
+from .pngsave import save_png_if_changed
 
 ATLAS_N = 24          # reference size; 16 mixes up the Pocket Watch types
 ATLAS_COLS = 24
@@ -40,14 +41,14 @@ OUT_PNG = Path("web/src/data/gift_icons.png")
 OUT_JSON = Path("web/src/data/gift_icons.json")
 
 
-def fetch_icons(client: WikiClient, files: list[str], icon_dir: Path, user_agent: str) -> list[str]:
-    """Download each icon's thumbnail into icon_dir (skipping ones already there)."""
+def fetch_icons(client: WikiClient, files: list[str], icon_dir: Path, user_agent: str, width: int = THUMB) -> list[str]:
+    """Download each file's thumbnail (`width` px wide) into icon_dir (skipping ones already there)."""
     icon_dir.mkdir(parents=True, exist_ok=True)
     warnings: list[str] = []
     missing = [f for f in files if not (icon_dir / safe_name(f)).exists()]
     for i in range(0, len(missing), 50):
         chunk = missing[i:i + 50]
-        data = client.get(action="query", prop="imageinfo", iiprop="url", iiurlwidth=THUMB,
+        data = client.get(action="query", prop="imageinfo", iiprop="url", iiurlwidth=width,
                           titles="|".join(f"File:{f}" for f in chunk))
         q = data.get("query", {})
         back = {n["to"]: n["from"] for n in q.get("normalized", [])}
@@ -67,8 +68,10 @@ def fetch_icons(client: WikiClient, files: list[str], icon_dir: Path, user_agent
                 except OSError as e:
                     if attempt == 2:
                         warnings.append(f"{name}: {e}")
-                    time.sleep(2 ** (attempt + 1))
-            time.sleep(0.25)
+                    # wiki.gg's Automation policy: honour Retry-After, else wait at least 5 s.
+                    retry_after = getattr(e, "headers", None) and e.headers.get("Retry-After")
+                    time.sleep(max(MIN_RETRY_WAIT, float(retry_after or 0), 2 ** (attempt + 1)))
+            time.sleep(1.0)  # one picture a second, like the API requests
     return warnings
 
 
@@ -104,7 +107,7 @@ def build_atlas(gifts: list[dict], icon_dir: Path, out_png: Path, out_json: Path
     for k, (_, im) in enumerate(rows):
         atlas.paste(im, ((k % cols) * n, (k // cols) * n))
     out_png.parent.mkdir(parents=True, exist_ok=True)
-    atlas.save(out_png, optimize=True)
+    save_png_if_changed(atlas, out_png)
     meta = {"n": n, "cols": cols, "ids": [g["id"] for g, _ in rows]}
     out_json.write_text(json.dumps(meta, ensure_ascii=False) + "\n", encoding="utf-8")
     return warnings

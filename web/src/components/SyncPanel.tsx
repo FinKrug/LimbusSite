@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { sync, useSync, type SyncStatus } from '../lib/sync'
+import { sync, useSync, type SyncProblem, type SyncStatus } from '../lib/sync'
+import { busyLabel } from '../lib/syncproblem'
 import {
   backupFileName, compareRows, makeBackup, parseBackup, takeSnapshot, timeAgo,
   type Snapshot, type SummaryLookups,
@@ -10,21 +11,109 @@ export function SyncButton({ onOpen }: { onOpen: () => void }) {
   const { status } = useSync()
   const { text, tone } = buttonText(status)
   return (
-    <button className={`sync-btn sync-${tone}`} onClick={onOpen} title="Sync your data between computers, or back it up to a file">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.75 4.75 0 0 1-.5 9.5z" /></svg>
+    <button className={`sync-btn sync-${tone}`} onClick={onOpen} title="Sync your data between computers, or back it up to a file" aria-busy={tone === 'busy'}>
+      {tone === 'busy'
+        ? <Spinner />
+        : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4.75 4.75 0 0 1-.5 9.5z" /></svg>}
       <span>{text}</span>
     </button>
   )
+}
+
+/** A small spinning ring for anything that's loading. */
+export function Spinner({ label }: { label?: string }) {
+  return <span className="spinner" role={label ? 'status' : undefined} aria-label={label} aria-hidden={label ? undefined : true} />
+}
+
+/**
+ * A thin moving bar across the top of the page while signing in or loading your saved data,
+ * so it's clear something is happening on every screen. The page stays usable.
+ */
+export function SyncLoadingBar() {
+  const { status } = useSync()
+  if (status.kind !== 'working') return null
+  return <div className="load-bar" role="progressbar" aria-label={status.what} />
 }
 
 function buttonText(s: SyncStatus): { text: string; tone: 'off' | 'ok' | 'busy' | 'warn' } {
   switch (s.kind) {
     case 'unavailable': return { text: 'Backup', tone: 'off' }
     case 'signed-out': return { text: 'Sync', tone: 'off' }
-    case 'working': return { text: 'Syncing…', tone: 'busy' }
+    case 'working': return { text: busyLabel(s.what), tone: 'busy' }
     case 'ask': return { text: 'Pick a copy', tone: 'warn' }
-    case 'synced': return s.error ? { text: 'Sync problem', tone: 'warn' } : s.saving ? { text: 'Saving…', tone: 'busy' } : { text: 'Synced', tone: 'ok' }
+    case 'synced':
+      if (s.error) return { text: s.error.kind === 'offline' ? 'Offline' : s.error.during === 'save' ? 'Not saved' : 'Sync problem', tone: 'warn' }
+      return s.saving ? { text: 'Saving…', tone: 'busy' } : { text: 'Synced', tone: 'ok' }
   }
+}
+
+/** When it'll fix itself, if it will (offline problems already say "once the connection is back"). */
+function nextLine(p: SyncProblem): string | null {
+  if (p.next === 'soon') return 'Trying again automatically.'
+  return null
+}
+
+/**
+ * A sign-in or save problem: what happened, what it means for your data, and Try again.
+ * `compact`: one line with Try again and a Details link (My identities, Settings).
+ */
+export function ProblemNote({ problem, compact, onDetails }: { problem: SyncProblem; compact?: boolean; onDetails?: () => void }) {
+  if (compact) {
+    return (
+      <span className="sync-problem compact" role="alert">
+        <span>{problem.title}</span>
+        <ProblemRetry />
+        {onDetails && <button className="link-btn" onClick={onDetails}>Details</button>}
+      </span>
+    )
+  }
+  const next = nextLine(problem)
+  return (
+    <div className="sync-problem" role="alert">
+      <p className="sync-problem-title">{problem.title}</p>
+      <p className="sync-problem-detail">{problem.detail}{next ? ` ${next}` : ''}</p>
+      <div className="sync-actions">
+        <ProblemRetry />
+        {problem.kind === 'popup-blocked' && (
+          <button className="btn" onClick={() => void sync.signInOnGooglePage()}>Sign in on Google's page</button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * A bar under the header while saving to your account isn't working, so it's seen without
+ * opening Your data. Hide dismisses this problem; a different one shows again.
+ */
+export function SyncProblemBar({ onOpen }: { onOpen: () => void }) {
+  const { status } = useSync()
+  const [hidden, setHidden] = useState<string | null>(null)
+  const p = status.kind === 'synced' ? status.error : undefined
+  if (!p) return null
+  const key = `${p.kind}:${p.during}`
+  if (hidden === key) return null
+  return (
+    <div className="sync-bar" role="alert">
+      <span className="sync-bar-text"><b>{p.title}</b> {p.during === 'save' || p.kind === 'offline' ? 'Your changes are kept on this computer.' : 'Your data on this computer is untouched.'}</span>
+      <span className="sync-bar-btns">
+        <ProblemRetry />
+        <button className="link-btn" onClick={onOpen}>Details</button>
+        <button className="link-btn" onClick={() => setHidden(key)}>Hide</button>
+      </span>
+    </div>
+  )
+}
+
+/** Try again: redoes the sign-in, load or save that failed. */
+function ProblemRetry() {
+  const [busy, setBusy] = useState(false)
+  return (
+    <button className="btn sync-retry" disabled={busy}
+      onClick={() => { setBusy(true); void sync.retryNow().finally(() => setBusy(false)) }}>
+      {busy ? 'Trying…' : 'Try again'}
+    </button>
+  )
 }
 
 interface DialogsProps {
@@ -59,7 +148,12 @@ export function SyncDialogs({ open, onClose, look }: DialogsProps) {
           theirsMeta={status.cloud.device ? `Saved from ${status.cloud.device}, ${timeAgo(status.cloud.updatedAt)}` : `Saved ${timeAgo(status.cloud.updatedAt)}`}
           keepLabel="Keep this computer's" useLabel="Use the cloud copy"
           onKeep={() => { onClose(); void sync.choose('local') }} onUse={() => { onClose(); void sync.choose('cloud') }} />
-        {status.error && <p className="sync-error">{status.error}</p>}
+        {status.error && (
+          <div className="sync-problem" role="alert">
+            <p className="sync-problem-title">{status.error.title}</p>
+            <p className="sync-problem-detail">{status.error.detail}</p>
+          </div>
+        )}
         <p className="small muted">
           Either way, "Undo" in Your data can bring back the copy you didn't pick.{' '}
           <button className="link-btn" onClick={() => void sync.signOut()}>Don't sync for now (sign out)</button>
@@ -145,19 +239,24 @@ function CloudSection({ status }: { status: SyncStatus }) {
     case 'unavailable':
       return status.why === 'file'
         ? <p className="hint">Cloud sync works on the website, not in this downloaded copy. Use a backup file below to move your data.</p>
-        : <p className="hint">Cloud sync isn't set up on this copy of the site yet. Use a backup file below to move your data.</p>
+        : status.why === 'snapshot'
+          ? <p className="hint">This tab shows a player's feedback snapshot. Nothing here is saved or synced; close the tab when you're done.</p>
+          : <p className="hint">Cloud sync isn't set up on this copy of the site yet. Use a backup file below to move your data.</p>
     case 'signed-out':
       return (
         <>
           <p className="hint">Sign in with Google and your team, run and gifts follow you to any computer, saved as you go.</p>
-          <div className="sync-actions">
-            <button className="btn primary" onClick={() => void sync.signIn()}>Sign in with Google</button>
-          </div>
-          {status.error && <p className="sync-error">{status.error}</p>}
+          {status.error
+            ? <ProblemNote problem={status.error} />
+            : (
+              <div className="sync-actions">
+                <button className="btn primary" onClick={() => void sync.signIn()}>Sign in with Google</button>
+              </div>
+            )}
         </>
       )
     case 'working':
-      return <p className="hint sync-busy">{status.what}</p>
+      return <p className="hint sync-busy"><Spinner /> {status.what}</p>
     case 'ask':
       return null
     case 'synced':
@@ -167,7 +266,7 @@ function CloudSection({ status }: { status: SyncStatus }) {
             Signed in as <b>{status.user.email ?? status.user.name ?? 'you'}</b>
           </p>
           {status.error
-            ? <p className="sync-error">{status.error} {status.saving ? 'Trying again shortly.' : ''}</p>
+            ? <ProblemNote problem={status.error} />
             : <p className={status.saving ? 'hint sync-busy' : 'sync-ok'}>
                 {status.saving ? 'Saving…' : `Everything's saved to the cloud${status.savedAt ? ` (${timeAgo(status.savedAt)})` : ''}.`}
               </p>}

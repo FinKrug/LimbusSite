@@ -1,0 +1,56 @@
+GesellschaftMD (https://gesellschaftmd.com)
+Copyright (c) 2026 Finley Krug. All rights reserved.
+
+1. The site's code and design
+
+All source code, scripts, styles, tests and other original work in this repository
+(including everything under web/, scraper/, scripts/ and tests/, except the files listed
+in sections 2 and 3) are the property of Finley Krug and are not licensed for reuse.
+
+You may view this repository on GitHub. You may NOT, without prior written permission
+from the copyright holder:
+
+  - copy, reproduce or redistribute any part of the code or design;
+  - modify it or build other works based on it;
+  - host, deploy or run it (or a modified version) as a website, app or service;
+  - use it, in whole or in part, in any commercial or non-commercial product.
+
+Publishing this code on GitHub does not grant any license, express or implied, beyond
+the minimum that GitHub's Terms of Service require for public repositories (viewing and
+forking on GitHub itself). A fork does not grant the right to use, deploy or
+redistribute the code.
+
+To ask for permission, contact Finley Krug through https://github.com/FinKrug.
+
+2. Game data from the Limbus Company Wiki (CC BY-SA 4.0)
+
+The game data files produced by the scraper from the Limbus Company Wiki
+(https://limbuscompany.wiki.gg) are adapted from content that wiki publishes under the
+Creative Commons Attribution-ShareAlike 4.0 International License
+(https://creativecommons.org/licenses/by-sa/4.0/). These files are:
+
+  - data/*.json (gifts, theme packs, fusions, identities, E.G.O, events, adversities,
+    meta) and data/report.txt;
+  - web/src/data/starter_buffs.json (the wiki's Starter Buffs list), and the .json files
+    in web/src/data/ that list wiki images (gift_icons.json, identity_art.json,
+    ego_art.json).
+
+These files are shared under CC BY-SA 4.0, with credit to the Limbus Company Wiki and
+its contributors. Every record keeps a link (wiki_url) to its source page. This section
+covers only those data files, not the code that produces or uses them.
+
+3. Third-party content
+
+  - Limbus Company, its names, characters, artwork, icons and game text are the property
+    of Project Moon. The picture atlases (web/src/data/*.png) and the screenshots used as
+    test fixtures (web/src/lib/__fixtures__/*.png) contain Project Moon's artwork and are
+    included only to make the site work. They are not covered by this license or by
+    CC BY-SA. GesellschaftMD is an unofficial fan project and is not affiliated with or
+    endorsed by Project Moon.
+  - The community tier lists in data/tiers/ (and identity_tiers.json, built from them)
+    belong to their authors (Prydwen and GLL), as do the community tips and gift sets
+    credited in the site's data files.
+
+4. No warranty
+
+The site and this repository are provided "as is", without warranty of any kind.

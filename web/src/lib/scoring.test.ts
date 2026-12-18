@@ -7,6 +7,7 @@ import { gameData } from './data'
 import { recipePlans } from './fusion'
 import { traitShare } from './traitparts'
 import type { GameData, Gift, Identity, ThemePack } from './types'
+import { CULTIVATION, withRetiredGifts } from './__fixtures__/retiredGifts'
 
 function gift(id: string, over: Partial<Gift> = {}): Gift {
   return {
@@ -724,29 +725,31 @@ describe('recipes a theme pack can finish', () => {
     'heishou-pack-mao-branch-outis', 'heishou-pack-si-branch-rodion', 'family-hierarch-candidate-ishmael',
     'heishou-pack-si-branch-gregor'].map(byId)
   const run = { difficulty: 'hard' as const, floors: 10, floor: 5, pack: null }
-  const spring = gameData.themePacks.find((p) => p.id === 'spring-cultivation')!
+  // Cultivation left the game; it's kept as a fixture so the recipe logic stays tested.
+  const data = withRetiredGifts(gameData)
+  const spring = data.themePacks.find((p) => p.id === 'spring-cultivation')!
 
   it("counts the fused result toward the pack: Spring Cultivation's Virtues -> Cultivation: Cut, File, Carve, Polish", () => {
-    const [p] = rankThemePacks(makeContext(gameData, team, [], { run }), [spring])
+    const [p] = rankThemePacks(makeContext(data, team, [], { run }), [spring])
     const h = p.highlights.find((x) => x.kind === 'fusion')!
     expect(h.gift.gift.id).toBe('cultivation-cut-file-carve-polish')
     expect(h.where).toMatch(/^Fuse Virtue - Zhi .* and Virtue - Ren/)
     expect(p.parts.some((x) => x.gift.gift.id === h.gift.gift.id && x.value > 0)).toBe(true)
     expect(p.reasons.some((r) => /every piece you need is in this pack/.test(r.text))).toBe(true)
     // Owning two Virtues makes the last one worth more to the pack's recipe part.
-    const [half] = rankThemePacks(makeContext(gameData, team, ['virtue-zhi', 'virtue-yong'], { run }), [spring])
+    const [half] = rankThemePacks(makeContext(data, team, ['virtue-zhi', 'virtue-yong'], { run }), [spring])
     const part = (q: typeof p) => q.parts.find((x) => x.gift.gift.id === 'cultivation-cut-file-carve-polish')!.value
     expect(part(half)).toBeGreaterThan(part(p))
     // Once you have the result, nothing more to fuse.
-    const [done] = rankThemePacks(makeContext(gameData, team, ['cultivation-cut-file-carve-polish'], { run }), [spring])
+    const [done] = rankThemePacks(makeContext(data, team, ['cultivation-cut-file-carve-polish'], { run }), [spring])
     expect(done.highlights.some((x) => x.kind === 'fusion')).toBe(false)
   })
 
   it("doesn't limit a slot gift's all-allies part to the slot once the unit there qualifies", () => {
-    const cfcp = gameData.gifts.find((g) => g.id === 'cultivation-cut-file-carve-polish')!
-    const withFhc = scoreGift(cfcp, makeContext(gameData, team, [], { run }))
+    const cfcp = CULTIVATION
+    const withFhc = scoreGift(cfcp, makeContext(data, team, [], { run }))
     const swapped = [...team.slice(0, 4), team[5], team[4], team[6]]
-    const without = scoreGift(cfcp, makeContext(gameData, swapped, [], { run }))
+    const without = scoreGift(cfcp, makeContext(data, swapped, [], { run }))
     expect(withFhc.reasons.some((r) => /Family Hierarch Candidate, which it wants: that part buffs all allies/.test(r.text))).toBe(true)
     expect(withFhc.score).toBeGreaterThan(without.score * 1.5)
   })

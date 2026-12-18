@@ -1,24 +1,25 @@
 {
-  "generated_at": "2026-10-18T20:07:22+00:00",
+  "generated_at": "2026-12-14T00:58:50+00:00",
   "source": "https://limbuscompany.wiki.gg/api.php",
   "offline": false,
   "pages": {
     "Module:EgoGift/data": {
-      "revid": 197987,
-      "timestamp": "2026-10-15T10:25:32Z"
+      "revid": 206352,
+      "timestamp": "2026-12-10T17:22:33Z"
     },
     "Module:EgoGiftList/data": {
-      "revid": 198355,
-      "timestamp": "2026-10-16T12:24:41Z"
+      "revid": 206636,
+      "timestamp": "2026-12-11T14:28:47Z"
     }
   },
   "include_unobtainable": false,
   "counts": {
-    "gifts": 455,
-    "theme_packs": 124,
+    "gifts": 476,
+    "theme_packs": 132,
     "fusions": 59,
-    "identities": 190,
-    "egos": 116
+    "identities": 199,
+    "egos": 118,
+    "adversities": 30
   },
-  "warnings": 20
+  "warnings": 23
 }

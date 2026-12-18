@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { identityArt, identityProfile, type ArtVariant } from '../lib/images'
+import { hasUptieArt, identityArt, identityProfile, type ArtVariant } from '../lib/images'
 import type { Identity } from '../lib/types'
 
 /**
@@ -12,9 +12,10 @@ import type { Identity } from '../lib/types'
 export function Portrait({ identity, kind, variant = 'base', className }: {
   identity: Identity; kind: 'art' | 'profile'; variant?: ArtVariant; className?: string
 }) {
+  const uptie = variant === 'uptie' && hasUptieArt(identity)
   const sources = kind === 'profile'
-    ? variant === 'uptie' ? [identityArt(identity, 240, 'uptie'), identityProfile(identity)] : [identityProfile(identity)]
-    : variant === 'uptie' ? [identityArt(identity, 240, 'uptie'), identityArt(identity)] : [identityArt(identity)]
+    ? uptie ? [identityArt(identity, 240, 'uptie'), identityProfile(identity)] : [identityProfile(identity)]
+    : uptie ? [identityArt(identity, 240, 'uptie'), identityArt(identity)] : [identityArt(identity)]
   const [failed, setFailed] = useState<string[]>([])
   const src = sources.find((s) => !failed.includes(s))
   const cls = `portrait portrait-${kind} sinner-bg-${identity.sinner.replace(/[^A-Za-z]/g, '').toLowerCase()} ${className ?? ''}`

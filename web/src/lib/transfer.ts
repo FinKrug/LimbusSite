@@ -60,11 +60,13 @@ export function writesFor(from: Snapshot, to: Snapshot): Record<string, string |
 
 // ---------- backup files ----------
 
-export const BACKUP_APP = 'LimbusSite'
+export const BACKUP_APP = 'GesellschaftMD'
+/** Backups saved before the rename (2026-11-15) still load. */
+export const OLD_BACKUP_APPS = ['LimbusSite']
 export const BACKUP_VERSION = 1
 
 export interface Backup {
-  app: typeof BACKUP_APP
+  app: string
   version: number
   /** ms since epoch */
   savedAt: number
@@ -78,7 +80,7 @@ export function makeBackup(snapshot: Snapshot, savedAt = Date.now()): Backup {
 export function backupFileName(savedAt = Date.now()): string {
   const d = new Date(savedAt)
   const pad = (n: number) => String(n).padStart(2, '0')
-  return `LimbusSite-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`
+  return `GesellschaftMD-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`
 }
 
 /** Reads a backup file's text. Returns an error message for anything that isn't one. */
@@ -87,14 +89,14 @@ export function parseBackup(text: string): Backup | { error: string } {
   try {
     raw = JSON.parse(text)
   } catch {
-    return { error: "That file isn't a LimbusSite backup (it isn't JSON)." }
+    return { error: "That file isn't a GesellschaftMD backup (it isn't JSON)." }
   }
   const b = raw as Partial<Backup> | null
-  if (!b || typeof b !== 'object' || b.app !== BACKUP_APP || typeof b.data !== 'object' || b.data === null) {
-    return { error: "That file isn't a LimbusSite backup." }
+  if (!b || typeof b !== 'object' || (b.app !== BACKUP_APP && !OLD_BACKUP_APPS.includes(b.app as string)) || typeof b.data !== 'object' || b.data === null) {
+    return { error: "That file isn't a GesellschaftMD backup." }
   }
   if (typeof b.version !== 'number' || b.version > BACKUP_VERSION) {
-    return { error: 'That backup was made by a newer version of LimbusSite. Reload the page and try again.' }
+    return { error: 'That backup was made by a newer version of GesellschaftMD. Reload the page and try again.' }
   }
   const data: Snapshot = {}
   for (const [k, v] of Object.entries(b.data)) {
@@ -157,6 +159,9 @@ export function summarize(snap: Snapshot, look: SummaryLookups): SummaryRow[] {
   const offered = parse<string[]>(snap, 'offered.v1', [])
   const prerun = parse<{ buffs?: Record<string, number> } | null>(snap, 'prerun.v1', null)
   const buffCount = Object.values(prerun?.buffs ?? {}).filter((n) => n > 0).length
+  const advTaken = parse<{ taken?: unknown[] } | null>(snap, 'adversity.v1', null)?.taken?.length ?? 0
+  const myIds = parse<string[]>(snap, 'identities.v1', []).map((id) => look.identities.get(id)).filter((i): i is Identity => !!i)
+  const myEgoCount = parse<string[]>(snap, 'egos.owned.v1', []).length
 
   const lineup = selection.filter((s, k) => selection.indexOf(s) === k)
   const deployedNames = lineup.slice(0, deployed).map((s) => {
@@ -187,7 +192,7 @@ export function summarize(snap: Snapshot, look: SummaryLookups): SummaryRow[] {
   ].filter(Boolean).join(' · ')
 
   const covered = ['team.v1', 'selection.v1', 'deployed.v3', 'owned.v1', 'run.v1', 'presets.v1', 'presets.active.v1',
-    'egos.v1', 'swaps.v1', 'enhanced.v1', 'offered.v1', 'prerun.v1'].map(key)
+    'egos.v1', 'swaps.v1', 'enhanced.v1', 'offered.v1', 'prerun.v1', 'adversity.v1', 'identities.v1', 'egos.owned.v1'].map(key)
 
   return [
     {
@@ -197,11 +202,20 @@ export function summarize(snap: Snapshot, look: SummaryLookups): SummaryRow[] {
       detail: list(deployedNames, 7),
     },
     {
-      id: 'run', label: 'Run', keys: [key('run.v1'), key('offered.v1'), key('prerun.v1')],
+      id: 'run', label: 'Run', keys: [key('run.v1'), key('offered.v1'), key('prerun.v1'), key('adversity.v1')],
       text: runText,
       detail: [pack && `Pack: ${pack}`, offered.length ? `${plural(offered.length, 'pack')} on offer` : '', buffCount ? plural(buffCount, 'starter buff') : '',
-        run?.struggling ? 'Struggling in fights' : '']
+        advTaken ? plural(advTaken, 'adversity', 'adversities') : '', run?.struggling ? 'Struggling in fights' : '']
         .filter(Boolean).join(' · ') || undefined,
+    },
+    {
+      id: 'identities', label: 'Identities you own', keys: [key('identities.v1')],
+      text: myIds.length ? `${plural(myIds.length, 'identity', 'identities')} marked (plus the 12 base ones)` : 'None marked',
+      detail: list(myIds.map((i) => i.name)),
+    },
+    {
+      id: 'owned-egos', label: 'E.G.O you own', keys: [key('egos.owned.v1')],
+      text: myEgoCount ? `${myEgoCount} E.G.O marked (plus the 12 starting ones)` : 'None marked',
     },
     {
       id: 'gifts', label: 'Gifts you have', keys: [key('owned.v1'), key('enhanced.v1')],
@@ -225,13 +239,15 @@ export function summarize(snap: Snapshot, look: SummaryLookups): SummaryRow[] {
   ]
 }
 
-/** Nothing worth keeping: no team, run, gifts or saved lineups. A fresh computer looks like this. */
+/** Nothing worth keeping: no team, run, gifts, owned identities or saved lineups. A fresh computer looks like this. */
 export function isBlank(snap: Snapshot, look: SummaryLookups): boolean {
   const team = parse<Record<string, string | null>>(snap, 'team.v1', {})
   const run = parse<{ floor?: number | null } | null>(snap, 'run.v1', null)
   return !Object.values(team).some((id) => id && look.identities.has(id))
     && !parse<unknown[]>(snap, 'selection.v1', []).length
     && !parse<unknown[]>(snap, 'owned.v1', []).length
+    && !parse<unknown[]>(snap, 'identities.v1', []).length
+    && !parse<unknown[]>(snap, 'egos.owned.v1', []).length
     && !parse<unknown[]>(snap, 'presets.v1', []).length
     && !Object.keys(parse<object>(snap, 'egos.v1', {})).length
     && (run?.floor ?? null) === null

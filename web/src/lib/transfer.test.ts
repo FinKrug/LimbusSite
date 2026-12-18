@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { decodeKey, deviceLabel, encodeKey } from './cloud'
 import { gameData } from './data'
 import {
-  changedKeys, compareRows, isBlank, isShared, makeBackup, parseBackup, planSync, summarize, takeSnapshot, writesFor,
+  backupFileName, changedKeys, compareRows, isBlank, isShared, makeBackup, parseBackup, planSync, summarize, takeSnapshot, writesFor,
   type KeyValueStore, type Snapshot, type SummaryLookups,
 } from './transfer'
 
@@ -56,7 +56,13 @@ describe('snapshots', () => {
 describe('backup files', () => {
   it('round-trips', () => {
     const text = JSON.stringify(makeBackup(played, 123))
-    expect(parseBackup(text)).toEqual({ app: 'LimbusSite', version: 1, savedAt: 123, data: played })
+    expect(parseBackup(text)).toEqual({ app: 'GesellschaftMD', version: 1, savedAt: 123, data: played })
+  })
+
+  it('still loads backups saved before the rename', () => {
+    const text = JSON.stringify({ app: 'LimbusSite', version: 1, savedAt: 5, data: played })
+    expect(parseBackup(text)).toMatchObject({ version: 1, savedAt: 5, data: played })
+    expect(backupFileName(0)).toMatch(/^GesellschaftMD-backup-/)
   })
 
   it('drops keys that are not saved values and values that do not parse', () => {
@@ -100,6 +106,28 @@ describe('the side-by-side preview', () => {
     expect(isBlank(fresh, look)).toBe(true)
     expect(isBlank({}, look)).toBe(true)
     expect(isBlank(played, look)).toBe(false)
+  })
+
+  it('shows owned identities as their own row, and a copy with only those is not blank', () => {
+    const faust = gameData.identities.find((i) => i.sinner === 'Faust' && (i.rarity ?? 1) > 1)!
+    const mine = { ...fresh, 'limbussite.identities.v1': JSON.stringify([faust.id]) }
+    const rows = compareRows(mine, fresh, look)
+    const row = rows.find((r) => r.id === 'identities')!
+    expect(row.differs).toBe(true)
+    expect(row.mine.text).toBe('1 identity marked (plus the 12 base ones)')
+    expect(row.mine.detail).toBe(faust.name)
+    expect(row.theirs.text).toBe('None marked')
+    expect(rows.filter((r) => r.differs).map((r) => r.id)).toEqual(['identities'])
+    expect(isBlank(mine, look)).toBe(false)
+  })
+
+  it('shows owned E.G.O as their own row', () => {
+    const ego = gameData.egos!.find((e) => !e.base)!
+    const mine = { ...fresh, 'limbussite.egos.owned.v1': JSON.stringify([ego.id]) }
+    const rows = compareRows(mine, fresh, look)
+    expect(rows.filter((r) => r.differs).map((r) => r.id)).toEqual(['owned-egos'])
+    expect(rows.find((r) => r.id === 'owned-egos')!.mine.text).toBe('1 E.G.O marked (plus the 12 starting ones)')
+    expect(isBlank(mine, look)).toBe(false)
   })
 })
 

@@ -4,3 +4,8 @@ data/raw/
 data/raw-icons/
 .firebase/
 *-debug.log
+data/raw-identity-art/
+data/raw-ego-art/
+
+# Scratch files, not part of the site
+Claude outputs/

@@ -24,10 +24,11 @@
  */
 import { recipePlans, recipeWorthKeeping, type RecipePlan } from './fusion'
 import { starcloudLoss, type CostKeep } from './costkeep'
-import { mustHave, neededPiece } from './musthave'
+import { fusableThisRun, mustHave, neededPiece } from './musthave'
 import { ENHANCE_COST, intrinsicScore, lastFloor, levelValue, type RunContext } from './scoring'
 import type { Gift } from './types'
 import { isVestige } from './vestiges'
+import { pricesFor, type ShopPrices } from './shopprices'
 
 export const UPGRADE_LEVELS = { high: 1, medium: 0.6, low: 0.35 }
 /** An upgrade adding less than this share of the gift's value changes nothing worth paying for. */
@@ -83,25 +84,37 @@ export function maxLevel(g: Gift): number {
 }
 
 /** What 100 Cost buys in a shop for this team: the median value per 100 Cost of your best shop gifts. */
-export function shopValue(ctx: RunContext): number {
-  const per = ctx.data.gifts
+export function shopValue(ctx: RunContext, prices: ShopPrices = pricesFor(ctx)): number {
+  return shopBaseline(ctx, prices).value
+}
+
+/** `shopValue` and the gifts behind it (best value per Cost first), to explain it. */
+export function shopBaseline(ctx: RunContext, prices: ShopPrices = pricesFor(ctx)): {
+  value: number; gifts: { gift: Gift; score: number; price: number; per100: number }[]
+} {
+  // At the prices you pay (Wealth: 1 Cost a gift), so 100 Cost buys more when gifts are cheaper.
+  const gifts = ctx.data.gifts
     .filter((g) => g.pools.includes('main') && (g.cost ?? 0) > 0 && !ctx.owned.has(g.id) && (g.tier ?? 9) <= 4)
-    .map((g) => intrinsicScore(g, ctx).score / g.cost! * 100)
-    .sort((a, b) => b - a)
+    .map((g) => {
+      const score = intrinsicScore(g, ctx).score
+      const price = Math.max(1, prices.gift(g)!)
+      return { gift: g, score, price, per100: score / price * 100 }
+    })
+    .sort((a, b) => b.per100 - a.per100)
     .slice(0, SHOP_TOP)
-  if (!per.length) return 1
-  return per[per.length >> 1]
+  return { value: gifts.length ? gifts[gifts.length >> 1].per100 : 1, gifts }
 }
 
 /** One gift's plan, given the level you have it at. */
 export function planGift(g: Gift, ctx: RunContext, level: number, shop: number): UpgradePlan | null {
   const max = maxLevel(g)
   if (!max) return null
-  const costs = ENHANCE_COST[g.tier ?? 0]!
+  const prices = pricesFor(ctx)
   const values = Array.from({ length: max + 1 }, (_, l) => levelValue(g, ctx, l))
   const at = Math.min(level, max)
   const step = (from: number, to: number): UpgradeMove => {
-    const cost = costs.slice(from, to).reduce((a, b) => a + b, 0)
+    // What you pay (Wealth: 1 a step; Renewed Merch: 30% off).
+    const cost = Math.max(1, prices.enhance(g, from, to))
     const gain = Math.max(0, values[to] - values[from])
     const ratio = shop > 0 ? (gain / cost * 100) / shop : 0
     const helps = gain > Math.max(1e-6, values[from] * NO_GAIN)
@@ -162,6 +175,8 @@ export function fusingSoon(g: Gift, ctx: RunContext, plans: RecipePlan[] = recip
     const f = p.fusion
     const piece = f.ingredients.includes(g.id) || (!!f.any_of?.from.includes(g.id) && neededPiece(f, g, ctx.owned))
     if (!piece) continue
+    // A Super Shop recipe this run can no longer make (no Super Shop left) isn't happening.
+    if (!fusableThisRun(f, ctx)) continue
     const must = !!mustHave(p.result.id)
     const good = must || (p.worthIt && recipeWorthKeeping(f, ctx))
     if (!good) continue

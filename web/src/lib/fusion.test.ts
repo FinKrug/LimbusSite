@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { gameData } from './data'
-import { makeContext, rankGifts, rankThemePacks, scoreGift } from './scoring'
+import { makeContext, packPool, rankGifts, rankThemePacks, scoreGift } from './scoring'
 import {
-  comboFusions, fodder, forecast, fusionIdeas, fusionKeywords, isSpare, setOrComboOf, fusionPoints, fusionTier, keywordChance, lastChanceGifts, matchRecipe, pointsFor, randomPool, recipePlans,
+  comboFusions, suggestedFusions, fodder, forecast, fusionIdeas, fusionKeywords, isSpare, setOrComboOf, fusionPoints, fusionTier, keywordChance, lastChanceGifts, matchRecipe, pointsFor, randomPool, recipePlans, superShortcuts,
 } from './fusion'
 
 const g = (name: string) => gameData.gifts.find((x) => x.name === name)!
@@ -47,9 +47,15 @@ describe('fusion rules', () => {
       .map((x) => gameData.identities.find((i) => i.id === x)!)
     const team = [...you, ...burners.filter((i) => i.sinner !== 'Sinclair' && i.sinner !== 'Heathcliff').slice(0, 5)]
     const spring = gameData.themePacks.find((p) => p.id === 'spring-cultivation')!
+    // Packs that can also drop Spring Cultivation's gifts (its BokGak variant) are taken earlier
+    // in this run, so this really is the last chance at them.
+    const sharing = gameData.themePacks.filter((p) => p.id !== spring.id && packPool(p).some((x) => spring.gifts.includes(x)))
+    expect(sharing.length).toBeLessThan(7)
+    const visited: Record<number, string> = { 7: spring.id }
+    sharing.forEach((p, k) => { visited[k + 1] = p.id })
     const vestige = id('Faint Vestige')
     const ctx = makeContext(gameData, team, [vestige, vestige], {
-      run: { difficulty: 'hard', floors: 10, floor: 7, pack: spring.id, visited: { 7: spring.id } },
+      run: { difficulty: 'hard', floors: 10, floor: 7, pack: spring.id, visited },
     })
     const last = lastChanceGifts(ctx, spring)
     expect(last.has('bloodflame-sword')).toBe(true)
@@ -277,5 +283,88 @@ describe('affiliation-only gifts', () => {
     // With LCB Sinners and the like on the team it's a keeper.
     const lc = gameData.identities.filter((i) => i.traits.includes('Limbus Company')).slice(0, 7)
     expect(isSpare(gear(lc))).toBe(false)
+  })
+})
+
+describe('Super Shop shortcut: skip an intermediate recipe (Finley, 2026-11-20)', () => {
+  const ruin = gameData.fusions.find((f) => f.result === 'ruin')!
+  const four = ['broken-revolver', 'thunderbranch', 'bone-stake', 'shard-of-apocalypse']
+
+  it('Ruin can be fused from Eerie Effigy\'s ingredients plus the rest, 4 gifts in a Super Shop', () => {
+    const ways = superShortcuts(ruin, gameData.fusions)
+    expect(ways).toContainEqual({ ingredients: four, skipped: ['eerie-effigy'] })
+    expect(ways.every((w) => w.ingredients.length <= 5)).toBe(true)
+    expect(matchRecipe(four, gameData.fusions, true)?.result).toBe('ruin')
+    // Not in a regular shop: 4 gifts don't fit, and there it's Eerie Effigy first.
+    expect(matchRecipe(four, gameData.fusions)).toBeNull()
+  })
+
+  it('a recipe plan is ready at a Super Shop through the shortcut, and says so elsewhere', () => {
+    const ctx = makeContext(gameData, burners, four, { run: { difficulty: 'hard', floors: 10, floor: 4, pack: null } })
+    const regular = recipePlans(ctx, four).find((p) => p.result.id === 'ruin')!
+    expect(regular.ready).toBe(false)
+    expect(regular.atSuperShop.map((x) => x.id)).toEqual(['eerie-effigy'])
+    const atSuper = recipePlans(ctx, four, { superShop: true }).find((p) => p.result.id === 'ruin')!
+    expect(atSuper.ready).toBe(true)
+    expect(atSuper.uses).toEqual(four)
+    expect(atSuper.skipped.map((x) => x.id)).toEqual(['eerie-effigy'])
+  })
+})
+
+describe('one Suggested fusions list (Finley, 2026-11-23)', () => {
+  const heishou = gameData.identities.filter((i) => (i.keywords as string[]).includes('Rupture')).slice(0, 7)
+  const run = { difficulty: 'hard' as const, floors: 10, floor: 6, pack: null }
+
+  it('folds Lunar Memory pieces into the suggestions, near the top', () => {
+    const owned = ['sundered-memory', 'punctured-memory', 'crushed-memory', 'fragment-of-desire', 'thunderbranch',
+      'broken-compass', 'blue-starshard', 'pink-bouquet', 'downpour', 'rest', 'glimpse-of-flames', 'midwinter-nightmare', 'wealth']
+    const ctx = makeContext(gameData, heishou, owned, { run })
+    const list = suggestedFusions(ctx, owned, fusionKeywords(ctx, ['Rupture']), null, false)
+    const lunar = list.find((i) => i.forSet?.mustHave)
+    expect(lunar).toBeDefined()
+    expect(lunar!.forSet!.name).toBe('Lunar Memory')
+    expect(lunar!.forSet!.odds).toBeGreaterThan(0)
+    // Ahead of the set pieces (only last chances come first).
+    expect(list.filter((i) => !i.chase)[0]).toBe(lunar)
+    // Then ranked by worth, one list.
+    const plain = list.filter((i) => !i.chase && !i.forSet?.mustHave)
+    for (let k = 1; k < plain.length; k++) expect(plain[k - 1].gain).toBeGreaterThanOrEqual(plain[k].gain)
+  })
+
+  it('folds a set fusion into an idea with the same keyword and tier', () => {
+    const owned = ['respite', 'lowest-star', 'pocket-flashcards', 'faint-vestige', 'dark-vestige', 'thrill']
+    const ctx = makeContext(gameData, heishou, owned)
+    const list = suggestedFusions(ctx, owned, fusionKeywords(ctx, ['Rupture']), null, false)
+    expect(list.some((i) => i.forSet?.name === 'Sinking set')).toBe(true)
+    // A set aim never adds a second suggestion for a keyword and tier already suggested.
+    const keys = list.filter((i) => !i.chase).map((i) => `${i.keyword}|${i.forecast.tier}`)
+    expect(new Set(keys).size).toBe(keys.length)
+    expect(list.every((i) => i.gain > 0)).toBe(true)
+  })
+})
+
+describe('fuse odds setting: 99% or keep gifts (Finley, 2026-11-23)', () => {
+  const team = gameData.identities.filter((i) => (i.keywords as string[]).includes('Rupture')).slice(0, 7)
+  const run = { difficulty: 'hard' as const, floors: 10, floor: 6, pack: null }
+  const owned = ['respite', 'lowest-star', 'pocket-flashcards', 'faint-vestige', 'dark-vestige', 'twinkling-vestige', 'thrill', 'rest', 'glimpse-of-flames']
+  const ctx = makeContext(gameData, team, owned, { run })
+  const kw = fusionKeywords(ctx, ['Rupture'])
+
+  it("'keep' never suggests more than 3 gifts at a Super Shop", () => {
+    const list = suggestedFusions(ctx, owned, kw, null, true, { odds: 'keep' })
+    expect(list.length).toBeGreaterThan(0)
+    expect(list.every((i) => i.ingredients.length <= 3)).toBe(true)
+  })
+
+  it("'safe' uses 4+ gifts at a Super Shop when it can", () => {
+    const list = suggestedFusions(ctx, owned, kw, null, true, { odds: 'safe' })
+    expect(list.length).toBeGreaterThan(0)
+    expect(list.some((i) => i.ingredients.length >= 4)).toBe(true)
+    expect(list.filter((i) => i.ingredients.length >= 4).every((i) => i.forecast.chance === 0.99)).toBe(true)
+  })
+
+  it('changes nothing at a regular shop (3 gifts at most there)', () => {
+    const ids = (o: 'safe' | 'keep') => suggestedFusions(ctx, owned, kw, null, false, { odds: o }).map((i) => i.ingredients.map((x) => x.gift.id).join() + i.keyword)
+    expect(ids('keep')).toEqual(ids('safe'))
   })
 })

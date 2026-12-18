@@ -22,7 +22,16 @@ describe('reward-only gifts', () => {
     expect(bow.clear_rewards).toContain(fate.id)
     expect(bow.gifts).not.toContain(fate.id)
     expect(bow.gift_pool).not.toContain(fate.id)
-    expect(gameData.gifts.filter((g) => g.reward_only)).toHaveLength(14)
+    // Every reward-only gift is either an EXTREME pack's automatic clear reward (and in no pack's
+    // drops) or a hidden boss reward. The number grows as the game adds EXTREME packs.
+    const rewardOnly = gameData.gifts.filter((g) => g.reward_only)
+    expect(rewardOnly.length).toBeGreaterThanOrEqual(14)
+    for (const g of rewardOnly) {
+      expect(gameData.themePacks.some((p) => p.gifts.includes(g.id) || p.gift_pool.includes(g.id))).toBe(false)
+      if (g.reward_only === 'clear') {
+        expect(gameData.themePacks.some((p) => p.reward_auto && p.clear_rewards?.includes(g.id))).toBe(true)
+      }
+    }
   })
 
   it('never come out of a random fusion, even in their own pack', () => {

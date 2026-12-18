@@ -26,6 +26,11 @@ export { FUSION_KEYWORDS }
 export type FusionKeyword = (typeof FUSION_KEYWORDS)[number]
 
 export const FUSION_POINTS: Record<number, number> = { 1: 3, 2: 6, 3: 10, 4: 15, 5: 30, 6: 30 }
+
+/** Can it go into a fusion? Not EX gifts (Finley, 2026-11-15: "you cannot fuse wealth"). */
+export function canFuse(g: Gift): boolean {
+  return (g.tier ?? 0) < 6
+}
 export const REGULAR_SLOTS = 3
 export const SUPER_SLOTS = 5
 
@@ -44,15 +49,57 @@ export function keywordChance(count: number): number {
   return count >= 4 ? 0.99 : count === 3 ? 0.9 : count === 2 ? 0.6 : 0
 }
 
+/**
+ * How many gifts random fusions should use (Finley, 2026-11-23): 'safe' prefers 4+ gifts at a Super
+ * Shop for the 99% keyword chance; 'keep' never suggests more than 3 (90%), so you keep more gifts.
+ * Regular shops fuse at most 3 gifts, so it only changes Super Shop suggestions.
+ */
+export type FuseOdds = 'safe' | 'keep'
+
+/** Gift counts the setting allows. */
+export function oddsAllow(count: number, odds: FuseOdds): boolean {
+  return odds === 'keep' ? count <= 3 : true
+}
+/** 1 when the setting prefers this many gifts (4+ at a Super Shop on 'safe'), else 0: compared before value. */
+export function oddsPrefer(count: number, odds: FuseOdds, superShop: boolean): number {
+  return odds === 'safe' && superShop && count >= 4 ? 1 : 0
+}
+
 /** Points still needed to reach a tier (0 if already there). */
 export function pointsFor(tier: number, superShop = false): number {
   const lows = superShop ? { 1: 0, 2: 10, 3: 15, 4: 22 } : { 1: 0, 2: 11, 3: 17, 4: 25 }
   return lows[tier as 1 | 2 | 3 | 4] ?? 0
 }
 
-/** Does this set of gifts (with repeats) make a recipe? */
-export function matchRecipe(ids: string[], fusions: Fusion[]): Fusion | null {
+/**
+ * Super Shop shortcut (Finley, 2026-11-20: "when fusing for gifts like Ruin you can skip the fusion
+ * for Eerie Effigy assuming it is a super shop and you have all the ingredients"): an ingredient that
+ * is itself a recipe's result can be left out and its own ingredients put in instead, when it all
+ * fits in a Super Shop's 5 slots. Ruin = Broken Revolver + Thunderbranch + Eerie Effigy, so at a
+ * Super Shop Broken Revolver + Thunderbranch + Bone Stake + Shard of Apocalypse make Ruin directly.
+ * Returns each such way of making `f`, with the intermediate recipes it skips.
+ */
+export function superShortcuts(f: Fusion, fusions: Fusion[]): { ingredients: string[]; skipped: string[] }[] {
+  if (f.any_of) return []
+  const byResult = new Map(fusions.filter((x) => !x.any_of).map((x) => [x.result, x]))
+  let ways: { ingredients: string[]; skipped: string[] }[] = [{ ingredients: [], skipped: [] }]
+  for (const id of f.ingredients) {
+    const sub = byResult.get(id)
+    ways = ways.flatMap((w) => [
+      { ingredients: [...w.ingredients, id], skipped: w.skipped },
+      ...(sub ? [{ ingredients: [...w.ingredients, ...sub.ingredients], skipped: [...w.skipped, id] }] : []),
+    ])
+  }
+  return ways.filter((w) => w.skipped.length > 0 && w.ingredients.length <= SUPER_SLOTS)
+}
+
+/** Does this set of gifts (with repeats) make a recipe? At a Super Shop, also through a shortcut. */
+export function matchRecipe(ids: string[], fusions: Fusion[], superShop = false): Fusion | null {
   const sorted = [...ids].sort()
+  const same = (a: string[]) => a.length === sorted.length && [...a].sort().every((x, k) => x === sorted[k])
+  if (superShop) {
+    for (const f of fusions) if (superShortcuts(f, fusions).some((w) => same(w.ingredients))) return f
+  }
   for (const f of fusions) {
     const extra = f.any_of?.count ?? 0
     if (f.ingredients.length + extra !== ids.length) continue
@@ -247,7 +294,7 @@ export function fodder(ctx: RunContext, owned: string[]): KeepNote[] {
   }
   return owned
     .map((id) => ctx.giftsById.get(id))
-    .filter((g): g is Gift => !!g)
+    .filter((g): g is Gift => !!g && canFuse(g))
     .map((g) => {
       const m = mustPiece(g)
       if (m) {
@@ -279,19 +326,34 @@ export interface FusionIdea {
   superShop: boolean
   /** Aimed at a pack exclusive you won't get another chance at this run. */
   chase: GiftScore | null
+  /** Also (or only) aimed at a missing piece of a gift set or must-have (Lunar Memory). */
+  forSet?: SetAim
+}
+
+/** The set or must-have pieces a suggested fusion can give. */
+export interface SetAim {
+  name: string
+  anyTeam: boolean
+  pieces: Gift[]
+  /** Chance of getting one of `pieces` with this fusion's gifts. */
+  odds: number
+  poolSize: number
+  mustHave?: { have: number; total: number }
 }
 
 /** The best random fusion for each keyword your team uses, from the gifts you'd miss least. */
-export function fusionIdeas(ctx: RunContext, owned: string[], keywords: string[], pack: ThemePack | null, superShop: boolean): FusionIdea[] {
+export function fusionIdeas(
+  ctx: RunContext, owned: string[], keywords: string[], pack: ThemePack | null, superShop: boolean, odds: FuseOdds = 'safe',
+): FusionIdea[] {
   // Gifts you'd miss least; gifts kept for a recipe or combo are never suggested.
   const pool = fodder(ctx, owned).filter((f) => !f.keepFor).slice(0, superShop ? 14 : 24)
   const max = superShop ? SUPER_SLOTS : REGULAR_SLOTS
   const last = lastChanceGifts(ctx, pack)
   const cache: PoolCache = new Map()
-  // Every set of 2..max spare gifts, once.
+  // Every set of 2..max spare gifts (as many as the odds setting allows), once.
   const combos: KeepNote[][] = []
   const walk = (start: number, combo: KeepNote[]) => {
-    if (combo.length >= 2) combos.push(combo)
+    if (combo.length >= 2 && oddsAllow(combo.length, odds)) combos.push(combo)
     if (combo.length === max) return
     for (let k = start; k < pool.length; k++) walk(k + 1, [...combo, pool[k]])
   }
@@ -317,9 +379,10 @@ export function fusionIdeas(ctx: RunContext, owned: string[], keywords: string[]
       const target = i?.forecast.lastChance.find((x) => x.gift.id === g.id)
       if (!i || !target || i.gain <= 0) continue
       i.chase = target
-      const odds = i.forecast.lastChanceOdds
-      if (!best || odds > best.forecast.lastChanceOdds + 1e-9
-        || (Math.abs(odds - best.forecast.lastChanceOdds) < 1e-9 && i.cost < best.cost)) best = i
+      const hit = i.forecast.lastChanceOdds
+      const pref = oddsPrefer(combo.length, odds, superShop) - (best ? oddsPrefer(best.ingredients.length, odds, superShop) : 0)
+      if (!best || pref > 0 || (pref === 0 && (hit > best.forecast.lastChanceOdds + 1e-9
+        || (Math.abs(hit - best.forecast.lastChanceOdds) < 1e-9 && i.cost < best.cost)))) best = i
     }
     if (best) chased.push(best)
   }
@@ -329,7 +392,9 @@ export function fusionIdeas(ctx: RunContext, owned: string[], keywords: string[]
     let best: FusionIdea | null = null
     for (const combo of combos) {
       const i = idea(keyword, combo)
-      if (i && (!best || i.gain > best.gain)) best = i
+      if (!i || i.gain <= 0) continue
+      const pref = best ? oddsPrefer(combo.length, odds, superShop) - oddsPrefer(best.ingredients.length, odds, superShop) : 1
+      if (pref > 0 || (pref === 0 && i.gain > best!.gain)) best = i
     }
     if (best && best.gain > 0) ideas.push(best)
   }
@@ -365,10 +430,16 @@ export interface RecipePlan {
   worthIt: boolean
   /** Ingredients the result does the job of (same keyword): fusing loses little. */
   covered: Gift[]
+  /** The gifts that go in (the recipe's, or a Super Shop shortcut's). */
+  uses: string[]
+  /** Intermediate recipes a Super Shop shortcut skips (superShortcuts): made ready this way. */
+  skipped: Gift[]
+  /** Not at a Super Shop, but one could make it now by skipping these (you have every ingredient). */
+  atSuperShop: Gift[]
 }
 
 /** Recipes you've started (or whose result is great for you), closest first. */
-export function recipePlans(ctx: RunContext, owned: string[]): RecipePlan[] {
+export function recipePlans(ctx: RunContext, owned: string[], opts: { superShop?: boolean } = {}): RecipePlan[] {
   const counts = new Map<string, number>()
   for (const id of owned) counts.set(id, (counts.get(id) ?? 0) + 1)
   const plans: RecipePlan[] = []
@@ -386,10 +457,30 @@ export function recipePlans(ctx: RunContext, owned: string[]): RecipePlan[] {
     if (!started && !(mustHave(f.result) && fusableThisRun(f, ctx))) continue
     // Ingredients the result covers (same keyword) count little: it does their job, better.
     const anyGifts = f.any_of ? f.any_of.from.filter((i) => counts.has(i)).map((i) => ctx.giftsById.get(i)).filter((g): g is Gift => !!g) : []
+    const ready = missing.length === 0 && anyMissing === 0
+    const anyUses = f.any_of ? f.any_of.from.filter((i) => counts.has(i)).slice(0, f.any_of.count) : []
+    // A Super Shop shortcut you have every gift for (and the intermediate you'd otherwise make first).
+    const shortcut = ready ? undefined : superShortcuts(f, ctx.data.fusions).find((w) => {
+      const need = new Map<string, number>()
+      for (const id of w.ingredients) need.set(id, (need.get(id) ?? 0) + 1)
+      return [...need].every(([id, n]) => (counts.get(id) ?? 0) >= n)
+    })
+    if (shortcut && opts.superShop) {
+      const uses = shortcut.ingredients.map((i) => ctx.giftsById.get(i)).filter((g): g is Gift => !!g)
+      const sc = recipeGiveUp(result, uses, ctx)
+      plans.push({
+        fusion: f, result, have: uses, missing: [], anyMissing: 0, ready: true,
+        resultScore, giveUp: sc.value, worthIt: resultScore >= sc.value * 0.8, covered: sc.covered,
+        uses: shortcut.ingredients, skipped: shortcut.skipped.map((i) => ctx.giftsById.get(i)).filter((g): g is Gift => !!g), atSuperShop: [],
+      })
+      continue
+    }
     const { value: giveUp, covered } = recipeGiveUp(result, [...have, ...anyGifts], ctx)
     plans.push({
-      fusion: f, result, have, missing, anyMissing, ready: missing.length === 0 && anyMissing === 0,
+      fusion: f, result, have, missing, anyMissing, ready,
       resultScore, giveUp, worthIt: resultScore >= giveUp * 0.8, covered,
+      uses: [...f.ingredients, ...anyUses], skipped: [],
+      atSuperShop: shortcut ? shortcut.skipped.map((i) => ctx.giftsById.get(i)).filter((g): g is Gift => !!g) : [],
     })
   }
   return plans.sort((a, b) =>
@@ -433,6 +524,8 @@ export interface ComboFusion {
   superShop: boolean
   /** A piece of a must-have (Lunar Memory) rather than a set: pieces you have / need. */
   mustHave?: { have: number; total: number }
+  /** What one of the must-have's pieces is worth to you (must-haves only). */
+  worth?: number
 }
 
 /**
@@ -441,12 +534,14 @@ export interface ComboFusion {
  * tier with the best odds. The keyword-free sets work for any team, so a Rupture team still fuses
  * Bleed for the Bleed set.
  */
-export function comboFusions(ctx: RunContext, owned: string[], pack: ThemePack | null, superShop: boolean, n = 4): ComboFusion[] {
+export function comboFusions(
+  ctx: RunContext, owned: string[], pack: ThemePack | null, superShop: boolean, n = 4, odds: FuseOdds = 'safe',
+): ComboFusion[] {
   const spare = fodder(ctx, owned).filter(isSpare).slice(0, superShop ? 14 : 24)
   const max = superShop ? SUPER_SLOTS : REGULAR_SLOTS
   const sets: KeepNote[][] = []
   const walk = (start: number, combo: KeepNote[]) => {
-    if (combo.length >= 2) sets.push(combo)
+    if (combo.length >= 2 && oddsAllow(combo.length, odds)) sets.push(combo)
     if (combo.length === max) return
     for (let k = start; k < spare.length; k++) walk(k + 1, [...combo, spare[k]])
   }
@@ -468,18 +563,23 @@ export function comboFusions(ctx: RunContext, owned: string[], pack: ThemePack |
       const pieces = group.filter((g) => pool.some((p) => p.id === g.id))
       if (!pieces.length) continue
       let best: { ingredients: KeepNote[]; odds: number; cost: number } | null = null
-      const better = (odds: number, cost: number) => !best ? true
-        : worth !== undefined ? odds * worth - cost > best.odds * worth - best.cost + 1e-9
-          : odds > best.odds + 1e-9 || (Math.abs(odds - best.odds) < 1e-9 && cost < best.cost)
+      const better = (ing: KeepNote[], hit: number, cost: number) => {
+        if (!best) return true
+        const pref = oddsPrefer(ing.length, odds, superShop) - oddsPrefer(best.ingredients.length, odds, superShop)
+        if (pref) return pref > 0
+        return worth !== undefined ? hit * worth - cost > best.odds * worth - best.cost + 1e-9
+          : hit > best.odds + 1e-9 || (Math.abs(hit - best.odds) < 1e-9 && cost < best.cost)
+      }
       for (const ing of from) {
         if (fusionTier(fusionPoints(ing.map((x) => x.gift)), superShop) !== tier) continue
-        const odds = keywordChance(ing.length) * pieces.length / pool.length
+        const hit = keywordChance(ing.length) * pieces.length / pool.length
         const cost = ing.reduce((s, x) => s + x.value, 0)
-        if (better(odds, cost)) best = { ingredients: ing, odds, cost }
+        if (worth !== undefined && hit * worth <= cost) continue
+        if (better(ing, hit, cost)) best = { ingredients: ing, odds: hit, cost }
       }
       if (!best || (worth !== undefined && best.odds * worth <= best.cost)) continue
       out.push({ combo: c, keyword, tier, pieces, ingredients: best.ingredients, odds: best.odds, poolSize: pool.length, superShop,
-        rank: weight * best.odds, ...(mustHave ? { mustHave } : {}) })
+        rank: weight * best.odds, ...(mustHave ? { mustHave, worth } : {}) })
     }
   }
   for (const c of ctx.combos) {
@@ -497,7 +597,7 @@ export function comboFusions(ctx: RunContext, owned: string[], pack: ThemePack |
     const usable = fodder(ctx, owned).filter((f) => !f.keepFor).slice(0, superShop ? 14 : 24)
     const usableSets: KeepNote[][] = []
     const walkU = (start: number, combo: KeepNote[]) => {
-      if (combo.length >= 2) usableSets.push(combo)
+      if (combo.length >= 2 && oddsAllow(combo.length, odds)) usableSets.push(combo)
       if (combo.length === max) return
       for (let k = start; k < usable.length; k++) walkU(k + 1, [...combo, usable[k]])
     }
@@ -515,4 +615,46 @@ export function comboFusions(ctx: RunContext, owned: string[], pack: ThemePack |
     }
   }
   return out.sort((a, b) => b.rank - a.rank).slice(0, n).map(({ rank: _r, ...x }) => x)
+}
+
+/**
+ * The one list of suggested fusions (Finley, 2026-11-23: no separate list for Lunar Memory and gift
+ * sets). Random fusions for your keywords (`fusionIdeas`) and fusions aimed at set or must-have
+ * pieces (`comboFusions`) are ranked together by what they're worth to your team: a set piece's
+ * value is already in its score, and a must-have piece counts its share of the result. A fusion
+ * aimed at a set with the same keyword and tier as another idea is folded into it.
+ */
+export function suggestedFusions(
+  ctx: RunContext, owned: string[], keywords: string[], pack: ThemePack | null, superShop: boolean,
+  opts: { n?: number; odds?: FuseOdds } = {},
+): FusionIdea[] {
+  const { n = 6, odds = 'safe' } = opts
+  const ideas = fusionIdeas(ctx, owned, keywords, pack, superShop, odds)
+  const last = lastChanceGifts(ctx, pack)
+  const aimFor = (c: ComboFusion, f: PoolForecast): SetAim => ({
+    name: c.combo.name, anyTeam: !!c.combo.any_team, pieces: c.pieces,
+    odds: f.pool.length ? f.chance * c.pieces.length / f.pool.length : 0, poolSize: f.pool.length,
+    ...(c.mustHave ? { mustHave: c.mustHave } : {}),
+  })
+  for (const c of comboFusions(ctx, owned, pack, superShop, 8, odds)) {
+    const same = ideas.find((i) => i.keyword === c.keyword && i.forecast.tier === c.tier)
+    if (same) {
+      const aim = aimFor(c, same.forecast)
+      if (!same.forSet) same.forSet = aim
+      if (c.worth !== undefined) same.gain = Math.max(same.gain, aim.odds * c.worth - same.cost)
+      continue
+    }
+    const f = forecast(ctx, c.keyword, c.ingredients.map((i) => i.gift), pack, superShop, last)
+    if (!f.pool.length) continue
+    const cost = c.ingredients.reduce((s, i) => s + i.value, 0)
+    const aim = aimFor(c, f)
+    const gain = Math.max(f.chance * f.expected - cost, c.worth !== undefined ? aim.odds * c.worth - cost : -Infinity)
+    if (gain <= 0) continue
+    ideas.push({ keyword: c.keyword, alsoKeywords: [], alsoTargets: {}, ingredients: c.ingredients, forecast: f, cost, gain, superShop, chase: null, forSet: aim })
+  }
+  // Last chances first (as fusionIdeas has them), then must-have pieces (Finley, 2026-10-27: one away
+  // from Lunar Memory beats a set piece), then by worth.
+  const must = (i: FusionIdea) => Number(!!i.forSet?.mustHave)
+  return ideas.sort((a, b) => Number(!!b.chase) - Number(!!a.chase)
+    || (a.chase || b.chase ? 0 : must(b) - must(a) || b.gain - a.gain)).slice(0, n)
 }

@@ -123,6 +123,7 @@
       "Discard",
       "Guard Skills",
       "Insight",
+      "Shield",
       "Sinking"
     ],
     "traits": [
@@ -724,6 +725,7 @@
     ],
     "traits": [
       "Blade Lineage",
+      "East",
       "Syndicate"
     ],
     "attack_types": [
@@ -827,6 +829,7 @@
       "Tremor"
     ],
     "traits": [
+      "East",
       "Technology Liberation Alliance"
     ],
     "attack_types": [
@@ -923,6 +926,153 @@
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/Effloresced_E.G.O::Spicebush_Yi_Sang"
   },
   {
+    "id": "haute-couture-le-noir-b3f-drying-room-yi-sang",
+    "name": "Haute Couture::Le Noir B3F Drying Room Yi Sang",
+    "sinner": "Yi Sang",
+    "rarity": 3,
+    "affinities": [
+      "gloom",
+      "gluttony",
+      "sloth"
+    ],
+    "keywords": [
+      "Tremor",
+      "Charge"
+    ],
+    "status_effects": [
+      "Blunt Fragility",
+      "Charge",
+      "Charge Potency",
+      "Clashable Guard",
+      "Guard Skills",
+      "HP Healing",
+      "Increased Atk Weight",
+      "Preservation",
+      "Reload",
+      "Shield",
+      "Tremor",
+      "Tremor Burst",
+      "Unbreakable Coin",
+      "Unfocused Volley",
+      "Unique Ammo",
+      "unique Status Effects"
+    ],
+    "traits": [
+      "Le Noir",
+      "Sisyphe"
+    ],
+    "attack_types": [
+      "Blunt"
+    ],
+    "attack_counts": {
+      "Blunt": 4
+    },
+    "order_notes": [],
+    "skills": [
+      {
+        "slot": 1,
+        "name": "Flaying",
+        "sin": "gluttony",
+        "type": "Blunt",
+        "base": 3,
+        "coin_power": 4,
+        "coins": 2,
+        "copies": 3,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Tremor",
+          "Tanned Prisoner",
+          "Preservation"
+        ],
+        "enemy": [
+          "Tanned Prisoner",
+          "Tremor"
+        ],
+        "self": [
+          "Preservation"
+        ]
+      },
+      {
+        "slot": 2,
+        "name": "Splitting",
+        "sin": "gloom",
+        "type": "Blunt",
+        "base": 4,
+        "coin_power": 4,
+        "coins": 3,
+        "copies": 2,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Tremor",
+          "Tanned Prisoner",
+          "Preservation",
+          "Ammo - Prisoner",
+          "Blunt Fragility",
+          "Tremor Burst"
+        ],
+        "enemy": [
+          "Tremor",
+          "Tanned Prisoner",
+          "Blunt Fragility",
+          "Tremor Burst"
+        ],
+        "self": [
+          "Preservation",
+          "Ammo - Prisoner"
+        ]
+      },
+      {
+        "slot": 3,
+        "name": "Leather Tumbling in Brain Fat: Original Sin Style",
+        "sin": "sloth",
+        "type": "Blunt",
+        "base": 5,
+        "coin_power": 4,
+        "coins": 3,
+        "copies": 1,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Ammo - Prisoner",
+          "Unfocused Volley",
+          "Tremor",
+          "Tanned Prisoner",
+          "Preservation",
+          "Tremor Burst"
+        ],
+        "enemy": [
+          "Tanned Prisoner",
+          "Tremor",
+          "Tremor Burst"
+        ],
+        "self": [
+          "Preservation",
+          "Ammo - Prisoner"
+        ]
+      }
+    ],
+    "defense": {
+      "name": "ControllingOversightForControl",
+      "sin": "sloth",
+      "type": "Guard",
+      "kind": "guard",
+      "base": 3,
+      "coin_power": 10,
+      "coins": 1,
+      "statuses": [
+        "Clashable Guard",
+        "Preservation",
+        "Tanned Prisoner",
+        "ViolenceForRulesViolated",
+        "Tannery Rule Violation (Yi Sang)",
+        "Unbreakable Coin"
+      ]
+    },
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/Haute_Couture::Le_Noir_B3F_Drying_Room_Yi_Sang"
+  },
+  {
     "id": "heishou-pack-wu-branch-adept-yi-sang",
     "name": "Heishou Pack - Wu Branch Adept Yi Sang",
     "sinner": "Yi Sang",
@@ -946,17 +1096,20 @@
       "Increased Atk Weight",
       "Offense Level Up",
       "Rupture",
+      "Shield",
       "Tremor",
       "Tremor Burst",
       "Unbreakable Coin",
       "unique Status Effects"
     ],
     "traits": [
+      "East",
       "H Corp.",
       "Heishou Pack - Wu Branch",
       "Heishou Pack Adept",
       "Heishou Pack",
-      "Jia Family"
+      "Jia Family",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash"
@@ -1224,7 +1377,8 @@
     "status_effects": [
       "Burn",
       "Counter Skills",
-      "SP Healing"
+      "SP Healing",
+      "Shield"
     ],
     "traits": [
       "Fixer",
@@ -1331,8 +1485,7 @@
       "SP Healing",
       "SP Loss",
       "Sinking",
-      "The Living & The Departed",
-      "Unique Ammo"
+      "The Living & The Departed"
     ],
     "traits": [
       "E.G.O Gear",
@@ -1603,6 +1756,7 @@
       "Poise",
       "Prescript",
       "SP Healing",
+      "Shin (心)",
       "Sinking",
       "Slash Fragility",
       "The Prescript's Target",
@@ -2333,6 +2487,7 @@
     ],
     "traits": [
       "Fixer",
+      "Those Who Attend",
       "Wuthering Heights"
     ],
     "attack_types": [
@@ -2552,6 +2707,7 @@
     ],
     "traits": [
       "Blade Lineage",
+      "East",
       "Syndicate"
     ],
     "attack_types": [
@@ -2832,10 +2988,12 @@
       "unique Status Effects"
     ],
     "traits": [
+      "East",
       "H Corp.",
       "Heishou Pack - Mao Branch",
       "Heishou Pack Adept",
-      "Heishou Pack"
+      "Heishou Pack",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash"
@@ -2847,7 +3005,7 @@
     "skills": [
       {
         "slot": 1,
-        "name": "Blinkstep",
+        "name": "Blinkstep [瞬步]",
         "sin": "sloth",
         "type": "Slash",
         "base": 3,
@@ -3421,10 +3579,12 @@
       "Guard Skills",
       "Pierce DMG Up",
       "Poise",
+      "Shield",
       "Slash DMG Up",
       "Unclashable Skills"
     ],
     "traits": [
+      "East",
       "Fixer",
       "Shi Association"
     ],
@@ -3558,9 +3718,9 @@
       "Increased Atk Weight",
       "Protection",
       "SP Healing",
+      "Shield",
       "Slash DMG Up",
       "Unbreakable Coin",
-      "Unique Charge",
       "unique Status Effects"
     ],
     "traits": [
@@ -3693,6 +3853,7 @@
       "Poise",
       "Prescript",
       "SP Healing",
+      "Shield",
       "Sinking",
       "The Prescript's Target",
       "Unbreakable Coin"
@@ -4050,6 +4211,7 @@
     ],
     "traits": [
       "Blade Lineage",
+      "East",
       "Syndicate"
     ],
     "attack_types": [
@@ -4493,6 +4655,7 @@
     ],
     "traits": [
       "Cinq Association",
+      "East",
       "Fixer"
     ],
     "attack_types": [
@@ -4724,11 +4887,12 @@
       "Offense Level Up",
       "Preservation",
       "SP Healing",
+      "Shield",
       "Tremor",
       "Tremor - Conservation",
       "Tremor Burst",
+      "Unbreakable Coin",
       "Unclashable Skills",
-      "Unique Charge",
       "unique Status Effects"
     ],
     "traits": [
@@ -4875,9 +5039,11 @@
       "Unbreakable Coin"
     ],
     "traits": [
+      "East",
       "H Corp.",
       "Heishou Pack - Wei Branch",
-      "Heishou Pack"
+      "Heishou Pack",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Blunt"
@@ -4895,7 +5061,7 @@
     "skills": [
       {
         "slot": 1,
-        "name": "Breakthrough",
+        "name": "Breakthrough [突破]",
         "sin": "lust",
         "type": "Blunt",
         "base": 3,
@@ -4918,7 +5084,7 @@
       },
       {
         "slot": 2,
-        "name": "Seize the Momentum, Shatter the Wall",
+        "name": "Seize the Momentum, Shatter the Wall [破竹之勢]",
         "sin": "gluttony",
         "type": "Blunt",
         "base": 4,
@@ -5278,6 +5444,8 @@
       "Prescript",
       "SP Healing",
       "SP Loss",
+      "Shield",
+      "Shin (心)",
       "Sinking",
       "The Prescript's Target",
       "Unbreakable Coin",
@@ -5409,9 +5577,11 @@
       "Bloodfeast",
       "Clashable Counter",
       "Counter Skills",
+      "Crossed-Out Traits",
       "Damage Up",
       "HP Healing",
       "Increased Atk Weight",
+      "Shield",
       "Unbreakable Coin",
       "Unique Stage Interactions",
       "unique Sanity mechanics",
@@ -5744,6 +5914,152 @@
       "statuses": []
     },
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/W_Corp._L3_Cleanup_Agent_Don_Quixote"
+  },
+  {
+    "id": "wedge-office-fixer-don-quixote",
+    "name": "Wedge Office Fixer Don Quixote",
+    "sinner": "Don Quixote",
+    "rarity": 3,
+    "affinities": [
+      "gluttony",
+      "pride",
+      "sloth"
+    ],
+    "keywords": [
+      "Tremor",
+      "Poise"
+    ],
+    "status_effects": [
+      "Amplitude Conversion",
+      "Coin Reuse",
+      "Evade Skills",
+      "Field Analysis",
+      "Haste",
+      "Joint Combo",
+      "Pierce DMG Up",
+      "Poise",
+      "Tremor",
+      "Tremor - Decay",
+      "Tremor Burst",
+      "Unbreakable Coin"
+    ],
+    "traits": [
+      "Fixer",
+      "Wedge Office"
+    ],
+    "attack_types": [
+      "Pierce"
+    ],
+    "attack_counts": {
+      "Pierce": 4
+    },
+    "order_notes": [],
+    "skills": [
+      {
+        "slot": 1,
+        "name": "Collision",
+        "sin": "sloth",
+        "type": "Pierce",
+        "base": 6,
+        "coin_power": 7,
+        "coins": 1,
+        "copies": 3,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Poise",
+          "Tremor",
+          "Joint Combo",
+          "Field Analysis",
+          "Pierce DMG Up",
+          "Wedge - Sinclair"
+        ],
+        "enemy": [
+          "Tremor",
+          "Wedge - Sinclair"
+        ],
+        "self": [
+          "Poise",
+          "Field Analysis",
+          "Pierce DMG Up"
+        ]
+      },
+      {
+        "slot": 2,
+        "name": "Gap Strike",
+        "sin": "gluttony",
+        "type": "Pierce",
+        "base": 5,
+        "coin_power": 6,
+        "coins": 2,
+        "copies": 2,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Poise",
+          "Tremor",
+          "Tremor Burst",
+          "Field Analysis"
+        ],
+        "enemy": [
+          "Tremor",
+          "Tremor Burst"
+        ],
+        "self": [
+          "Poise",
+          "Field Analysis"
+        ]
+      },
+      {
+        "slot": 3,
+        "name": "Speared Sweep",
+        "sin": "pride",
+        "type": "Pierce",
+        "base": 4,
+        "coin_power": 5,
+        "coins": 3,
+        "copies": 1,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Poise",
+          "Tremor",
+          "Joint Combo",
+          "Field Analysis",
+          "Tremor Burst",
+          "Amplitude Conversion",
+          "Amplitude Entanglement",
+          "Tremor - Decay"
+        ],
+        "enemy": [
+          "Tremor",
+          "Tremor Burst",
+          "Amplitude Conversion",
+          "Amplitude Entanglement",
+          "Tremor - Decay"
+        ],
+        "self": [
+          "Poise",
+          "Field Analysis"
+        ]
+      }
+    ],
+    "defense": {
+      "name": "Catch Breath",
+      "sin": "pride",
+      "type": "Evade",
+      "kind": "evade",
+      "base": 4,
+      "coin_power": 10,
+      "coins": 1,
+      "statuses": [
+        "Wedge - Sinclair",
+        "Poise",
+        "Haste",
+        "Field Analysis"
+      ]
+    },
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/Wedge_Office_Fixer_Don_Quixote"
   },
   {
     "id": "lcb-sinner-ryoshu",
@@ -6318,6 +6634,9 @@
       "Evade Skills",
       "Increased Atk Weight",
       "Poise",
+      "SP Healing",
+      "Shield",
+      "Shin (心)",
       "Slash Fragility",
       "Unbreakable Coin",
       "Unclashable Skills",
@@ -6471,11 +6790,14 @@
       "Poise",
       "Rupture",
       "SP Healing",
+      "Shield",
       "Unbreakable Coin",
       "unique Status Effects"
     ],
     "traits": [
-      "H Corp."
+      "East",
+      "H Corp.",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Pierce"
@@ -6609,7 +6931,8 @@
     ],
     "traits": [
       "Edgar Family",
-      "Fixer"
+      "Fixer",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash"
@@ -6723,15 +7046,16 @@
       "Charge"
     ],
     "status_effects": [
+      "Aggro",
       "Charge",
       "Charge Potency",
       "Clashable Counter",
       "Counter Skills",
       "Preservation",
+      "Shield",
       "Tremor",
       "Tremor Burst",
       "Unbreakable Coin",
-      "Unique Charge",
       "unique Status Effects"
     ],
     "traits": [
@@ -6874,9 +7198,11 @@
       "Strider -Mao-"
     ],
     "traits": [
+      "East",
       "H Corp.",
       "Heishou Pack - Mao Branch",
-      "Heishou Pack"
+      "Heishou Pack",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash"
@@ -6888,7 +7214,7 @@
     "skills": [
       {
         "slot": 1,
-        "name": "Blinkstep",
+        "name": "Blinkstep [瞬步]",
         "sin": "lust",
         "type": "Slash",
         "base": 3,
@@ -7235,6 +7561,7 @@
       "Haste",
       "SP Healing",
       "SP Loss",
+      "Shield",
       "Unique Charge",
       "unique Status Effects"
     ],
@@ -7364,6 +7691,7 @@
       "Gaze of Contempt",
       "Guard Skills",
       "Increased Atk Weight",
+      "Protection",
       "Tremor",
       "Tremor - Hemorrhage",
       "Tremor Burst",
@@ -8294,6 +8622,7 @@
     ],
     "traits": [
       "Blade Lineage",
+      "East",
       "Syndicate"
     ],
     "attack_types": [
@@ -8526,6 +8855,7 @@
       "Guard Skills",
       "Insight",
       "Pierce DMG Up",
+      "Shield",
       "Sinking"
     ],
     "traits": [
@@ -8634,6 +8964,178 @@
       ]
     },
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/Dieci_Assoc._South_Section_4_Director_Meursault"
+  },
+  {
+    "id": "heishou-pack-si-branch-adept-meursault",
+    "name": "Heishou Pack - Si Branch Adept Meursault",
+    "sinner": "Meursault",
+    "rarity": 3,
+    "affinities": [
+      "envy",
+      "gluttony",
+      "pride"
+    ],
+    "keywords": [
+      "Rupture",
+      "Poise"
+    ],
+    "status_effects": [
+      "Clash Power Down",
+      "Clashable Guard",
+      "Coin Reuse",
+      "Deathrite -Venom-",
+      "Defense Level Down",
+      "Guard Skills",
+      "Increased Atk Weight",
+      "Poise",
+      "Rupture",
+      "Serpent Arm",
+      "Unbreakable Coin",
+      "Unfocused Volley",
+      "unique Status Effects"
+    ],
+    "traits": [
+      "East",
+      "H Corp.",
+      "Heishou Pack - Si Branch",
+      "Heishou Pack Adept",
+      "Heishou Pack",
+      "Those Who Attend"
+    ],
+    "attack_types": [
+      "Slash"
+    ],
+    "attack_counts": {
+      "Slash": 4
+    },
+    "order_notes": [
+      {
+        "kind": "sub_ally",
+        "text": "When an allied Identity Substitutes in or Returns to the field, apply 2 Damage Up on the said Identity",
+        "source": "Past the Penumbra, a Fang Slithers into View [暗林出牙]"
+      },
+      {
+        "kind": "sub_self",
+        "text": "On the turn this unit Substituted in or Returned to the field, gain 3 Serpent Arm and +3 Poise Count",
+        "source": "Past the Penumbra, a Fang Slithers into View [暗林出牙]"
+      },
+      {
+        "kind": "first",
+        "text": "Combat Start: The ally with the earliest Deployment order gains +2 Poise Count",
+        "source": "To Fell Your Enemies, Slay Their King [擒賊擒王]"
+      },
+      {
+        "kind": "first",
+        "text": "On Use Apply +2 Poise Count on 2 other allied Heishou Pack - Si Branch Identities with the earliest Deployment orders (2 times per turn)",
+        "source": "Serpent Summons"
+      }
+    ],
+    "skills": [
+      {
+        "slot": 1,
+        "name": "Serpent Summons [巳募]",
+        "sin": "envy",
+        "type": "Slash",
+        "base": 3,
+        "coin_power": 4,
+        "coins": 2,
+        "copies": 3,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Serpent Arm",
+          "Poise",
+          "Rupture",
+          "Snake Venom (Ally)",
+          "Clash Power Down",
+          "Deathrite -Venom-"
+        ],
+        "enemy": [
+          "Rupture",
+          "Poise",
+          "Snake Venom (Ally)",
+          "Clash Power Down",
+          "Deathrite -Venom-"
+        ],
+        "self": [
+          "Serpent Arm",
+          "Poise"
+        ]
+      },
+      {
+        "slot": 2,
+        "name": "Snake Fang",
+        "sin": "gluttony",
+        "type": "Slash",
+        "base": 4,
+        "coin_power": 4,
+        "coins": 3,
+        "copies": 2,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Serpent Arm",
+          "Poise",
+          "Rupture",
+          "Defense Level Down",
+          "Deathrite -Venom-"
+        ],
+        "enemy": [
+          "Rupture",
+          "Defense Level Down",
+          "Deathrite -Venom-"
+        ],
+        "self": [
+          "Serpent Arm",
+          "Poise"
+        ]
+      },
+      {
+        "slot": 3,
+        "name": "Garroting Serpentcoil [絶巳絞殺]",
+        "sin": "pride",
+        "type": "Slash",
+        "base": 4,
+        "coin_power": 3,
+        "coins": 4,
+        "copies": 1,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Headserpent's Shadowskulk -伯巳暗夜-",
+          "Serpent Arm",
+          "Poise",
+          "Rupture",
+          "Deathrite -Venom-",
+          "Snake Venom (Ally)"
+        ],
+        "enemy": [
+          "Rupture",
+          "Deathrite -Venom-",
+          "Snake Venom (Ally)"
+        ],
+        "self": [
+          "Serpent Arm",
+          "Poise"
+        ]
+      }
+    ],
+    "defense": {
+      "name": "Reversal Kick [反蹴]",
+      "sin": "gluttony",
+      "type": "Guard",
+      "kind": "guard",
+      "base": 3,
+      "coin_power": 10,
+      "coins": 1,
+      "statuses": [
+        "Clashable Guard",
+        "Serpent Arm",
+        "Poise",
+        "Unbreakable Coin"
+      ]
+    },
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/Heishou_Pack_-_Si_Branch_Adept_Meursault"
   },
   {
     "id": "lobotomy-e-g-o-hornet-alteration-meursault",
@@ -9037,6 +9539,7 @@
       "Bloodfeast",
       "Clashable Counter",
       "Counter Skills",
+      "Crossed-Out Traits",
       "Defense Level Up",
       "HP Healing",
       "Haste",
@@ -9312,6 +9815,7 @@
       "Clashable Counter",
       "Counter Skills",
       "Increased Atk Weight",
+      "Shin (心)",
       "Tremor",
       "Tremor - Scorch",
       "Tremor Burst",
@@ -9321,6 +9825,7 @@
     ],
     "traits": [
       "Capo",
+      "East",
       "The Fingers",
       "The Thumb"
     ],
@@ -10211,6 +10716,7 @@
     "status_effects": [
       "Bind",
       "Burn",
+      "Coin Reuse",
       "Defense Level Down",
       "Evade Skills",
       "Haste",
@@ -10219,6 +10725,7 @@
     ],
     "traits": [
       "Cinq Association",
+      "East",
       "Fixer"
     ],
     "attack_types": [
@@ -10455,6 +10962,7 @@
       "Amplitude Entanglement",
       "Damage Up",
       "Guard Skills",
+      "Shield",
       "Tremor",
       "Tremor - Reverb",
       "Tremor Burst"
@@ -10699,6 +11207,153 @@
       ]
     },
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/Full-Stop_Office_Rep_Hong_Lu"
+  },
+  {
+    "id": "haute-couture-le-noir-3f-public-address-room-hong-lu",
+    "name": "Haute Couture::Le Noir 3F Public Address Room Hong Lu",
+    "sinner": "Hong Lu",
+    "rarity": 3,
+    "affinities": [
+      "envy",
+      "gloom",
+      "sloth"
+    ],
+    "keywords": [
+      "Tremor",
+      "Charge"
+    ],
+    "status_effects": [
+      "Assist Defense",
+      "Charge",
+      "Charge Potency",
+      "Clashable Counter",
+      "Clashable Guard",
+      "Coin Reuse",
+      "Counter Skills",
+      "Guard Skills",
+      "Preservation",
+      "Protection",
+      "SP Damage",
+      "Shield",
+      "Sloth Resist Down",
+      "Tremor",
+      "Tremor Burst",
+      "Unbreakable Coin",
+      "unique Status Effects"
+    ],
+    "traits": [
+      "Le Noir",
+      "Sisyphe"
+    ],
+    "attack_types": [
+      "Blunt"
+    ],
+    "attack_counts": {
+      "Blunt": 4
+    },
+    "order_notes": [],
+    "skills": [
+      {
+        "slot": 1,
+        "name": "Please Listen to Me",
+        "sin": "gloom",
+        "type": "Blunt",
+        "base": 3,
+        "coin_power": 4,
+        "coins": 2,
+        "copies": 3,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Preservation",
+          "Tremor"
+        ],
+        "enemy": [
+          "Tremor"
+        ],
+        "self": [
+          "Preservation"
+        ]
+      },
+      {
+        "slot": 2,
+        "name": "Repeat on Repeat",
+        "sin": "envy",
+        "type": "Blunt",
+        "base": 4,
+        "coin_power": 6,
+        "coins": 2,
+        "copies": 2,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Preservation",
+          "Tremor",
+          "Time to Listen",
+          "Auditive Punishment",
+          "Sloth Resist Down"
+        ],
+        "enemy": [
+          "Tremor",
+          "Auditive Punishment",
+          "Sloth Resist Down"
+        ],
+        "self": [
+          "Preservation",
+          "Time to Listen"
+        ]
+      },
+      {
+        "slot": 3,
+        "name": "Horribly Infinite Replay",
+        "sin": "sloth",
+        "type": "Blunt",
+        "base": 5,
+        "coin_power": 4,
+        "coins": 3,
+        "copies": 1,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Preservation",
+          "Le Noir Worsted Overcoat",
+          "Time to Listen",
+          "Ready to Narrate",
+          "Tremor",
+          "Tremor Burst",
+          "Auditive Punishment"
+        ],
+        "enemy": [
+          "Tremor",
+          "Tremor Burst",
+          "Time to Listen",
+          "Auditive Punishment"
+        ],
+        "self": [
+          "Preservation",
+          "Le Noir Worsted Overcoat",
+          "Time to Listen",
+          "Ready to Narrate"
+        ]
+      }
+    ],
+    "defense": {
+      "name": "Customer Announcement",
+      "sin": "sloth",
+      "type": "Blunt",
+      "kind": "counter",
+      "base": 5,
+      "coin_power": 4,
+      "coins": 2,
+      "statuses": [
+        "Preservation",
+        "Assist Defense",
+        "Time to Listen",
+        "Le Noir Worsted Overcoat",
+        "Tremor"
+      ]
+    },
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/Haute_Couture::Le_Noir_3F_Public_Address_Room_Hong_Lu"
   },
   {
     "id": "k-corp-class-3-excision-staff-hong-lu",
@@ -10959,6 +11614,7 @@
       "Unbreakable Coin"
     ],
     "traits": [
+      "East",
       "Fixer",
       "S Corp."
     ],
@@ -11125,7 +11781,6 @@
       "Slash DMG Up",
       "Unbreakable Coin",
       "Unclashable Skills",
-      "Unique Charge",
       "unique Sanity mechanics",
       "unique Status Effects"
     ],
@@ -11288,7 +11943,9 @@
       "unique Status Effects"
     ],
     "traits": [
-      "H Corp."
+      "East",
+      "H Corp.",
+      "Those Who Govern"
     ],
     "attack_types": [
       "Slash"
@@ -12084,7 +12741,6 @@
       "Haste",
       "Pierce Fragility",
       "Pierce Power Up",
-      "Pierce Resist Down",
       "Poise",
       "Reload",
       "Retreat",
@@ -12204,6 +12860,154 @@
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/Full-Stop_Office_Fixer_Heathcliff"
   },
   {
+    "id": "haute-couture-le-rouge-king-of-needleworks-heathcliff",
+    "name": "Haute Couture::Le Rouge King of Needleworks Heathcliff",
+    "sinner": "Heathcliff",
+    "rarity": 3,
+    "affinities": [
+      "envy",
+      "lust",
+      "wrath"
+    ],
+    "keywords": [
+      "Bleed",
+      "Charge"
+    ],
+    "status_effects": [
+      "Attack Power Up",
+      "Bleed",
+      "Charge",
+      "Charge Potency",
+      "Clashable Counter",
+      "Counter Skills",
+      "HP Healing",
+      "Increased Atk Weight",
+      "Pierce DMG Up",
+      "Pierce Fragility",
+      "Pulsation",
+      "Unfocused Volley",
+      "Unique Bleed",
+      "unique Status Effects"
+    ],
+    "traits": [
+      "Le Rouge",
+      "Sisyphe"
+    ],
+    "attack_types": [
+      "Pierce"
+    ],
+    "attack_counts": {
+      "Pierce": 5
+    },
+    "order_notes": [
+      {
+        "kind": "in_order",
+        "text": "Prioritizes \"Le Rouge\" Identities (in Deployment Order)",
+        "source": "Double stitching past the side seam? Double-needle! Rejected!"
+      }
+    ],
+    "skills": [
+      {
+        "slot": 1,
+        "name": "Bla Bla Warp Bla, Yap Yap Weft Yap",
+        "sin": "envy",
+        "type": "Pierce",
+        "base": 2,
+        "coin_power": 3,
+        "coins": 3,
+        "copies": 3,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Pulsation (Ally)",
+          "Bleed",
+          "Needlekin",
+          "Naildle (Heathcliff)"
+        ],
+        "enemy": [
+          "Bleed",
+          "Naildle (Heathcliff)"
+        ],
+        "self": [
+          "Pulsation (Ally)",
+          "Needlekin"
+        ]
+      },
+      {
+        "slot": 2,
+        "name": "Stitch! Per! Inch!",
+        "sin": "lust",
+        "type": "Pierce",
+        "base": 3,
+        "coin_power": 3,
+        "coins": 4,
+        "copies": 2,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Pulsation (Ally)",
+          "Bleed",
+          "Needlekin",
+          "Naildle (Heathcliff)"
+        ],
+        "enemy": [
+          "Bleed",
+          "Naildle (Heathcliff)"
+        ],
+        "self": [
+          "Pulsation (Ally)",
+          "Needlekin"
+        ]
+      },
+      {
+        "slot": 3,
+        "name": "Pick stitch too obvious, you say?! I'll pick-stitch your bum!",
+        "sin": "wrath",
+        "type": "Pierce",
+        "base": 5,
+        "coin_power": 4,
+        "coins": 3,
+        "copies": 1,
+        "weight": 1,
+        "weight_bonus": 1,
+        "statuses": [
+          "Pulsation (Ally)",
+          "Tiny and Sharp Nails",
+          "Bleed",
+          "Naildle (Heathcliff)",
+          "Pierce Fragility",
+          "Taxidermized (Heathcliff)"
+        ],
+        "enemy": [
+          "Bleed",
+          "Naildle (Heathcliff)",
+          "Pierce Fragility",
+          "Taxidermized (Heathcliff)"
+        ],
+        "self": [
+          "Pulsation (Ally)",
+          "Tiny and Sharp Nails",
+          "Naildle (Heathcliff)"
+        ]
+      }
+    ],
+    "defense": {
+      "name": "Gnnnngh…",
+      "sin": "lust",
+      "type": "Pierce",
+      "kind": "counter",
+      "base": 7,
+      "coin_power": 8,
+      "coins": 1,
+      "statuses": [
+        "Attack Power Up",
+        "Pulsation (Ally)",
+        "Naildle (Heathcliff)"
+      ]
+    },
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/Haute_Couture::Le_Rouge_King_of_Needleworks_Heathcliff"
+  },
+  {
     "id": "heishou-pack-you-branch-adept-heathcliff",
     "name": "Heishou Pack - You Branch Adept Heathcliff",
     "sinner": "Heathcliff",
@@ -12235,10 +13039,12 @@
       "unique Status Effects"
     ],
     "traits": [
+      "East",
       "H Corp.",
       "Heishou Pack - You Branch",
       "Heishou Pack Adept",
-      "Heishou Pack"
+      "Heishou Pack",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash"
@@ -12250,7 +13056,7 @@
       {
         "kind": "sub_self",
         "text": "Gain 3 Bloodflame -血炎- and +3 Burn Count in the same turn it Substitutes or Returns in.",
-        "source": "Gamefowl"
+        "source": "Gamefowl [鬪鷄]"
       }
     ],
     "skills": [
@@ -12906,6 +13712,7 @@
       "Offense Level Up",
       "Paralyze",
       "SP Healing",
+      "Shield",
       "Tremor",
       "Tremor Burst",
       "Unbreakable Coin",
@@ -13173,6 +13980,7 @@
       "Defense Level Up",
       "Guard Skills",
       "Rupture",
+      "Shield",
       "Unbreakable Coin"
     ],
     "traits": [
@@ -13433,6 +14241,7 @@
       "Tremor Burst"
     ],
     "traits": [
+      "Fixer",
       "Öufi Association"
     ],
     "attack_types": [
@@ -13653,7 +14462,8 @@
     ],
     "traits": [
       "Edgar Family",
-      "Fixer"
+      "Fixer",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash",
@@ -13903,6 +14713,7 @@
       "Aggro",
       "Guard Skills",
       "Rupture",
+      "Shield",
       "Tremor",
       "Tremor Burst"
     ],
@@ -14135,12 +14946,15 @@
       "Retreat",
       "Rupture",
       "Unbreakable Coin",
+      "Unclashable Skills",
       "unique Status Effects"
     ],
     "traits": [
+      "East",
       "Family Hierarch Candidate",
       "H Corp.",
-      "Jia Family"
+      "Jia Family",
+      "Those Who Govern"
     ],
     "attack_types": [
       "Blunt",
@@ -14293,6 +15107,7 @@
       "Charge Potency",
       "Clashable Counter",
       "Clashable Guard",
+      "Coin Reuse",
       "Counter Skills",
       "Damage Up",
       "Guard Skills",
@@ -14300,8 +15115,8 @@
       "Lust Fragility",
       "Power Up",
       "Pulsation",
+      "Shield",
       "Unbreakable Coin",
-      "Unique Charge",
       "unique Status Effects"
     ],
     "traits": [
@@ -14572,6 +15387,7 @@
     "status_effects": [
       "Battle Ready",
       "Bleed",
+      "Damage Up",
       "Dark Cloud Blade",
       "Defense Power Up",
       "Evade Skills",
@@ -14711,6 +15527,7 @@
     ],
     "traits": [
       "Blade Lineage",
+      "East",
       "LCD",
       "Limbus Company",
       "Syndicate"
@@ -14951,6 +15768,7 @@
       "Defense Level Down",
       "Evade Skills",
       "Fragile",
+      "Rupture Protection",
       "Sinking",
       "Tremor"
     ],
@@ -15067,6 +15885,7 @@
       "Charge"
     ],
     "status_effects": [
+      "Attack Power Up",
       "Charge",
       "Evade Skills",
       "SP Loss",
@@ -15186,6 +16005,7 @@
       "Burn",
       "Counter Skills",
       "Paralyze",
+      "Shield",
       "Vengeance Mark",
       "unique Status Effects"
     ],
@@ -15462,7 +16282,6 @@
       "Attack Power Down",
       "Clashable Guard",
       "Defense Level Up",
-      "Defensive Stance",
       "Guard Skills",
       "Tremor",
       "Tremor Burst",
@@ -16039,7 +16858,8 @@
       "Aggro",
       "Fragile",
       "Guard Skills",
-      "Poise"
+      "Poise",
+      "Shield"
     ],
     "traits": [
       "Fixer",
@@ -16151,7 +16971,8 @@
       "Haste",
       "Retreat",
       "Rupture",
-      "SP Loss"
+      "SP Loss",
+      "Shield"
     ],
     "traits": [
       "Devyat' Association",
@@ -16280,6 +17101,7 @@
       "Discard",
       "Guard Skills",
       "Insight",
+      "Shield",
       "Sinking"
     ],
     "traits": [
@@ -16402,6 +17224,7 @@
       "Counter Skills",
       "Duality",
       "Offense Level Up",
+      "Shield",
       "Sloth Resist Down",
       "Tremor",
       "Tremor Burst",
@@ -16421,12 +17244,12 @@
     "order_notes": [
       {
         "kind": "first",
-        "text": "Combat Start Apply the following effects to this unit, 1 other ally with the earliest Deployment Order (prioritizes Charge Identity), and 1 ally with the lowest current HP percentage (once per turn):",
+        "text": "Combat Start Apply the following effects to this unit, 1 other ally with the earliest Deployment Order (prioritizes Charge IDs), and 1 ally with the lowest current HP percentage (once per turn):",
         "source": "Pin and Trim Along the Patterns"
       },
       {
         "kind": "first",
-        "text": "Combat Start Apply the following effects to this unit, 1 other ally with the earliest Deployment Order (prioritizes Charge Identity), and 1 ally with the lowest HP percentage (once per turn):",
+        "text": "Combat Start Apply the following effects to this unit, 1 other ally with the earliest Deployment Order (prioritizes Charge IDs), and 1 ally with the lowest HP percentage (once per turn):",
         "source": "Coupez dans le Biais"
       }
     ],
@@ -16447,14 +17270,14 @@
           "Charge",
           "Offense Level Up",
           "Second is Welcome-snipping",
-          "Charge Identity",
+          "Charge ID",
           "Attack Power Up"
         ],
         "enemy": [
           "Charge",
           "Offense Level Up",
           "Second is Welcome-snipping",
-          "Charge Identity",
+          "Charge ID",
           "Attack Power Up"
         ],
         "self": []
@@ -16471,7 +17294,7 @@
         "weight": 1,
         "weight_bonus": 0,
         "statuses": [
-          "Charge Identity",
+          "Charge ID",
           "Offense Level Up",
           "Tremor",
           "Inertia of Drifting",
@@ -16485,7 +17308,7 @@
           "Sloth Resist Down"
         ],
         "self": [
-          "Charge Identity",
+          "Charge ID",
           "Inertia of Drifting"
         ]
       },
@@ -16502,7 +17325,7 @@
         "weight_bonus": 0,
         "statuses": [
           "Blossom Scissors",
-          "Charge Identity",
+          "Charge ID",
           "Second is Welcome-snipping",
           "Tremor",
           "Inertia of Drifting",
@@ -16517,7 +17340,7 @@
         ],
         "self": [
           "Blossom Scissors",
-          "Charge Identity",
+          "Charge ID",
           "Inertia of Drifting"
         ]
       }
@@ -16566,9 +17389,11 @@
       "Unfocused Volley"
     ],
     "traits": [
+      "East",
       "H Corp.",
       "Heishou Pack - Si Branch",
-      "Heishou Pack"
+      "Heishou Pack",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash",
@@ -16582,7 +17407,7 @@
     "skills": [
       {
         "slot": 1,
-        "name": "Serpent Glint",
+        "name": "Serpent Glint [巳閃]",
         "sin": "envy",
         "type": "Slash",
         "base": 3,
@@ -16632,7 +17457,7 @@
       },
       {
         "slot": 3,
-        "name": "Serpent's Mortal Flurry",
+        "name": "Serpent's Mortal Flurry [絶命巳亂]",
         "sin": "gloom",
         "type": "Pierce",
         "base": 5,
@@ -16659,7 +17484,7 @@
       }
     ],
     "defense": {
-      "name": "Reversal Kick",
+      "name": "Reversal Kick [反蹴]",
       "sin": "gluttony",
       "type": "Guard",
       "kind": "guard",
@@ -16923,6 +17748,7 @@
       "Protection",
       "SP Healing",
       "SP Loss",
+      "Shield",
       "Sinking",
       "Unbreakable Coin",
       "Unique Charge",
@@ -17313,6 +18139,7 @@
       "Poise",
       "Reload",
       "SP Healing",
+      "Shin (心)",
       "Tremor",
       "Tremor - Scorch",
       "Tremor Burst",
@@ -17475,7 +18302,8 @@
     "traits": [
       "Bloodfiend",
       "La Manchaland",
-      "Second Kindred"
+      "Second Kindred",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Pierce"
@@ -18454,6 +19282,7 @@
     ],
     "traits": [
       "Blade Lineage",
+      "East",
       "Syndicate"
     ],
     "attack_types": [
@@ -18677,6 +19506,7 @@
       "Increased Atk Weight",
       "SP Healing",
       "SP Loss",
+      "Shield",
       "unique Sanity mechanics",
       "unique Status Effects"
     ],
@@ -18793,7 +19623,8 @@
       "Haste",
       "Retreat",
       "Rupture",
-      "SP Loss"
+      "SP Loss",
+      "Shield"
     ],
     "traits": [
       "Devyat' Association",
@@ -18924,6 +19755,7 @@
       "Bleed",
       "Charge",
       "Charge Potency",
+      "Clash Power Up",
       "Clashable Counter",
       "Clashable Guard",
       "Counter Skills",
@@ -18931,14 +19763,15 @@
       "Evade Skills",
       "Guard Skills",
       "HP Healing",
+      "Increased Atk Weight",
       "Lust Fragility",
       "Offense Level Up",
       "Power Up",
       "Pulsation",
       "SP Healing",
       "Unbreakable Coin",
+      "Unclashable Skills",
       "Unique Bleed",
-      "Unique Charge",
       "unique Sanity mechanics",
       "unique Status Effects"
     ],
@@ -19003,7 +19836,7 @@
           "Pulsation (Ally)",
           "Clash Power Up",
           "Desperate Hunger",
-          "Charge Identity",
+          "Charge ID",
           "Charge",
           "Offense Level Up",
           "Bleed"
@@ -19011,7 +19844,7 @@
         "enemy": [
           "Clash Power Up",
           "Desperate Hunger",
-          "Charge Identity",
+          "Charge ID",
           "Charge",
           "Offense Level Up",
           "Bleed"
@@ -19096,9 +19929,11 @@
       "Wrath DMG Up"
     ],
     "traits": [
+      "East",
       "H Corp.",
       "Heishou Pack - You Branch",
-      "Heishou Pack"
+      "Heishou Pack",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash"
@@ -19110,7 +19945,7 @@
       {
         "kind": "sub_self",
         "text": "Gain 3 Bloodflame -血炎- in the same turn it Substitutes or Returns in",
-        "source": "Gamefowl"
+        "source": "Gamefowl [鬪鷄]"
       }
     ],
     "skills": [
@@ -19203,6 +20038,171 @@
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/Heishou_Pack_-_You_Branch_Sinclair"
   },
   {
+    "id": "night-drifter-of-the-drunken-palm-sinclair",
+    "name": "Night Drifter of the Drunken Palm Sinclair",
+    "sinner": "Sinclair",
+    "rarity": 3,
+    "affinities": [
+      "gluttony",
+      "lust",
+      "pride"
+    ],
+    "keywords": [
+      "Rupture",
+      "Poise"
+    ],
+    "status_effects": [
+      "Coin Reuse",
+      "Crossed-Out Traits",
+      "Discard",
+      "Evade Skills",
+      "Fragile",
+      "Haste",
+      "Increased Atk Weight",
+      "Poise",
+      "Power Up",
+      "Rupture",
+      "SP Healing",
+      "Slash Power Up",
+      "Unbreakable Coin",
+      "Unique Stage Interactions",
+      "unique Status Effects"
+    ],
+    "traits": [
+      "East",
+      "H Corp.",
+      "Teacher"
+    ],
+    "attack_types": [
+      "Slash"
+    ],
+    "attack_counts": {
+      "Slash": 5
+    },
+    "order_notes": [
+      {
+        "kind": "sub_self",
+        "text": "On the turn this unit Substitutes in or Returns to the field, gain 4 Swig (眞) (Ally)",
+        "source": "The unsieved dregs of old, cloudy wine will settle… and the clear, crisp waters shall spring forth."
+      },
+      {
+        "kind": "first",
+        "text": "Combat Start: Apply Blade Art of Unrestrained Ripples to this unit and (highest Reson.) other allies with the earliest Deployment order (max 8 units)",
+        "source": "Teachings of the Drunken Palm"
+      },
+      {
+        "kind": "first",
+        "text": "The ally with the earliest Deployment Order deals +(missing HP percentage on self / 2)% damage using Base Attack Skills that inflict Rupture Potency or Rupture Count (max 20%, rounded down)",
+        "source": "Plastered Training"
+      }
+    ],
+    "skills": [
+      {
+        "slot": 1,
+        "name": "Frontal Swirl [前旋斬]",
+        "sin": "lust",
+        "type": "Slash",
+        "base": 3,
+        "coin_power": 4,
+        "coins": 2,
+        "copies": 3,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Poise",
+          "Swig (眞) (Ally)",
+          "Discard",
+          "Rupture"
+        ],
+        "enemy": [
+          "Rupture"
+        ],
+        "self": [
+          "Poise",
+          "Swig (眞) (Ally)"
+        ]
+      },
+      {
+        "slot": 2,
+        "name": "Drunklaim [取]",
+        "sin": "gluttony",
+        "type": "Slash",
+        "base": 4,
+        "coin_power": 4,
+        "coins": 3,
+        "copies": 2,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Swig (眞) (Ally)",
+          "Haste",
+          "Discard",
+          "Poise",
+          "Rupture"
+        ],
+        "enemy": [
+          "Rupture"
+        ],
+        "self": [
+          "Swig (眞) (Ally)",
+          "Haste",
+          "Poise"
+        ]
+      },
+      {
+        "slot": 3,
+        "name": "True Decapitation Deathblow [眞鎭終斬]",
+        "sin": "pride",
+        "type": "Slash",
+        "base": 5,
+        "coin_power": 4,
+        "coins": 3,
+        "copies": 1,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Power Up",
+          "Swig (眞) (Ally)",
+          "Unrestrained Ripples -浪浪-",
+          "Mental Awakening -Drunken Haze-",
+          "Discard",
+          "Poise",
+          "Rupture",
+          "Blade Art of Unrestrained Ripples",
+          "Unbreakable Coin"
+        ],
+        "enemy": [
+          "Rupture"
+        ],
+        "self": [
+          "Power Up",
+          "Swig (眞) (Ally)",
+          "Unrestrained Ripples -浪浪-",
+          "Mental Awakening -Drunken Haze-",
+          "Poise",
+          "Blade Art of Unrestrained Ripples",
+          "Unbreakable Coin"
+        ]
+      }
+    ],
+    "defense": {
+      "name": "Drunken Shadowwalking [醉影步]",
+      "sin": "gluttony",
+      "type": "Evade",
+      "kind": "evade",
+      "base": 4,
+      "coin_power": 10,
+      "coins": 1,
+      "statuses": [
+        "Discard",
+        "Haste",
+        "Blade Art of Unrestrained Ripples",
+        "Slash Power Up"
+      ]
+    },
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/Night_Drifter_of_the_Drunken_Palm_Sinclair"
+  },
+  {
     "id": "the-house-of-spiders-the-pinky-apprentice-sinclair",
     "name": "The House of Spiders: The Pinky Apprentice Sinclair",
     "sinner": "Sinclair",
@@ -19227,13 +20227,15 @@
       "Increased Atk Weight",
       "Poise",
       "SP Healing",
+      "Shield",
       "Slash Power Up",
       "Unbreakable Coin",
       "Unfocused Volley",
       "unique Status Effects"
     ],
     "traits": [
-      "The House of Spiders"
+      "The House of Spiders",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash"
@@ -19354,6 +20356,7 @@
       "Defense Level Up",
       "Offense Level Up",
       "SP Healing",
+      "Shield",
       "Vendetta Mark",
       "Vengeance Mark"
     ],
@@ -19598,6 +20601,7 @@
       "Unique Ammo"
     ],
     "traits": [
+      "East",
       "Soldato",
       "The Fingers",
       "The Thumb"
@@ -19716,6 +20720,148 @@
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/The_Thumb_East_Soldato_II_Sinclair"
   },
   {
+    "id": "wedge-office-fixer-sinclair",
+    "name": "Wedge Office Fixer Sinclair",
+    "sinner": "Sinclair",
+    "rarity": 3,
+    "affinities": [
+      "gluttony",
+      "pride",
+      "sloth"
+    ],
+    "keywords": [
+      "Tremor",
+      "Poise"
+    ],
+    "status_effects": [
+      "Amplitude Conversion",
+      "Coin Reuse",
+      "Evade Skills",
+      "Field Analysis",
+      "Haste",
+      "Joint Combo",
+      "Offense Level Up",
+      "Poise",
+      "Tremor",
+      "Tremor - Decay",
+      "Tremor Burst",
+      "Unbreakable Coin"
+    ],
+    "traits": [
+      "Fixer",
+      "Wedge Office"
+    ],
+    "attack_types": [
+      "Pierce"
+    ],
+    "attack_counts": {
+      "Pierce": 4
+    },
+    "order_notes": [],
+    "skills": [
+      {
+        "slot": 1,
+        "name": "Collision",
+        "sin": "gluttony",
+        "type": "Pierce",
+        "base": 3,
+        "coin_power": 4,
+        "coins": 2,
+        "copies": 3,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Poise",
+          "Tremor",
+          "Joint Combo",
+          "Field Analysis",
+          "Wedge - Don Quixote"
+        ],
+        "enemy": [
+          "Tremor",
+          "Wedge - Don Quixote"
+        ],
+        "self": [
+          "Poise",
+          "Field Analysis"
+        ]
+      },
+      {
+        "slot": 2,
+        "name": "Riding the Tide of the Offensive",
+        "sin": "sloth",
+        "type": "Pierce",
+        "base": 4,
+        "coin_power": 4,
+        "coins": 3,
+        "copies": 2,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Poise",
+          "Tremor",
+          "Field Analysis"
+        ],
+        "enemy": [
+          "Tremor"
+        ],
+        "self": [
+          "Poise",
+          "Field Analysis"
+        ]
+      },
+      {
+        "slot": 3,
+        "name": "Speared Sweep",
+        "sin": "pride",
+        "type": "Pierce",
+        "base": 4,
+        "coin_power": 3,
+        "coins": 4,
+        "copies": 1,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Poise",
+          "Tremor",
+          "Joint Combo",
+          "Field Analysis",
+          "Amplitude Conversion",
+          "Amplitude Entanglement",
+          "Tremor - Decay",
+          "Tremor Burst"
+        ],
+        "enemy": [
+          "Tremor",
+          "Amplitude Conversion",
+          "Amplitude Entanglement",
+          "Tremor - Decay",
+          "Tremor Burst"
+        ],
+        "self": [
+          "Poise",
+          "Field Analysis"
+        ]
+      }
+    ],
+    "defense": {
+      "name": "Catch Breath",
+      "sin": "pride",
+      "type": "Evade",
+      "kind": "evade",
+      "base": 4,
+      "coin_power": 10,
+      "coins": 1,
+      "statuses": [
+        "Wedge - Don Quixote",
+        "Poise",
+        "Haste",
+        "Field Analysis"
+      ]
+    },
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/Wedge_Office_Fixer_Sinclair"
+  },
+  {
     "id": "lcb-sinner-outis",
     "name": "LCB Sinner Outis",
     "sinner": "Outis",
@@ -19832,6 +20978,7 @@
     ],
     "traits": [
       "Blade Lineage",
+      "East",
       "Syndicate"
     ],
     "attack_types": [
@@ -20298,9 +21445,11 @@
       "Strider -Mao-"
     ],
     "traits": [
+      "East",
       "H Corp.",
       "Heishou Pack - Mao Branch",
-      "Heishou Pack"
+      "Heishou Pack",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash"
@@ -20312,7 +21461,7 @@
     "skills": [
       {
         "slot": 1,
-        "name": "Blinkstep",
+        "name": "Blinkstep [瞬步]",
         "sin": "sloth",
         "type": "Slash",
         "base": 4,
@@ -20331,7 +21480,7 @@
       },
       {
         "slot": 2,
-        "name": "Perforating Kill",
+        "name": "Perforating Kill [刺殺]",
         "sin": "gluttony",
         "type": "Slash",
         "base": 4,
@@ -20353,7 +21502,7 @@
       },
       {
         "slot": 3,
-        "name": "Cursewrit Butcherblade",
+        "name": "Cursewrit Butcherblade [刻呪殺劍]",
         "sin": "gloom",
         "type": "Slash",
         "base": 5,
@@ -20413,6 +21562,7 @@
       "Panic Type Altering Status Effects",
       "Protection",
       "Reload",
+      "Shield",
       "Sinking",
       "Tremor",
       "Tremor Burst",
@@ -21073,7 +22223,8 @@
     "traits": [
       "Bloodfiend",
       "La Manchaland",
-      "Third Kindred"
+      "Third Kindred",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash"
@@ -21210,6 +22361,7 @@
       "Protection",
       "SP Healing",
       "SP Loss",
+      "Shield",
       "Unbreakable Coin",
       "Unclashable Skills",
       "Vengeance Mark",
@@ -21476,6 +22628,160 @@
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/W_Corp._L3_Cleanup_Captain_Outis"
   },
   {
+    "id": "wedge-office-rep-outis",
+    "name": "Wedge Office Rep Outis",
+    "sinner": "Outis",
+    "rarity": 3,
+    "affinities": [
+      "envy",
+      "lust",
+      "pride",
+      "sloth"
+    ],
+    "keywords": [
+      "Tremor",
+      "Poise"
+    ],
+    "status_effects": [
+      "Amplitude Conversion",
+      "Amplitude Entanglement",
+      "Assist Defense",
+      "Clashable Counter",
+      "Counter Skills",
+      "Discard",
+      "Evade Skills",
+      "Increased Atk Weight",
+      "Joint Combo",
+      "Pierce DMG Up",
+      "Pierce Fragility",
+      "Pierce Power Up",
+      "Poise",
+      "Tremor",
+      "Tremor - Decay",
+      "Tremor Burst",
+      "Unbreakable Coin",
+      "unique Status Effects"
+    ],
+    "traits": [
+      "Fixer",
+      "Wedge Office"
+    ],
+    "attack_types": [
+      "Pierce"
+    ],
+    "attack_counts": {
+      "Pierce": 7
+    },
+    "order_notes": [],
+    "skills": [
+      {
+        "slot": 1,
+        "name": "High-speed Stabbing",
+        "sin": "lust",
+        "type": "Pierce",
+        "base": 2,
+        "coin_power": 3,
+        "coins": 3,
+        "copies": 3,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Poise",
+          "Tremor",
+          "Wedge Office"
+        ],
+        "enemy": [
+          "Tremor"
+        ],
+        "self": [
+          "Poise"
+        ]
+      },
+      {
+        "slot": 2,
+        "name": "Sparking Spear",
+        "sin": "sloth",
+        "type": "Pierce",
+        "base": 4,
+        "coin_power": 6,
+        "coins": 2,
+        "copies": 2,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Pierce DMG Up",
+          "Discard",
+          "Poise",
+          "Tremor",
+          "Wedge Office",
+          "Tremor Burst"
+        ],
+        "enemy": [
+          "Pierce DMG Up",
+          "Tremor",
+          "Tremor Burst"
+        ],
+        "self": [
+          "Poise",
+          "Wedge Office"
+        ]
+      },
+      {
+        "slot": 3,
+        "name": "Transpierce",
+        "sin": "pride",
+        "type": "Pierce",
+        "base": 10,
+        "coin_power": 12,
+        "coins": 1,
+        "copies": 1,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Tremor",
+          "Poise",
+          "Wedge Office",
+          "Joint Combo",
+          "Dawn's Camaraderie",
+          "Unbreakable Coin",
+          "Amplitude Conversion",
+          "Amplitude Entanglement",
+          "Tremor - Decay",
+          "Pierce Fragility",
+          "Tremor Burst"
+        ],
+        "enemy": [
+          "Tremor",
+          "Amplitude Conversion",
+          "Amplitude Entanglement",
+          "Tremor - Decay",
+          "Pierce Fragility",
+          "Tremor Burst"
+        ],
+        "self": [
+          "Poise",
+          "Dawn's Camaraderie",
+          "Unbreakable Coin"
+        ]
+      }
+    ],
+    "defense": {
+      "name": "Catch Breath",
+      "sin": "pride",
+      "type": "Evade",
+      "kind": "evade",
+      "base": 4,
+      "coin_power": 10,
+      "coins": 1,
+      "statuses": [
+        "Assist Defense",
+        "Poise",
+        "Haste"
+      ]
+    },
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/Wedge_Office_Rep_Outis"
+  },
+  {
     "id": "wuthering-heights-chief-butler-outis",
     "name": "Wuthering Heights Chief Butler Outis",
     "sinner": "Outis",
@@ -21498,6 +22804,7 @@
     ],
     "traits": [
       "Fixer",
+      "Those Who Attend",
       "Wuthering Heights"
     ],
     "attack_types": [
@@ -22423,6 +23730,7 @@
       "unique Status Effects"
     ],
     "traits": [
+      "Firefist Office",
       "Fixer"
     ],
     "attack_types": [
@@ -22622,6 +23930,162 @@
     "wiki_url": "https://limbuscompany.wiki.gg/wiki/G_Corp._Manager_Corporal_Gregor"
   },
   {
+    "id": "haute-couture-le-rouge-b2f-skein-nest-gregor",
+    "name": "Haute Couture::Le Rouge B2F Skein Nest Gregor",
+    "sinner": "Gregor",
+    "rarity": 3,
+    "affinities": [
+      "envy",
+      "gluttony",
+      "lust",
+      "pride"
+    ],
+    "keywords": [
+      "Bleed",
+      "Charge"
+    ],
+    "status_effects": [
+      "Attack Power Up",
+      "Bleed",
+      "Charge",
+      "Charge Potency",
+      "Clashable Guard",
+      "Coin Reuse",
+      "Damage Up",
+      "Defense Level Down",
+      "Duality",
+      "Guard Skills",
+      "HP Healing",
+      "Increased Atk Weight",
+      "Offense Level Up",
+      "Pulsation",
+      "Unbreakable Coin",
+      "Unclashable Skills",
+      "unique Status Effects"
+    ],
+    "traits": [
+      "Le Rouge",
+      "Sisyphe"
+    ],
+    "attack_types": [
+      "Pierce"
+    ],
+    "attack_counts": {
+      "Pierce": 5
+    },
+    "order_notes": [],
+    "skills": [
+      {
+        "slot": 1,
+        "name": "Pulsating Thread",
+        "sin": "gluttony",
+        "type": "Pierce",
+        "base": 2,
+        "coin_power": 3,
+        "coins": 3,
+        "copies": 3,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Thread Tether",
+          "Pulsation (Ally)",
+          "Bleed"
+        ],
+        "enemy": [
+          "Bleed"
+        ],
+        "self": [
+          "Pulsation (Ally)"
+        ]
+      },
+      {
+        "slot": 2,
+        "name": "Yearning and Desire into a Single Strand",
+        "sin": "lust",
+        "type": "Pierce",
+        "base": 4,
+        "coin_power": 6,
+        "coins": 2,
+        "copies": 2,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Charge",
+          "Thread Tether",
+          "Offense Level Up",
+          "Pulsation (Ally)",
+          "Bleed"
+        ],
+        "enemy": [
+          "Charge",
+          "Thread Tether",
+          "Offense Level Up",
+          "Bleed"
+        ],
+        "self": [
+          "Pulsation (Ally)"
+        ]
+      },
+      {
+        "slot": 3,
+        "name": "A Radiant Tangle of Thread",
+        "sin": "lust",
+        "type": "Pierce",
+        "base": 5,
+        "coin_power": 4,
+        "coins": 3,
+        "copies": 1,
+        "weight": 1,
+        "weight_bonus": 0,
+        "statuses": [
+          "Offense Level Up",
+          "Thread Tether",
+          "Attack Power Up",
+          "Stitched",
+          "Damage Up",
+          "Pulsation (Ally)",
+          "Bleed",
+          "Bound in Crimson",
+          "Charge",
+          "Defense Level Down"
+        ],
+        "enemy": [
+          "Thread Tether",
+          "Attack Power Up",
+          "Stitched",
+          "Damage Up",
+          "Bleed",
+          "Pulsation (Ally)",
+          "Charge",
+          "Defense Level Down"
+        ],
+        "self": [
+          "Offense Level Up",
+          "Pulsation (Ally)",
+          "Bound in Crimson"
+        ]
+      }
+    ],
+    "defense": {
+      "name": "Where the Thread Entwines",
+      "sin": "lust",
+      "type": "Guard",
+      "kind": "guard",
+      "base": 3,
+      "coin_power": 10,
+      "coins": 1,
+      "statuses": [
+        "Clashable Guard",
+        "Duality",
+        "Stitched",
+        "Charge",
+        "Pulsation (Ally)",
+        "Unbreakable Coin"
+      ]
+    },
+    "wiki_url": "https://limbuscompany.wiki.gg/wiki/Haute_Couture::Le_Rouge_B2F_Skein_Nest_Gregor"
+  },
+  {
     "id": "heishou-pack-si-branch-gregor",
     "name": "Heishou Pack - Si Branch Gregor",
     "sinner": "Gregor",
@@ -22647,9 +24111,11 @@
       "Unbreakable Coin"
     ],
     "traits": [
+      "East",
       "H Corp.",
       "Heishou Pack - Si Branch",
-      "Heishou Pack"
+      "Heishou Pack",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Slash",
@@ -22719,7 +24185,7 @@
       },
       {
         "slot": 3,
-        "name": "Serpentshear Puncturing Arm",
+        "name": "Serpentshear Puncturing Arm [絶巳捥徹]",
         "sin": "envy",
         "type": "Pierce",
         "base": 8,
@@ -22746,7 +24212,7 @@
       }
     ],
     "defense": {
-      "name": "Reversal Kick",
+      "name": "Reversal Kick [反蹴]",
       "sin": "gluttony",
       "type": "Guard",
       "kind": "guard",
@@ -22786,6 +24252,7 @@
       "Offense Level Up",
       "Photoelectricity",
       "Rupture",
+      "Shield",
       "Unbreakable Coin",
       "unique Status Effects"
     ],
@@ -23237,7 +24704,8 @@
     "traits": [
       "Bloodfiend",
       "La Manchaland",
-      "Third Kindred"
+      "Third Kindred",
+      "Those Who Attend"
     ],
     "attack_types": [
       "Blunt"
@@ -23482,7 +24950,8 @@
       "Defense Level Up",
       "Defense Power Up",
       "Guard Skills",
-      "Haste"
+      "Haste",
+      "Shield"
     ],
     "traits": [
       "Fixer",

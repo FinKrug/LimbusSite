@@ -5,6 +5,9 @@ import { Empty, GiftLabel, Reasons, RatingBar } from './bits'
 import { bestFilter, filterLabel, matches, searchOptions } from '../lib/giftsearch'
 import { HowToGet } from './HowToGet'
 import { GiftWhy } from './WhyRank'
+import type { ShopPrices } from '../lib/shopprices'
+import { Price } from './Price'
+import { BadPick } from './FeedbackDialog'
 
 interface Props {
   ranked: GiftScore[]
@@ -16,13 +19,19 @@ interface Props {
   owned: Set<string>
   /** Gifts you can get on the floor you're on. */
   availableNow?: Set<string>
+  /** At a shop: what each gift costs you (Wealth: 1), shown by its button. */
+  prices?: ShopPrices
   /** The Show filter to start on ('now' in a shop: what you can get on this floor). */
   initialFilter?: string
+  /** Take it / Maybe / Skip for a gift, with why (Gifts for your team). */
+  judge?: (s: GiftScore) => { verdict: 'take' | 'maybe' | 'skip'; headline: string }
 }
+
+const VERDICT_TEXT = { take: 'Take it', maybe: 'Maybe', skip: 'Skip' }
 
 const PAGE = 10
 
-export function GiftList({ ranked, packsForGift, teamKeywords, packs, onOwn, giftsById, owned, availableNow, initialFilter = 'team' }: Props) {
+export function GiftList({ ranked, packsForGift, teamKeywords, packs, onOwn, giftsById, owned, availableNow, initialFilter = 'team', prices, judge }: Props) {
   const [query, setQuery] = useState('')
   const [keyword, setKeyword] = useState(initialFilter)
   const [tier, setTier] = useState('any')
@@ -38,6 +47,9 @@ export function GiftList({ ranked, packsForGift, teamKeywords, packs, onOwn, gif
       if (search && !matches(gift, search)) return false
       if (tier !== 'any' && String(gift.tier) !== tier) return false
       if (smart) return true
+      // Searching a gift by name finds it whatever the Show filter says (Finley, 2026-11-19: Ruptured
+      // Blood Sac, a Bleed gift, didn't show up to buy for a Rupture team).
+      if (search?.kind === 'text' && gift.name.toLowerCase().includes(search.text)) return true
       switch (keyword) {
         case 'team':
           return synergy || teamKeywords.length === 0 || !isCore(gift.keyword) || teamKeywords.includes(gift.keyword!)
@@ -98,7 +110,8 @@ export function GiftList({ ranked, packsForGift, teamKeywords, packs, onOwn, gif
         </Empty>
       ) : (
         <ol className="cards">
-          {filtered.slice(0, shown).map((s) => {
+          {filtered.slice(0, shown).map((s, k) => {
+            const v = judge?.(s)
             return (
               <li key={s.gift.id} className={['card', s.synergy && 'synergy'].filter(Boolean).join(' ')}>
                 <div className="card-main">
@@ -108,6 +121,11 @@ export function GiftList({ ranked, packsForGift, teamKeywords, packs, onOwn, gif
                   </span>
                   <RatingBar rating={s.rating} />
                 </div>
+                {v && (
+                  <p className="gift-verdict small">
+                    <span className={`verdict verdict-${v.verdict === 'take' ? 'go' : v.verdict}`}>{VERDICT_TEXT[v.verdict]}</span> {v.headline}
+                  </p>
+                )}
                 <Reasons reasons={s.reasons} />
                 <div className="card-foot">
                   <span className="source">{sourceText(s.gift, packsForGift.get(s.gift.id) ?? [])}</span>
@@ -120,7 +138,9 @@ export function GiftList({ ranked, packsForGift, teamKeywords, packs, onOwn, gif
                       <p key={k} className="effect-upgrade"><b>{'+'.repeat(k + 1)}</b> {u}</p>
                     ))}
                   </details>
-                  <button className="btn" onClick={() => onOwn(s.gift.id)}>I got this</button>
+                  {prices && s.gift.cost !== null && <Price list={s.gift.cost} pay={prices.gift(s.gift)!} />}
+                  <BadPick giftId={s.gift.id} context={`Ranked #${k + 1} of ${filtered.length}${smart ? ` (${filterLabel(search!)})` : ''}${v ? `, ${VERDICT_TEXT[v.verdict]}` : ''}`} />
+                  <button className="btn" data-tap-once onClick={() => onOwn(s.gift.id)}>I got this</button>
                 </div>
               </li>
             )

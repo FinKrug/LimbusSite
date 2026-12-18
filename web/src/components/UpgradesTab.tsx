@@ -1,13 +1,17 @@
 import { useMemo } from 'react'
 import type { CostKeep } from '../lib/costkeep'
 import { floorCostFrom } from '../lib/costplan'
+import { pricesFor } from '../lib/shopprices'
 import type { GiftScore, RunContext } from '../lib/scoring'
-import { ENHANCE_COST, lastFloor } from '../lib/scoring'
+import { lastFloor } from '../lib/scoring'
 import { usePersistentState } from '../lib/storage'
 import { affordable, planUpgrades, UPGRADE_LEVELS, type Priority, type UpgradeMove, type UpgradePlan } from '../lib/upgrades'
 import { Empty, GiftLabel } from './bits'
 
 interface Props {
+  /** The Cost you have (null: not entered), shared with the rest of the shop. */
+  cost: number | null
+  onCostChange: (c: number | null) => void
   ctx: RunContext
   /** Upgrade level of each gift you own (missing = not enhanced). */
   levels: Record<string, number>
@@ -31,12 +35,11 @@ function gainText(p: UpgradePlan, m: UpgradeMove): string {
 /**
  * Upgrades tab: which of your gifts to enhance at a shop, how far, and in what order (lib/upgrades.ts).
  */
-export function UpgradesTab({ ctx, levels, onLevelsChange, ranked, keep: starcloud = null }: Props) {
+export function UpgradesTab({ ctx, levels, onLevelsChange, ranked, keep: starcloud = null, cost, onCostChange: setCost }: Props) {
   const overview = useMemo(() => planUpgrades(ctx, levels), [ctx, levels])
   // The Cost you have now, and whether to keep some for your top shop picks (Finley: "what if we have a lot of Cost?").
-  const [cost, setCost] = usePersistentState<number | null>('limbussite.cost.v1', null)
   const [keep, setKeep] = usePersistentState<boolean>('limbussite.costkeep.v1', true)
-  const reserve = useMemo(() => (lastFloor(ctx.run) ? 0 : floorCostFrom(ranked, ctx.run.floor ?? 1).comfortable), [ranked, ctx.run])
+  const reserve = useMemo(() => (lastFloor(ctx.run) ? 0 : floorCostFrom(ranked, ctx.run.floor ?? 1, {}, pricesFor(ctx)).comfortable), [ranked, ctx])
   const budget = cost === null ? null : Math.max(0, cost - (keep ? reserve : 0))
   const can = useMemo(() => (budget === null ? null : affordable(overview.order, budget, starcloud)), [overview.order, budget, starcloud])
   const doNow = new Set((can?.moves ?? []).map((m) => `${m.gift.id}:${m.to}`))
@@ -75,7 +78,7 @@ export function UpgradesTab({ ctx, levels, onLevelsChange, ranked, keep: starclo
               Keep {reserve} for your top shop picks
             </label>
           )}
-          {can && (
+          {can && overview.order.length > 0 && (
             <p className="upgrade-budget-sum">
               {can.moves.length
                 ? <>You can do <b>{can.moves.length}</b> upgrade{can.moves.length === 1 ? '' : 's'} ({can.spent} Cost){keep && reserve > 0 ? `, keeping ${reserve} for shop gifts` : ''}; {cost! - can.spent - (keep ? reserve : 0) > 0 ? `${cost! - can.spent - (keep ? reserve : 0)} left over` : 'nothing left over'}. They're marked <span className="pill pill-now">Do now</span>.</>
@@ -99,7 +102,7 @@ export function UpgradesTab({ ctx, levels, onLevelsChange, ranked, keep: starclo
                     <span className="start-rank">{k + 1}</span>
                     <div className="upgrade-body">
                       <div className="plan-now-top">
-                        <GiftLabel gift={m.gift} icon={32} />
+                        <GiftLabel gift={m.gift} icon={44} />
                         <span className="pill">{m.to - m.from > 1 ? `Straight to ${plus(m.to)}` : `To ${plus(m.to)}`}</span>
                         <span className={`pill pill-prio-${m.priority}`}>{PRIORITY[m.priority]}</span>
                         {doNow.has(`${m.gift.id}:${m.to}`) && <span className="pill pill-now">Do now</span>}
@@ -124,11 +127,10 @@ export function UpgradesTab({ ctx, levels, onLevelsChange, ranked, keep: starclo
         <h2>Your gifts</h2>
         <ul className="upgrade-gifts">
           {overview.plans.map((p) => {
-            const costs = ENHANCE_COST[p.gift.tier ?? 0] ?? []
             return (
               <li key={p.gift.id} className={`upgrade-gift verdict-row-${p.verdict}`}>
                 <div className="plan-now-top">
-                  <GiftLabel gift={p.gift} icon={28} />
+                  <GiftLabel gift={p.gift} icon={40} />
                   <span className={`pill upgrade-verdict-${p.verdict}`}>{VERDICT[p.verdict]}</span>
                   <label className="upgrade-level small">
                     <span className="muted">Now:</span>
@@ -140,7 +142,7 @@ export function UpgradesTab({ ctx, levels, onLevelsChange, ranked, keep: starclo
                 <span className="muted small">
                   {p.verdict === 'done' ? 'Fully upgraded.'
                     : p.verdict === 'fuse' ? `${p.fusing!.text} If that fusion falls through, it's worth enhancing again.`
-                    : p.verdict === 'skip' ? `Upgrading changes nothing your team uses (${costs.slice(p.level, p.level + 1)[0]} Cost for ${plus(p.level + 1)}).`
+                    : p.verdict === 'skip' ? `Upgrading changes nothing your team uses (${pricesFor(ctx).enhance(p.gift, p.level, p.level + 1)} Cost for ${plus(p.level + 1)}).`
                     : p.verdict === 'spare' ? `It helps a little (${p.values.map((v, l) => `${plus(l)} ${v.toFixed(1)}`).join(' → ')}), but the Cost does more buying gifts. Worth it once you have Cost to spare.`
                       : p.values.map((v, l) => `${plus(l)} ${v.toFixed(1)}`).join(' → ') + ' (value for your team)'}
                 </span>
