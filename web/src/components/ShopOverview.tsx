@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import type { CostKeep } from '../lib/costkeep'
-import { explainMove, heldBack, shopPlan, worthLabel, type MoveKind, type ShopFusions, type ShopMove, type ShopSwapsDone } from '../lib/shopoverview'
+import { WORTH, explainMove, heldBack, shopPlan, worthLabel, type MoveKind, type ShopFusions, type ShopMove, type ShopSwapsDone } from '../lib/shopoverview'
 import { KeepLine } from './ShopAdvice'
-import { meterAfter, type SaveAdvice } from '../lib/costsave'
+import { SAVE, meterAfter, type SaveAdvice } from '../lib/costsave'
 import { priceScale } from '../lib/shopprices'
 import { GiftIcon } from './GiftIcon'
 import { ShopRefresh } from './ShopRefresh'
@@ -34,6 +34,8 @@ interface Props {
   refresh: { ctx: RunContext; ranked: GiftScore[]; availableNow: Set<string>; buffs: Buffs; superShop: boolean; onSuperShopChange: (v: boolean) => void; onSpend: (amount: number, label: string) => void; saveBar?: number }
   /** Save or spend on this floor (costsave.ts), and the Super Shop chance shown in the shop. */
   save?: SaveAdvice
+  /** The chance you entered for this floor's shop, and Cost marked spent here since (save.meter is the two together). */
+  meterEntered?: { pct: number | null; spent?: number } | null
   onMeterChange?: (pct: number | null) => void
 }
 
@@ -72,7 +74,7 @@ function detail(m: ShopMove): string {
  * Shop overview (lib/shopoverview.ts): buying, enhancing and skill swaps on one list, best value
  * per Cost for your team first, plus what to do with the Cost you have.
  */
-export function ShopOverview({ moves, hasTeam, hasGifts, keep = null, floorsLeft, onOpen, onDone, onOpenTeam, justDone = null, onUndo, refresh, cost, onCostChange: setCost, fusions, swapsDone, swapsLeft, save, onMeterChange }: Props) {
+export function ShopOverview({ moves, hasTeam, hasGifts, keep = null, floorsLeft, onOpen, onDone, onOpenTeam, justDone = null, onUndo, refresh, cost, onCostChange: setCost, fusions, swapsDone, swapsLeft, save, meterEntered = null, onMeterChange }: Props) {
   const superShop = refresh.superShop
   // Inflation (an adversity) multiplies every shop price from the floor after it's chosen.
   const scale = priceScale(refresh.ctx.run)
@@ -170,7 +172,9 @@ export function ShopOverview({ moves, hasTeam, hasGifts, keep = null, floorsLeft
       )}
 
       <section className="panel">
-        {save && <SaveLine save={save} plan={plan} cost={cost} onMeterChange={onMeterChange} hard={refresh.ctx.run.difficulty !== 'normal'} floor={refresh.ctx.run.floor} floors={refresh.ctx.run.floors} />}
+        {save && cost !== null && plan && <CostVerdict plan={plan} moves={moves} save={save} cost={cost}
+          hard={refresh.ctx.run.difficulty !== 'normal'} floor={refresh.ctx.run.floor ?? 1} floors={refresh.ctx.run.floors} />}
+        {save && <SaveLine save={save} plan={plan} cost={cost} entered={meterEntered} onMeterChange={onMeterChange} hard={refresh.ctx.run.difficulty !== 'normal'} floor={refresh.ctx.run.floor} floors={refresh.ctx.run.floors} />}
         <div className="shop-home-cost">
           <label>Cost you have <input type="number" min={0} step={1} inputMode="numeric" value={cost ?? ''} placeholder="e.g. 450"
             onChange={(e) => setCost(e.target.value === '' ? null : Math.max(0, Math.round(Number(e.target.value))))} /></label>
@@ -260,13 +264,77 @@ function MoveWhyDetails({ m }: { m: ShopMove }) {
 }
 
 /**
+ * The straight answer to "I have this much Cost: what do I do here?" (Finley, 2026-12-18: "if I have
+ * 1661 cost, should I buy anything? Should I go for this floor's gifts and nothing else? Should I
+ * enhance? Do I care about getting super shop to 100% or should I wait it out and save more cost?").
+ * Built from the same plan as the shopping list: moves worth at least the save bar, best first.
+ */
+function CostVerdict({ plan, moves, save: s, cost, hard, floor, floors }: {
+  plan: { moves: ShopMove[]; spent: number }; moves: ShopMove[]; save: SaveAdvice; cost: number; hard: boolean; floor: number; floors: number
+}) {
+  const sum = (ms: ShopMove[]) => ms.reduce((a, m) => a + m.cost, 0)
+  const names = (ms: ShopMove[]) => ms.slice(0, 3).map((m, k) => <span key={m.key}>{k > 0 && ', '}<b>{m.gift?.name ?? m.identity?.name}</b></span>)
+  const more = (ms: ShopMove[]) => (ms.length > 3 ? ` and ${ms.length - 3} more` : '')
+  const buys = plan.moves.filter((m) => m.kind === 'buy')
+  // Gifts outside the main pool are this floor's pack's: no other shop sells them.
+  const onlyHere = buys.filter((m) => m.gift && !m.gift.pools.includes('main'))
+  const anyShop = buys.filter((m) => !onlyHere.includes(m))
+  const enhances = plan.moves.filter((m) => m.kind === 'enhance')
+  const swaps = plan.moves.filter((m) => m.kind === 'swap')
+  const bestEnhance = moves.find((m) => m.kind === 'enhance')
+  const bar = worthLabel(Math.max(WORTH, s.bar - s.meterBonus))
+  const saving = s.stage === 'save'
+  const keep = cost - plan.spent
+  const finalFloor = floor >= floors
+  const until = saving ? ` for floors ${floor + 1}–${s.spendBy}` : s.stage === 'last' && floors > s.spendBy ? ` for floors ${s.spendBy + 1}–${floors}` : ''
+
+  // Super Shop: what reaching 100% would take, and what that's worth (1% = 1% of a Super Shop's edge).
+  const showMeter = hard && floor < floors
+  const from = s.meter ?? SAVE.superBase
+  const after = meterAfter(from, plan.spent)
+  const toFull = Math.max(0, (100 - from) * SAVE.superPer - plan.spent)
+  const fullWorth = Math.round((100 - after) * SAVE.superValue / 100)
+
+  return (
+    <div className="cost-verdict">
+      <p className="cost-verdict-head">
+        {plan.moves.length === 0
+          ? <><b>With {cost} Cost: buy nothing here.</b> {saving ? <>Nothing on offer is worth more than what that Cost buys later (it would need to be <b>{bar.text}</b> or better).</> : <>Nothing here helps your team enough.</>} Keep all {cost}{until}.</>
+          : finalFloor
+            ? <><b>With {cost} Cost: spend up to {plan.spent} here.</b> {keep > 0 ? `The other ${keep} has nothing here worth buying, and Cost is no use after the run.` : ''}</>
+            : <><b>With {cost} Cost: spend up to {plan.spent} here, keep at least {keep}</b>{until}.{plan.moves.some((m) => m.chance) ? ' Only if these show up: shops are random.' : ''}</>}
+      </p>
+      <ul className="cost-verdict-list small">
+        {onlyHere.length > 0 && <li><b>This floor's gifts: yes.</b> {names(onlyHere)}{more(onlyHere)} ({sum(onlyHere)}): only this pack's shop sells them, so it's now or never.</li>}
+        {anyShop.length > 0
+          ? <li><b>Other gifts: {names(anyShop)}{more(anyShop)}</b> ({sum(anyShop)}). Any shop can sell these, but they're worth more now than the Cost is later.</li>
+          : saving && <li><b>Other gifts: wait.</b> None that any shop sells beats keeping the Cost; they can turn up on later floors.</li>}
+        {enhances.length > 0
+          ? <li><b>Enhance: yes,</b> {names(enhances)}{more(enhances)} ({sum(enhances)}).</li>
+          : bestEnhance
+            ? <li><b>Enhance: not yet.</b> The best upgrade, <b>{bestEnhance.gift!.name}</b> to {'+'.repeat(bestEnhance.to!)} ({worthLabel(bestEnhance.ratio).text}), is worth less than keeping the Cost. Upgrades don't sell out, so do them {saving ? `by floor ${s.spendBy}` : 'when there\'s Cost to spare'}.</li>
+            : null}
+        {swaps.length > 0 && <li><b>Skill swaps: yes,</b> {swaps.length} ({sum(swaps)}).</li>}
+        {showMeter && (after >= 100
+          ? <li><b>Super Shop:</b> the plan already takes the chance to 100%.</li>
+          : <li><b>Super Shop: don't spend just to reach 100%.</b> From {s.meter === null ? `${SAVE.superBase}% (enter the shop's chance below)` : `${from}%`}, the plan takes it to about {after}%.
+            {' '}Getting to 100% would take about <b>{toFull}</b> more Cost on things that aren't worth it, for an edge worth about {fullWorth} Cost. And waiting
+            {' '}loses nothing: the chance stays until a Super Shop shows up, so Cost you spend on later floors raises it just the same.</li>)}
+      </ul>
+    </div>
+  )
+}
+
+/**
  * Save or spend on this floor (costsave.ts, Finley 2026-11-23): early on, keep Cost for the strong
  * gifts later theme packs' shops sell; spend it all by the run's last floor (floor 10 of a 15-floor
  * run, keeping a little for 11-15). On Hard, spending also raises the next shop's Super Shop chance.
  */
-function SaveLine({ save: s, plan, cost, onMeterChange, hard, floor, floors }: {
-  save: SaveAdvice; plan: { spent: number } | null; cost: number | null; onMeterChange?: (pct: number | null) => void; hard: boolean; floor: number | null; floors: number
+function SaveLine({ save: s, plan, cost, entered, onMeterChange, hard, floor, floors }: {
+  save: SaveAdvice; plan: { spent: number } | null; cost: number | null; entered: { pct: number | null; spent?: number } | null
+  onMeterChange?: (pct: number | null) => void; hard: boolean; floor: number | null; floors: number
 }) {
+  const since = entered?.spent ?? 0
   const f = floor ?? 1
   const w = worthLabel(s.bar)
   return (
@@ -289,10 +357,11 @@ function SaveLine({ save: s, plan, cost, onMeterChange, hard, floor, floors }: {
       {hard && s.meterBonus > 0 && (
         <p className="small muted save-meter">
           <label>Super Shop chance shown at the top of this shop{' '}
-            <input type="number" min={0} max={100} inputMode="numeric" value={s.meter ?? ''} placeholder="%" aria-label="Super Shop chance, %"
+            <input type="number" min={0} max={100} inputMode="numeric" value={entered?.pct ?? ''} placeholder="%" aria-label="Super Shop chance, %"
               onChange={(e) => onMeterChange?.(e.target.value === '' ? null : Math.max(0, Math.min(100, Math.round(Number(e.target.value)))))} />%</label>
           {' '}Every 20 Cost you spend adds 1% for the next shop
-          {s.meter !== null && plan ? <>: the plan's {plan.spent} would make it about <b>{meterAfter(s.meter, plan.spent)}%</b></> : null}.
+          {s.meter !== null && since > 0 ? <>: with the <b>{since}</b> you've marked spent here since, it's about <b>{s.meter}%</b> now</> : null}
+          {s.meter !== null && plan && plan.spent > 0 ? <>{since > 0 ? ', and' : ':'} the rest of the plan ({plan.spent}) would make it about <b>{meterAfter(s.meter, plan.spent)}%</b></> : null}.
           {' '}A Super Shop shows 7 gifts, so spending also pays off that way.
         </p>
       )}

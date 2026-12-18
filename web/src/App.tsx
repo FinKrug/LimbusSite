@@ -6,7 +6,7 @@ import { ShopRefresh } from './components/ShopRefresh'
 import { HiddenStageCard } from './components/HiddenStage'
 import { CostAsk } from './components/CostAsk'
 import { ShopOverview } from './components/ShopOverview'
-import { saveAdvice } from './lib/costsave'
+import { saveAdvice, meterAfter } from './lib/costsave'
 import type { FuseOdds } from './lib/fusion'
 import { NO_SHOP_SWAPS, limitSwaps, shopFusions, shopMoves, swapsLeft, type ShopMove, type ShopSwapsDone } from './lib/shopoverview'
 import { floorsWeight, planSwaps, SWAPS } from './lib/skillswap'
@@ -76,6 +76,8 @@ import { buildTeam, suggestOrder } from './lib/teambuilder'
 import { addGift, isVestige, removeOne } from './lib/vestiges'
 import { SINNERS, type Gift, type Identity, type Sinner } from './lib/types'
 
+/** The Super Shop chance read off a floor's shop, and Cost marked spent there since. */
+type SuperMeter = { floor: number | null; pct: number | null; spent?: number }
 type Tab = 'team' | 'identities' | 'settings' | 'start' | 'prerun' | 'shophome' | 'gifts' | 'packs' | 'fusion' | 'upgrades' | 'events' | 'evaluate' | 'skills' | 'import' | 'rewards' | 'boss' | 'best' | 'rank-gifts' | 'rank-ids' | 'rank-egos' | 'adversity'
 const TABS: Tab[] = ['team', 'identities', 'settings', 'start', 'prerun', 'shophome', 'gifts', 'packs', 'fusion', 'upgrades', 'events', 'evaluate', 'skills', 'import', 'rewards', 'boss', 'best', 'rank-gifts', 'rank-ids', 'rank-egos', 'adversity']
 
@@ -379,8 +381,12 @@ export default function App() {
   // At the shop: gifts only this floor's pack has (now or never) ahead of ones any shop sells.
   const shopRanked = useMemo(() => shoppingOrder(rankedGifts, ctx, packsForGift), [rankedGifts, ctx, packsForGift])
   // Save or spend on this floor (Finley, 2026-11-23), and the Super Shop chance the shop shows (per floor).
-  const [superMeter, setSuperMeter] = usePersistentState<{ floor: number | null; pct: number | null }>('limbussite.supermeter.v1', { floor: null, pct: null })
-  const meterHere = superMeter.floor === run.floor ? superMeter.pct : null
+  // `spent`: Cost marked spent at this shop since you entered it (buys, enhancing, swaps, refreshes):
+  // every 20 adds 1%, so the chance goes up with each purchase (Finley, 2026-12-18). Entering the
+  // chance again (read off the game) starts the count over.
+  const [superMeter, setSuperMeter] = usePersistentState<SuperMeter>('limbussite.supermeter.v1', { floor: null, pct: null })
+  const meterEntered = superMeter.floor === run.floor ? superMeter : null
+  const meterHere = meterEntered && meterEntered.pct !== null ? meterAfter(meterEntered.pct, meterEntered.spent ?? 0) : null
   const saveAdv = useMemo(() => (stage === 'shop' ? saveAdvice(ctx, rankedGifts, packsForGift, { meter: meterHere }) : undefined),
     [stage, ctx, rankedGifts, packsForGift, meterHere])
   // The route over the whole run (packroute.ts) is internal: it orders the packs in view so one
@@ -451,6 +457,8 @@ export default function App() {
     if (!amount) return
     // Before the Cost is entered, the change is still listed (so it's clear nothing came off).
     if (shopCost !== null) setShopCost((c) => (c === null ? c : Math.max(0, c - amount)))
+    // Every Cost spent in a shop raises the next shop's Super Shop chance, Cost entered or not.
+    setSuperMeter((s) => (s.floor === run.floor && s.pct !== null ? { ...s, spent: Math.max(0, (s.spent ?? 0) + amount) } : s))
     setCostLog((l) => [{ key: Date.now() + Math.random(), amount, label, untracked: shopCost === null }, ...l].slice(0, 5))
   }
   /** Buying at the shop: the gift is yours and its price comes off. */
@@ -515,10 +523,10 @@ export default function App() {
     : shopFusions(ctx, owned, focusKeywords, currentPack ?? null, superShop && run.difficulty !== 'normal', fuseOdds)),
   [tab, ctx, owned, focusKeywords, currentPack, superShop, run.difficulty, fuseOdds])
   // The last move marked done on the overview, with what it changed, so it can be undone.
-  const [lastMove, setLastMove] = useState<{ move: ShopMove; owned: string[]; enhanced: Record<string, number>; swaps: SwapState; cost: number | null; shopSwaps: ShopSwapsDone } | null>(null)
+  const [lastMove, setLastMove] = useState<{ move: ShopMove; owned: string[]; enhanced: Record<string, number>; swaps: SwapState; cost: number | null; shopSwaps: ShopSwapsDone; meter: SuperMeter } | null>(null)
   const undoMove = () => {
     if (!lastMove) return
-    setOwned(lastMove.owned); setEnhanced(lastMove.enhanced); setSwaps(lastMove.swaps); setShopSwaps(lastMove.shopSwaps)
+    setOwned(lastMove.owned); setEnhanced(lastMove.enhanced); setSwaps(lastMove.swaps); setShopSwaps(lastMove.shopSwaps); setSuperMeter(lastMove.meter)
     if (lastMove.cost !== shopCost) {
       setShopCost(lastMove.cost)
       setCostLog((l) => l.slice(1))
@@ -526,7 +534,7 @@ export default function App() {
     setLastMove(null)
   }
   const doMove = (m: ShopMove) => {
-    setLastMove({ move: m, owned, enhanced, swaps, cost: shopCost, shopSwaps })
+    setLastMove({ move: m, owned, enhanced, swaps, cost: shopCost, shopSwaps, meter: superMeter })
     if (m.kind === 'buy') buy(m.gift!.id)
     else if (m.kind === 'fuse') {
       let next = owned
@@ -1010,7 +1018,7 @@ export default function App() {
                   floorsLeft={floorsWeight(run).floorsLeft} onOpen={setTab} onOpenTeam={() => setTab('team')} onDone={doMove}
                   justDone={lastMove?.move ?? null} onUndo={undoMove} cost={shopCost} onCostChange={setShopCost}
                   fusions={shopFusionAdvice} swapsDone={shopSwaps} swapsLeft={shopSwapsLeft}
-                  save={saveAdv} onMeterChange={(pct) => setSuperMeter({ floor: run.floor, pct })}
+                  save={saveAdv} meterEntered={meterEntered} onMeterChange={(pct) => setSuperMeter({ floor: run.floor, pct, spent: 0 })}
                   refresh={refreshProps} />
               )}
               {tab === 'gifts' && (
