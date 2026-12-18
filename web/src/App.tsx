@@ -1128,8 +1128,11 @@ export default function App() {
             )}
             <RewardPicker key={`${run.floor}-${run.pack}`} ctx={ctx} gifts={gameData.gifts} owned={owned} onOwnedChange={addOwned}
               preset={currentPack?.clear_rewards ?? []} picks={run.difficulty === 'normal' ? 1 : 2}
-              title="Boss reward gifts"
-              hint={`Each pack shows the gifts you can choose after its boss (on the pack select screen too). Add the ones offered and they're ranked for your team; you pick ${run.difficulty === 'normal' ? 'one' : 'two on Hard'}. Then press the button below to go to the next floor.`} />
+              trials={run.difficulty !== 'normal' ? { floor: run.floor ?? 1 } : null}
+              title={run.difficulty === 'normal' ? 'Boss reward gifts' : 'Boss reward: gifts and their trials'}
+              hint={run.difficulty === 'normal'
+                ? 'Each pack shows the gifts you can choose after its boss (on the pack select screen too). Add the ones offered and they\'re ranked for your team; you pick one. Then press the button below to go to the next floor.'
+                : 'After the boss you pick two E.G.O gifts, and each brings a Mounting Trial that makes enemies stronger for the rest of the run. Add the gifts offered, set each one\'s trial, and the cards are ranked by what the gift is worth to your team against what its trial costs. Then press the button below to go to the next floor.'} />
             <PickupBox gifts={gameData.gifts} owned={owned} onChange={addOwned} onImport={() => setImportOpen(true)} />
           </div>
         )}

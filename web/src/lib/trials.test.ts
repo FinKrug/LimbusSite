@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest'
+import { gameData } from './data'
+import { DEFAULT_RUN, defaultFloors, makeContext } from './scoring'
+import { TRIALS, judgeCards, parseTrial, trialHarm } from './trials'
+
+const byId = (id: string) => gameData.identities.find((x) => x.id === id)!
+const heishou = ['the-lord-of-hongyuan-hong-lu', 'heishou-pack-mao-branch-adept-faust', 'heishou-pack-mao-branch-ryoshu',
+  'heishou-pack-mao-branch-outis', 'family-hierarch-candidate-ishmael', 'heishou-pack-si-branch-rodion',
+  'heishou-pack-si-branch-gregor'].map(byId)
+const ctx = makeContext(gameData, heishou, [], { run: { ...DEFAULT_RUN, difficulty: 'hard', floors: defaultFloors('hard'), floor: 2 } })
+const trial = (name: string) => TRIALS.find((t) => t.name === name)!.effect
+const harm = (name: string, level = 0) => trialHarm(parseTrial(trial(name)), level, ctx).harm
+
+describe('Mounting Trials (Finley, 2026-12-18)', () => {
+  it("reads the game's effect text, as on Finley's screenshot", () => {
+    expect(parseTrial('Offense Level +1, Max HP +5%')).toMatchObject({ off: 1, hp: 5, def: 0 })
+    expect(parseTrial('Offense Level +1, Defense Level +1, Max HP +2.5%')).toMatchObject({ off: 1, def: 1, hp: 2.5 })
+    expect(parseTrial('Plus Coin Power +1, Minus Coin Power -1')).toMatchObject({ coinPlus: 1, coinMinus: -1 })
+    // Longer names aren't read as shorter ones.
+    expect(parseTrial('Defense Skill Final Power +1')).toMatchObject({ defSkill: 1, def: 0, final: 0 })
+    expect(parseTrial('Max HP +40%, Boss Max HP +30%')).toMatchObject({ hp: 40, bossHp: 30 })
+  })
+
+  it("rates trials in the guide's order: Defense Level, Max HP, Offense Level, then clash power, worst Coin Power", () => {
+    const order = ['Defense Level Up', 'Growth II', 'Offense Level Up II', 'Clash Power Boost', 'Final Power Boost', 'Base Power Boost']
+    for (let k = 1; k < order.length; k++) expect(harm(order[k]), order[k]).toBeGreaterThan(harm(order[k - 1]))
+    // Coin Power is the worst of the clash trials (Heishou clashes well, so they all weigh a bit less: the exception).
+    expect(harm('Brutality')).toBeGreaterThan(harm('Base Power Boost'))
+    // Anything that touches clashing outweighs even a big Max HP boost.
+    expect(harm('Clash Power Boost')).toBeGreaterThan(harm('Growth IV'))
+  })
+
+  it('counts Enemy Level Up as Offense and Defense Level', () => {
+    expect(harm('Growth II', 2)).toBeGreaterThan(harm('Growth II', 1))
+    expect(trialHarm(parseTrial(trial('Growth II')), 2, ctx).parts.some((p) => /Enemy Level Up/.test(p.text))).toBe(true)
+  })
+
+  it('puts a theme-pack gift with a mild trial ahead of a General gift any shop sells with a clash trial', () => {
+    const exclusive = gameData.gifts.find((g) => g.id === 'strange-glyph-inscriptions')!
+    const general = gameData.gifts.find((g) => g.pools.includes('main') && (!g.keyword || g.keyword === 'None') && (g.tier ?? 0) <= 3)!
+    const [first, second] = judgeCards([
+      { gift: general, effect: trial('Clash Power Boost'), level: 1 },
+      { gift: exclusive, effect: trial('Growth II'), level: 2 },
+    ], ctx)
+    expect(first.card.gift.id).toBe(exclusive.id)
+    expect(second.harm!.clashy).toBe(true)
+    expect(second.why.join(' ')).toMatch(/General gift/)
+  })
+
+  it('waits for the trial before counting harm', () => {
+    const g = gameData.gifts.find((x) => x.id === 'strange-glyph-inscriptions')!
+    expect(judgeCards([{ gift: g, effect: null, level: 1 }], ctx)[0].harm).toBeNull()
+  })
+})
