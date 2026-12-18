@@ -22,7 +22,7 @@ export function CostAsk({ last, onSet, onSkip }: {
       </p>
       <label className="cost-ask-row">
         <span>Cost you have</span>
-        <input type="number" min={0} step={10} inputMode="numeric" autoFocus value={value} placeholder="e.g. 450"
+        <input type="number" min={0} step={1} inputMode="numeric" autoFocus value={value} placeholder="e.g. 450"
           onChange={(e) => setValue(e.target.value)} />
       </label>
       <div className="cost-ask-btns">

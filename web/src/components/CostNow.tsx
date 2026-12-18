@@ -23,7 +23,7 @@ export function CostNow({ cost, onChange, log, discounts = [] }: {
     <section className="panel cost-now">
       <label className="cost-now-label">
         <span>Cost you have</span>
-        <input type="number" min={0} step={10} inputMode="numeric" value={cost ?? ''} placeholder="e.g. 450"
+        <input type="number" min={0} step={1} inputMode="numeric" value={cost ?? ''} placeholder="e.g. 450"
           onChange={(e) => onChange(e.target.value === '' ? null : Math.max(0, Math.round(Number(e.target.value))))} />
       </label>
       {discounts.length > 0 && (

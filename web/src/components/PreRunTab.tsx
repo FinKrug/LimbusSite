@@ -91,12 +91,12 @@ export function PreRunTab({ ctx, packsForGift, rebuild, state, onStateChange, on
         <div className="upgrade-budget prerun-budget">
           <label>
             <span>Starlight Bonus</span>
-            <input type="number" min={0} step={5} inputMode="numeric" placeholder={String(BONUS_BASE)} value={state.bonus ?? ''}
+            <input type="number" min={0} step={1} inputMode="numeric" placeholder={String(BONUS_BASE)} value={state.bonus ?? ''}
               aria-describedby="prerun-budget-note" onChange={(e) => set({ bonus: num(e.target.value) })} />
           </label>
           <label>
             <span>Saved Starlight to spend</span>
-            <input type="number" min={0} step={10} inputMode="numeric" placeholder="Plenty" value={state.starlight ?? ''}
+            <input type="number" min={0} step={1} inputMode="numeric" placeholder="Plenty" value={state.starlight ?? ''}
               aria-describedby="prerun-budget-note" onChange={(e) => set({ starlight: num(e.target.value) })} />
           </label>
           <p className="muted small prerun-bar" id="prerun-budget-note">

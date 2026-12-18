@@ -69,7 +69,7 @@ export function UpgradesTab({ ctx, levels, onLevelsChange, ranked, keep: starclo
         <div className="upgrade-budget">
           <label>
             <span>Cost you have</span>
-            <input type="number" min={0} step={10} inputMode="numeric" placeholder="e.g. 600" value={cost ?? ''}
+            <input type="number" min={0} step={1} inputMode="numeric" placeholder="e.g. 600" value={cost ?? ''}
               onChange={(e) => setCost(e.target.value === '' ? null : Math.max(0, Math.round(Number(e.target.value))))} />
           </label>
           {reserve > 0 && (

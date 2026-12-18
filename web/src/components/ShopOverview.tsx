@@ -172,7 +172,7 @@ export function ShopOverview({ moves, hasTeam, hasGifts, keep = null, floorsLeft
       <section className="panel">
         {save && <SaveLine save={save} plan={plan} cost={cost} onMeterChange={onMeterChange} hard={refresh.ctx.run.difficulty !== 'normal'} floor={refresh.ctx.run.floor} floors={refresh.ctx.run.floors} />}
         <div className="shop-home-cost">
-          <label>Cost you have <input type="number" min={0} step={10} inputMode="numeric" value={cost ?? ''} placeholder="e.g. 450"
+          <label>Cost you have <input type="number" min={0} step={1} inputMode="numeric" value={cost ?? ''} placeholder="e.g. 450"
             onChange={(e) => setCost(e.target.value === '' ? null : Math.max(0, Math.round(Number(e.target.value))))} /></label>
           {plan && (plan.moves.length
             ? <span className="small">Shopping list below: up to <b>{plan.spent}</b> Cost if it all shows up{plan.lost > 0 ? ` (costs ${plan.lost} of next floor's bonus)` : ''}</span>

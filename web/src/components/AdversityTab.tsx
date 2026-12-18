@@ -244,7 +244,7 @@ function PlanSummary({ plan, state, onChange }: { plan: Plan; state: AdversitySt
         <summary>Projection Rate and achievements</summary>
         <label className="adv-field">
           <span>Projection Rate you've already earned this week</span>
-          <input type="number" min={0} max={PR_CAP} step={5} inputMode="numeric" value={prText} placeholder="0"
+          <input type="number" min={0} max={PR_CAP} step={1} inputMode="numeric" value={prText} placeholder="0"
             onChange={(e) => {
               setPrText(e.target.value)
               const n = Number(e.target.value)
