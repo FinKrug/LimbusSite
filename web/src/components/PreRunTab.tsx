@@ -5,7 +5,7 @@ import {
 } from '../lib/prerun'
 import type { GiftScore, RunContext } from '../lib/scoring'
 import type { ThemePack } from '../lib/types'
-import { startingPicks } from '../lib/startgifts'
+import { START_OPTIONS, startingPicks } from '../lib/startgifts'
 import { GiftLabel } from './bits'
 import { StartPanel } from './PlanPanel'
 
@@ -50,7 +50,8 @@ export function PreRunTab({ ctx, packsForGift, rebuild, state, onStateChange, on
     const extra = chosen.take.map((g) => g.gift.id).filter((id) => !ctx.owned.has(id))
     return extra.length ? rebuild([...ctx.owned, ...extra]) : ctx
   }, [ctx, chosen, rebuild])
-  const search = useMemo(() => startingPicks(searchCtx, packsForGift, rebuild), [searchCtx, packsForGift, rebuild])
+  const search = useMemo(() => startingPicks(searchCtx, packsForGift, rebuild, START_OPTIONS, { keyword: chosen.keyword }),
+    [searchCtx, packsForGift, rebuild, chosen.keyword])
   const plan = useMemo(() => planStarlight(ctx, state, keywordsMax, search.picks), [ctx, state, keywordsMax, search])
   const set = (patch: Partial<PreRunState>) => onStateChange({ ...state, ...patch })
   const setBuff = (id: string, level: number) => set({ buffs: { ...state.buffs, [id]: level } })

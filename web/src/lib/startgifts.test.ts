@@ -49,6 +49,20 @@ describe('starting gifts', () => {
     if (done) expect(plan.together.some((t) => t.startsWith('Together they fuse into'))).toBe(true)
   })
 
+  it('counts General gifts as harder to come by and your keyword as easier (Finley, 2026-12-18)', () => {
+    const ctx = makeContext(gameData, heishou, [], { run: run('hard') })
+    const plan = startingPicks(ctx, pfg, undefined, START_OPTIONS, { keyword: 'Rupture' })
+    const all = [...plan.picks, ...plan.alternatives]
+    // Strange Glyph Inscriptions: Rupture, in 2 packs: score x (0.5 base + 1 x 0.5 for your keyword).
+    const glyph = all.find((p) => p.score.gift.id === 'strange-glyph-inscriptions')!
+    expect(glyph.value).toBeCloseTo(glyph.score.score, 5)
+    expect(glyph.why.join(' ')).toMatch(/Rupture is your keyword/)
+    // General gifts make the top of the list even though they score lower for Heishou.
+    const general = all.slice(0, 6).filter((p) => !p.score.gift.keyword || p.score.gift.keyword === 'None')
+    expect(general.length).toBeGreaterThan(0)
+    expect(general[0].why.join(' ')).toMatch(/No keyword/)
+  })
+
   it('pairs Flower in the Mirror with Moon in the Water for Heishou (Finley): both, not "skip it with Flower"', () => {
     const ctx = makeContext(gameData, heishou, [], { run: run('hard') })
     // Moon makes its own Poise off Rupture, so a Rupture team fits it as well as Flower.

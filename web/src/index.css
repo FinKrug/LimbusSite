@@ -1358,7 +1358,8 @@ p.skill-best { background: none; border-color: var(--line); }
 .shop-kind { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 8px; }
 .shop-kind-label { color: var(--muted); }
 .shop-kind .chip-btn { padding: 5px 14px; font-size: 14px; }
-.shop-kind-super.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+/* More specific than .chip-btn.on / :hover further down, which would put dark text on a faint background. */
+.shop-kind .chip-btn.shop-kind-super.on, .shop-kind .chip-btn.shop-kind-super.on:hover { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
 
 .tools-menu { position: relative; }
 .tools-list {
