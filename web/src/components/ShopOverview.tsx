@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import type { CostKeep } from '../lib/costkeep'
-import { WORTH, explainMove, heldBack, shopPlan, worthLabel, type MoveKind, type ShopFusions, type ShopMove, type ShopSwapsDone } from '../lib/shopoverview'
+import { WORTH, explainMove, heldBack, missingId, shopPlan, worthLabel, type MoveKind, type ShopFusions, type ShopMove, type ShopSwapsDone } from '../lib/shopoverview'
 import { KeepLine } from './ShopAdvice'
 import { SAVE, meterAfter, type SaveAdvice } from '../lib/costsave'
 import { priceScale } from '../lib/shopprices'
@@ -37,6 +37,10 @@ interface Props {
   /** The chance you entered for this floor's shop, and Cost marked spent here since (save.meter is the two together). */
   meterEntered?: { pct: number | null; spent?: number } | null
   onMeterChange?: (pct: number | null) => void
+  /** What this shop didn't have (left out of the moves already), to put back; and marking one. */
+  missing?: { id: string; name: string }[]
+  onMissing?: (m: ShopMove) => void
+  onPutBack?: (id: string) => void
 }
 
 const KIND: Record<MoveKind, { label: string; tab: 'gifts' | 'upgrades' | 'skills' | 'fusion'; done: string; open: string }> = {
@@ -74,7 +78,7 @@ function detail(m: ShopMove): string {
  * Shop overview (lib/shopoverview.ts): buying, enhancing and skill swaps on one list, best value
  * per Cost for your team first, plus what to do with the Cost you have.
  */
-export function ShopOverview({ moves, hasTeam, hasGifts, keep = null, floorsLeft, onOpen, onDone, onOpenTeam, justDone = null, onUndo, refresh, cost, onCostChange: setCost, fusions, swapsDone, swapsLeft, save, meterEntered = null, onMeterChange }: Props) {
+export function ShopOverview({ moves, hasTeam, hasGifts, keep = null, floorsLeft, onOpen, onDone, onOpenTeam, justDone = null, onUndo, refresh, cost, onCostChange: setCost, fusions, swapsDone, swapsLeft, save, meterEntered = null, onMeterChange, missing = [], onMissing, onPutBack }: Props) {
   const superShop = refresh.superShop
   // Inflation (an adversity) multiplies every shop price from the floor after it's chosen.
   const scale = priceScale(refresh.ctx.run)
@@ -198,6 +202,11 @@ export function ShopOverview({ moves, hasTeam, hasGifts, keep = null, floorsLeft
                     <span key={s.key} title={s.identity!.name}>{k > 0 && ', '}<b>{s.identity!.sinner}</b> <span className="muted">({SWAP_SHORT[s.swap!]})</span></span>
                   ))}</>
                   : title(m, 22)} <span className="muted small">{m.kind === 'swap' && !m.pick && randomCount > 1 ? `${randomCount} × ${m.cost}` : m.cost}</span>
+                {onMissing && missingId(m) && (m.kind === 'swap' && !m.pick && plan.swapFor.length > 1
+                  ? <button className="link-btn small not-there" onClick={() => plan.swapFor.forEach(onMissing)}
+                    title="The shop's Skill Replacement wasn't for any of these Sinners: leave them out at this shop">none offered</button>
+                  : <button className="link-btn small not-there" onClick={() => onMissing(m)}
+                    title="It isn't in this shop (even after refreshing): leave it out and show what's left">not there</button>)}
               </li>
             ))}
           </ol>
@@ -205,6 +214,7 @@ export function ShopOverview({ moves, hasTeam, hasGifts, keep = null, floorsLeft
         {plan && plan.moves.some((m) => m.chance) && (
           <p className="muted small">Buys and swaps depend on what the shop rolled (a regular shop's Skill Replacement is for one random sinner). If one isn't there, see <b>Refreshing the shop</b> below, or skip it and the next one moves up.</p>
         )}
+        {onPutBack && <MissingLine items={missing} onPutBack={onPutBack} />}
         {keep && <KeepLine keep={keep} cost={cost} />}
       </section>
 
@@ -234,6 +244,12 @@ export function ShopOverview({ moves, hasTeam, hasGifts, keep = null, floorsLeft
                     <span className={`worth worth-${w.cls}`} title={`${m.ratio.toFixed(2)}× a typical good shop gift's value per Cost`}>{w.text}</span>
                     <span className="small">{m.cost} Cost</span>
                     <button className="link-btn small" onClick={() => onDone(m)}>{m.pick ? 'Picked it' : KIND[m.kind].done}</button>
+                    {onMissing && missingId(m) && (
+                      <button className="link-btn small not-there" onClick={() => onMissing(m)}
+                        title="It isn't in this shop (even after refreshing): leave it out and show what's left">
+                        {m.kind === 'swap' ? `${m.identity!.sinner} not offered` : 'Not in the shop'}
+                      </button>
+                    )}
                   </div>
                 </li>
               )
@@ -260,6 +276,18 @@ function MoveWhyDetails({ m }: { m: ShopMove }) {
       <summary><span className="move-why-q">Why?</span> {x.summary}</summary>
       <ol>{x.steps.map((s, k) => <li key={k}>{s}</li>)}</ol>
     </details>
+  )
+}
+
+/** What this floor's shop didn't have, left out of its advice, each with a way to put it back. */
+export function MissingLine({ items, onPutBack }: { items: { id: string; name: string }[]; onPutBack: (id: string) => void }) {
+  if (!items.length) return null
+  return (
+    <p className="small muted missing-line">
+      Not in this shop, so left out: {items.map((x, k) => (
+        <span key={x.id}>{k > 0 && ', '}<b>{x.name}</b> <button className="link-btn small" onClick={() => onPutBack(x.id)}>put back</button></span>
+      ))}. A new floor's shop starts fresh.
+    </p>
   )
 }
 

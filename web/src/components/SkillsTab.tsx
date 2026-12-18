@@ -27,6 +27,9 @@ interface Props {
   run: RunSettings
   battle: BattleProfile
   onOpenTeam: () => void
+  /** Sinners this shop's Skill Replacement wasn't for ("sinner:<identity id>"), and marking one (Finley, 2026-12-18). */
+  notOffered?: Set<string>
+  onNotOffered?: (identityId: string, on: boolean) => void
 }
 
 const SIN_ORDER: Sin[] = ['wrath', 'lust', 'sloth', 'gluttony', 'gloom', 'pride', 'envy']
@@ -39,7 +42,7 @@ const LABEL: Record<SwapKind, string> = { '1to2': 'S1 → S2', '2to3': 'S2 → S
  */
 const DEF_KIND = { guard: 'Guard', evade: 'Evade', counter: 'Counter' } as const
 
-export function SkillsTab({ team, backups = [], swaps, onSwapsChange, owned, art, egos, loadout, run, battle, onOpenTeam, superShop = false, swapsLeft }: Props) {
+export function SkillsTab({ team, backups = [], swaps, onSwapsChange, owned, art, egos, loadout, run, battle, onOpenTeam, superShop = false, swapsLeft, notOffered, onNotOffered }: Props) {
   // Deployed units first; once they're done, switch to the backups (remembered across tabs).
   const [view, setView] = usePersistentState<'deployed' | 'backups'>('limbussite.skillsview.v1', 'deployed')
   const showBackups = view === 'backups' && backups.length > 0
@@ -184,11 +187,18 @@ export function SkillsTab({ team, backups = [], swaps, onSwapsChange, owned, art
                     Recorded {LABEL[justDid[p.identity.id]]}. <button className="link-btn" onClick={() => undo(p.identity.id)}>Undo</button>
                   </p>
                 )}
+                {notOffered?.has(`sinner:${p.identity.id}`) && (
+                  <p className="small skill-not-offered">
+                    Not offered at this shop: left out of the shop's plan, so it moves on to what's left.{' '}
+                    <button className="link-btn" onClick={() => onNotOffered?.(p.identity.id, false)}>It was after all</button>
+                  </p>
+                )}
                 {p.best ? (
                   <div className="skill-best">
                     <div className="skill-best-head">
                       <span><b>If offered:</b> {LABEL[p.best.kind]} <span className="muted small">({p.best.cost} Cost · {gainText(p.best.gain)} team damage)</span></span>
                       <button className="btn small-btn" disabled={!!swapsLeft && swapsLeft.random === 0} title={swapsLeft && swapsLeft.random === 0 ? 'No swaps left at this shop' : "Record this swap; the advice updates for what's left"} onClick={() => didIt(p.identity.id, p.best!.kind)}>I did this</button>
+                      <NotOfferedButton id={p.identity.id} off={notOffered} onChange={onNotOffered} />
                     </div>
                     {superShop && <SearchLine s={p.best} used={!!swapsLeft && swapsLeft.search === 0} onDid={() => didIt(p.identity.id, p.best!.kind, 'search')} />}
                     <ul className="reasons">
@@ -204,6 +214,7 @@ export function SkillsTab({ team, backups = [], swaps, onSwapsChange, owned, art
                         <span className="muted small">({p.spare.cost} Cost · {gainText(p.spare.gain)} team damage)</span>
                       </span>
                       <button className="btn small-btn" disabled={!!swapsLeft && swapsLeft.random === 0} title={swapsLeft && swapsLeft.random === 0 ? 'No swaps left at this shop' : "Record this swap; the advice updates for what's left"} onClick={() => didIt(p.identity.id, p.spare!.kind)}>I did this</button>
+                      <NotOfferedButton id={p.identity.id} off={notOffered} onChange={onNotOffered} />
                     </div>
                     {superShop && <SearchLine s={p.spare} used={!!swapsLeft && swapsLeft.search === 0} onDid={() => didIt(p.identity.id, p.spare!.kind, 'search')} />}
                     <ul className="reasons">
@@ -252,6 +263,15 @@ export function SkillsTab({ team, backups = [], swaps, onSwapsChange, owned, art
 }
 
 const SEARCH_STARLIGHT: Record<SwapKind, number> = { '1to2': 25, '2to3': 50, '1to3': 75 }
+
+/** "The shop's Skill Replacement wasn't for this Sinner" (even after refreshing): hidden once marked. */
+function NotOfferedButton({ id, off, onChange }: { id: string; off?: Set<string>; onChange?: (id: string, on: boolean) => void }) {
+  if (!onChange || off?.has(`sinner:${id}`)) return null
+  return (
+    <button className="link-btn small" onClick={() => onChange(id, true)}
+      title="This shop didn't offer this Sinner's Skill Replacement (even after refreshing): leave it out and show what's left">Not offered here</button>
+  )
+}
 
 /**
  * At a Super Shop: the same swap through ID Skill Search, where you pick the Sinner (Finley,

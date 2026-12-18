@@ -235,6 +235,18 @@ export function heldBack(cost: number, reserve: number): number {
   return Math.min(reserve, Math.round(cost * 0.3 / 10) * 10)
 }
 
+/**
+ * What "it wasn't in the shop" marks for a move that depends on the shop's roll (Finley, 2026-12-18:
+ * refreshed and Heathcliff's swap never showed up): the gift, or the Sinner its Skill Replacement is
+ * for (the shop offers all of a Sinner's swaps or none). Null for moves that are always there
+ * (enhancing, ID Skill Search, fusing).
+ */
+export function missingId(m: ShopMove): string | null {
+  if (m.kind === 'buy' && m.gift) return `gift:${m.gift.id}`
+  if (m.kind === 'swap' && !m.pick && m.identity) return `sinner:${m.identity.id}`
+  return null
+}
+
 /** "Top pick" … "Spare Cost only": how a move's value per Cost compares with a typical good shop gift. */
 /** The worth labels' bars, for explaining them. */
 export const WORTH_BARS = [['Top pick', 1.25], ['Strong', 0.9], ['Good', 0.6], ['Fair', WORTH]] as const

@@ -5,10 +5,10 @@ import { ShopAdvice } from './components/ShopAdvice'
 import { ShopRefresh } from './components/ShopRefresh'
 import { HiddenStageCard } from './components/HiddenStage'
 import { CostAsk } from './components/CostAsk'
-import { ShopOverview } from './components/ShopOverview'
+import { MissingLine, ShopOverview } from './components/ShopOverview'
 import { saveAdvice, meterAfter } from './lib/costsave'
 import type { FuseOdds } from './lib/fusion'
-import { NO_SHOP_SWAPS, limitSwaps, shopFusions, shopMoves, swapsLeft, type ShopMove, type ShopSwapsDone } from './lib/shopoverview'
+import { NO_SHOP_SWAPS, limitSwaps, missingId, shopFusions, shopMoves, swapsLeft, type ShopMove, type ShopSwapsDone } from './lib/shopoverview'
 import { floorsWeight, planSwaps, SWAPS } from './lib/skillswap'
 import { CostNow, type CostChange } from './components/CostNow'
 import { Celebration } from './components/Celebration'
@@ -426,6 +426,23 @@ export default function App() {
     () => new Set(gameData.gifts.filter((g) => availability(g, ctx, packsForGift).where === 'now').map((g) => g.id)),
     [ctx, packsForGift],
   )
+  // Gifts and Skill Replacements this floor's shop didn't have, even after refreshing (Finley,
+  // 2026-12-18): "gift:<id>" / "sinner:<identity id>" (lib/shopoverview.ts missingId). Left out of
+  // this shop's advice so it shows what's left; a new floor (or Clear run) starts with none.
+  const [shopMissing, setShopMissing] = usePersistentState<{ floor: number | null; ids: string[] }>('limbussite.shopmissing.v1', { floor: null, ids: [] })
+  const missingHere = useMemo(() => new Set(shopMissing.floor === run.floor ? shopMissing.ids : []), [shopMissing, run.floor])
+  const setMissing = (id: string, on: boolean) => setShopMissing((s) => {
+    const ids = s.floor === run.floor ? s.ids : []
+    return { floor: run.floor, ids: on ? [...new Set([...ids, id])] : ids.filter((x) => x !== id) }
+  })
+  // What this shop can still sell: this floor's gifts, less the ones it didn't have.
+  const shopAvailable = useMemo(() => {
+    const gone = [...missingHere].filter((k) => k.startsWith('gift:')).map((k) => k.slice(5))
+    if (!gone.length) return availableNow
+    const s = new Set(availableNow)
+    for (const id of gone) s.delete(id)
+    return s
+  }, [availableNow, missingHere])
   // Gifts for your team lists only what this run can still give (Finley, 2026-11-15: an EXTREME-only
   // gift has no place in a 5-floor run); the rest can be shown on request.
   const [showUnreachable, setShowUnreachable] = useState(false)
@@ -509,11 +526,20 @@ export default function App() {
     const owned = [...ctx.owned].map((id) => ctx.giftsById.get(id)).filter((g): g is Gift => !!g)
     const plans = planSwaps(teamIdentities.slice(0, deployed), swaps, owned, { egos: gameData.egos ?? [], loadout, run: ctxRun })
     // Only the swaps this shop still has room for.
-    return limitSwaps(shopMoves(ctx, shopRanked, enhanced, availableNow, plans, { superShop: isSuperShop }), shopSwapsLeft)
-  }, [tab, teamIdentities, deployed, swaps, ctx, loadout, ctxRun, shopRanked, enhanced, availableNow, isSuperShop, shopSwapsLeft])
+    // Less Skill Replacements for Sinners this shop didn't offer.
+    const moves = shopMoves(ctx, shopRanked, enhanced, shopAvailable, plans, { superShop: isSuperShop })
+      .filter((m) => { const id = missingId(m); return !(id?.startsWith('sinner:') && missingHere.has(id)) })
+    return limitSwaps(moves, shopSwapsLeft)
+  }, [tab, teamIdentities, deployed, swaps, ctx, loadout, ctxRun, shopRanked, enhanced, shopAvailable, missingHere, isSuperShop, shopSwapsLeft])
+  // The list of what didn't show up, with names, to put back.
+  const missingList = [...missingHere].map((id) => {
+    if (id.startsWith('gift:')) return { id, name: ctx.giftsById.get(id.slice(5))?.name ?? id.slice(5) }
+    const who = teamIdentities.find((i) => i.id === id.slice(7))
+    return { id, name: who ? `${who.sinner}'s skill swap` : 'a skill swap' }
+  })
   // Refreshing the shop, on the overview and the Buy tab (one set of counts, kept in ShopRefresh).
   const refreshProps = {
-    ctx, ranked: shopRanked, availableNow, buffs: prerun.buffs, superShop: superShop && run.difficulty !== 'normal',
+    ctx, ranked: shopRanked, availableNow: shopAvailable, buffs: prerun.buffs, superShop: superShop && run.difficulty !== 'normal',
     onSpend: spend, saveBar: saveAdv ? saveAdv.bar - saveAdv.meterBonus : undefined,
   }
   // Fusing on the overview: free, so it comes first (recipes you can make, the best random fusions).
@@ -653,6 +679,7 @@ export default function App() {
     setSuperShop(false)
     setShopSwaps(NO_SHOP_SWAPS)
     setSuperMeter({ floor: null, pct: null })
+    setShopMissing({ floor: null, ids: [] })
     setAdversity((a) => ({ ...a, taken: [] }))
     setShopCost(null)
     setCostAsked(null)
@@ -661,7 +688,7 @@ export default function App() {
   /** Finishing the run clears it for the next one (Finley, 2026-11-19: gifts shouldn't carry over),
    *  with an Undo on the banner in case it was pressed by mistake. */
   const finishRun = () => {
-    const before = { owned, enhanced, swaps, prerun, offered, dismissed, superShop, adversity, run, shopCost, shopSwaps: storedShopSwaps }
+    const before = { owned, enhanced, swaps, prerun, offered, dismissed, superShop, adversity, run, shopCost, shopSwaps: storedShopSwaps, superMeter, shopMissing }
     clearRun()
     setLastRunTab(null)
     setCleared((c) => ({ key: (c?.key ?? 0) + 1, title: 'Run cleared', sub: 'Gifts and skill swaps are reset for your next run' }))
@@ -671,6 +698,7 @@ export default function App() {
         setOwned(before.owned); setEnhanced(before.enhanced); setSwaps(before.swaps); setPrerun(before.prerun)
         setOffered(before.offered); setDismissed(before.dismissed); setSuperShop(before.superShop)
         setAdversity(before.adversity); setRun(before.run); setShopCost(before.shopCost); setShopSwaps(before.shopSwaps)
+        setSuperMeter(before.superMeter); setShopMissing(before.shopMissing)
       },
     }))
   }
@@ -1024,7 +1052,7 @@ export default function App() {
             </aside>
             <main className="main">
               <BuffNotes title="Your Starlight buffs at this shop" notes={shopBuffNotes} giftsById={ctx.giftsById} owned={owned} onAdd={addMany} />
-              {tab !== 'shophome' && <ShopAdvice ctx={ctx} ranked={shopRanked} levels={enhanced} availableNow={availableNow} tab={tab} onOpen={setTab} keep={keepCost} cost={shopCost} />}
+              {tab !== 'shophome' && <ShopAdvice ctx={ctx} ranked={shopRanked} levels={enhanced} availableNow={shopAvailable} tab={tab} onOpen={setTab} keep={keepCost} cost={shopCost} />}
               {shopKind}
               {subNav}
               {tab === 'shophome' && (
@@ -1032,6 +1060,7 @@ export default function App() {
                   floorsLeft={floorsWeight(run).floorsLeft} onOpen={setTab} onOpenTeam={() => setTab('team')} onDone={doMove}
                   justDone={lastMove?.move ?? null} onUndo={undoMove} cost={shopCost} onCostChange={setShopCost}
                   fusions={shopFusionAdvice} swapsDone={shopSwaps} swapsLeft={shopSwapsLeft}
+                  missing={missingList} onMissing={(m) => { const id = missingId(m); if (id) setMissing(id, true) }} onPutBack={(id) => setMissing(id, false)}
                   save={saveAdv} meterEntered={meterEntered} onMeterChange={(pct) => setSuperMeter({ floor: run.floor, pct, spent: 0 })}
                   refresh={refreshProps} />
               )}
@@ -1041,7 +1070,8 @@ export default function App() {
                   <PlanPanel ctx={ctx} ranked={rankedGifts} packsForGift={packsForGift} onOwn={buy} prices={shopPrices} />
                   {/* The same refresh advice as the overview, where you're looking at the gifts (Finley, 2026-11-24). */}
                   <ShopRefresh {...refreshProps} moves={shopOverview} cost={shopCost} />
-                  <GiftList ranked={shopRanked} packsForGift={packsForGift} packs={gameData.themePacks} availableNow={availableNow}
+                  <MissingLine items={missingList.filter((x) => x.id.startsWith('gift:'))} onPutBack={(id) => setMissing(id, false)} />
+                  <GiftList ranked={shopRanked} packsForGift={packsForGift} packs={gameData.themePacks} availableNow={shopAvailable}
                     teamKeywords={focus.map((f) => f.keyword)} initialFilter={run.floor === null ? 'team' : 'now'}
                     onOwn={buy} prices={shopPrices} giftsById={ctx.giftsById} owned={ctx.owned} />
                 </>
@@ -1054,7 +1084,8 @@ export default function App() {
               {tab === 'upgrades' && <UpgradesTab ctx={ctx} levels={enhanced} onLevelsChange={shopSetEnhanced} ranked={rankedGifts} keep={keepCost}
                 cost={shopCost} onCostChange={setShopCost} />}
               {tab === 'skills' && (
-                <SkillsTab team={teamIdentities.slice(0, deployed)} backups={teamIdentities.slice(deployed)} swaps={swaps} onSwapsChange={shopSetSwaps} superShop={isSuperShop} swapsLeft={shopSwapsLeft} owned={ownedGifts} art={art}
+                <SkillsTab team={teamIdentities.slice(0, deployed)} backups={teamIdentities.slice(deployed)} swaps={swaps} onSwapsChange={shopSetSwaps} superShop={isSuperShop} swapsLeft={shopSwapsLeft}
+                  notOffered={missingHere} onNotOffered={(id, on) => setMissing(`sinner:${id}`, on)} owned={ownedGifts} art={art}
                   egos={gameData.egos ?? []} loadout={loadout} run={ctxRun} battle={ctx.battle} onOpenTeam={() => setTab('team')} />
               )}
             </main>
