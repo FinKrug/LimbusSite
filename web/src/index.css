@@ -1352,6 +1352,9 @@ p.skill-best { background: none; border-color: var(--line); }
 .team-focus-kw { display: inline-flex; align-items: center; gap: 4px; }
 .stage-main { display: grid; gap: 4px; }
 .sub-tabs { margin-bottom: 4px; }
+.trial-shot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0; }
+.trial-shot-status { flex-basis: 100%; margin: 0; }
+.reward-picker:focus { outline: none; }
 .trial-note { margin: 8px 0 0; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--panel-2); border-radius: 0 6px 6px 0; }
 .trial-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 6px; }
 .trial-row label { display: inline-flex; align-items: center; gap: 6px; }

@@ -7,7 +7,8 @@ import { identityArt } from '../lib/images'
 import {
   readIdentityAtlas, readIdentityScreenshot, type CardMatch, type IdentityAtlasMeta, type IdentityRef,
 } from '../lib/idscreenshot'
-import { readNames, type Recognize } from '../lib/idocr'
+import { readNames } from '../lib/idocr'
+import { ocrLoaded, recognizeText } from './ocr'
 import { iconRefs, type IconRefs, type SinnerIcons } from '../lib/sinnericon'
 import type { Pixels } from '../lib/screenshot'
 import type { Identity } from '../lib/types'
@@ -86,33 +87,6 @@ function loadEgoRefs(): Promise<EgoRef[]> {
   return egoRefs
 }
 
-let ocr: Promise<Recognize> | null = null
-
-/**
- * The text reader for identity names (lib/idocr.ts): tesseract.js, with its engine and English
- * data served from /ocr/ (copied there by scripts/copy-ocr.mjs). Loaded the first time a
- * screenshot has a card that needs its name read; the browser keeps the language data after that.
- */
-function loadOcr(): Promise<Recognize> {
-  ocr ??= (async () => {
-    const { createWorker, PSM } = await import('tesseract.js')
-    // From the site's root, not the page's folder (a gift page is /gifts/<id>/).
-    const base = new URL(`${import.meta.env.BASE_URL}ocr/`, document.baseURI).href
-    const worker = await createWorker('eng', 1, {
-      workerPath: `${base}worker.min.js`, corePath: base, langPath: base.replace(/\/$/, ''), gzip: true,
-    })
-    await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK })
-    return async (crop: Pixels) => {
-      const c = document.createElement('canvas')
-      c.width = crop.width
-      c.height = crop.height
-      c.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(crop.data), crop.width, crop.height), 0, 0)
-      return (await worker.recognize(c)).data.text
-    }
-  })()
-  ocr.catch(() => { ocr = null })
-  return ocr
-}
 
 /** The part of a card to show next to its match: the art, or the name if that's what was read. */
 function cropFor(m: CardMatch): Found['crop'] {
@@ -139,9 +113,9 @@ async function readIdentities(pixels: Pixels, identities: Identity[], progress: 
   let matches = readIdentityScreenshot(pixels, refs, { refs: icons, sinnerOf, rarityOf })
   // Cards whose art doesn't settle it but whose name shows (cut off by the top bar, say): read the name.
   if (matches.some((m) => m.nameShows)) {
-    progress(ocr ? 'Reading names…' : 'Reading names… (the first time, this loads the text reader: about 7 MB)')
+    progress(ocrLoaded() ? 'Reading names…' : 'Reading names… (the first time, this loads the text reader: about 7 MB)')
     try {
-      matches = await readNames(pixels, matches, identities, await loadOcr())
+      matches = await readNames(pixels, matches, identities, recognizeText)
     } catch {
       // No text reader (offline, or the downloaded copy of the site): the art's answers stand.
     }

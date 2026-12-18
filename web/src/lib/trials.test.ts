@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { gameData } from './data'
 import { DEFAULT_RUN, defaultFloors, makeContext } from './scoring'
-import { TRIALS, judgeCards, parseTrial, trialHarm } from './trials'
+import { TRIALS, beatsRefusing, judgeCards, parseTrial, refuseCost, trialHarm } from './trials'
 
 const byId = (id: string) => gameData.identities.find((x) => x.id === id)!
 const heishou = ['the-lord-of-hongyuan-hong-lu', 'heishou-pack-mao-branch-adept-faust', 'heishou-pack-mao-branch-ryoshu',
@@ -45,6 +45,23 @@ describe('Mounting Trials (Finley, 2026-12-18)', () => {
     expect(first.card.gift.id).toBe(exclusive.id)
     expect(second.harm!.clashy).toBe(true)
     expect(second.why.join(' ')).toMatch(/General gift/)
+  })
+
+  it('compares each card with refusing, which gives a random trial from the offer instead (the game\'s warning)', () => {
+    // Gifts that do nothing for Heishou, so it comes down to the trials.
+    const junk = gameData.gifts.filter((g) => g.pools.includes('main') && (!g.keyword || g.keyword === 'None') && (g.tier ?? 0) === 1).slice(0, 3)
+    const judged = judgeCards([
+      { gift: junk[0], effect: trial('Defense Level Up'), level: 1 },
+      { gift: junk[1], effect: trial('Growth II'), level: 1 },
+      { gift: junk[2], effect: trial('Brutality'), level: 2 },
+    ], ctx)
+    const refuse = refuseCost(judged)!
+    const mild = judged.find((j) => j.card.effect === trial('Defense Level Up'))!
+    const harsh = judged.find((j) => j.card.effect === trial('Brutality'))!
+    // The mildest trial beats a random one; the clash trial on a gift you don't need doesn't.
+    expect(beatsRefusing(mild, refuse)).toBeGreaterThan(0)
+    expect(beatsRefusing(harsh, refuse)).toBeLessThan(0)
+    expect(refuseCost([{ ...mild, harm: null }])).toBeNull()
   })
 
   it('waits for the trial before counting harm', () => {

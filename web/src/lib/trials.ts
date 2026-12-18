@@ -1,8 +1,11 @@
 /**
  * Mounting Trials: on Hard, the boss reward is a choice of E.G.O gifts, each with a trial that
  * buffs enemies for the rest of the run (and raises their level by 1 or 2). You can take up to two
- * cards, or none ("you do not have to take 2, you can take none if none are worth it"). Which ones,
- * if any? (Finley, 2026-12-18.) A card is worth taking when its net (below) is 0 or more.
+ * cards, but refusing doesn't skip the trials: "You will gain random Trials equal to the number of
+ * your remaining choices" (the game's warning, Finley's screenshot, 2026-12-18; the wiki says they're
+ * drawn from the offered ones). So a card is worth taking when it beats a random trial from the offer:
+ * its gift's value plus how much milder its trial is than the offer's average (`beatsRefusing`).
+ * (Finley, 2026-12-18.)
  *
  * "If you can't clash a skill, the only way you would win without dying would be being faster and
  * doing enough damage to stagger, so clash is typically the best thing to preserve for yourself with
@@ -213,4 +216,18 @@ export function judgeCards(cards: TrialCard[], ctx: RunContext): JudgedCard[] {
     if (harm?.clashy) why.push('Its trial makes enemies stronger in clashes: the hardest to make up for, since a skill you can\'t clash only wins by being faster and staggering first')
     return { card, giftValue, value, findable: f, harm, net: value - (harm?.harm ?? 0), why }
   }).sort((a, b) => b.net - a.net)
+}
+
+/**
+ * What refusing a choice costs on average: a random trial from the offer (the mean harm of the
+ * offered trials). Null until every card's trial is in.
+ */
+export function refuseCost(judged: JudgedCard[]): number | null {
+  if (!judged.length || judged.some((j) => !j.harm)) return null
+  return judged.reduce((a, j) => a + j.harm!.harm, 0) / judged.length
+}
+
+/** How much better taking this card is than refusing (a random trial instead, and no gift). */
+export function beatsRefusing(j: JudgedCard, refuse: number): number {
+  return j.net + refuse
 }

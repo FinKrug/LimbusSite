@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { giftOfferValue, type GiftOffer } from '../lib/events'
-import { TRIALS, judgeCards, parseTrial, readable, type JudgedCard } from '../lib/trials'
+import { readTrialScreen } from '../lib/trialshot'
+import { pixelsOf, readLines } from './ocr'
+import { TRIALS, beatsRefusing, judgeCards, parseTrial, readable, refuseCost, type JudgedCard } from '../lib/trials'
 import { BadPick } from './FeedbackDialog'
 import type { RunContext } from '../lib/scoring'
 import type { Gift } from '../lib/types'
@@ -42,6 +44,32 @@ export function RewardPicker({ ctx, gifts, owned, onOwnedChange, title, hint, pr
   const [offered, setOffered] = useState<string[]>(preset)
   const [trialOf, setTrialOf] = useState<Record<string, TrialPick>>({})
   const setTrial = (id: string, patch: Partial<TrialPick>) => setTrialOf((t) => ({ ...t, [id]: { ...(t[id] ?? NO_TRIAL), ...patch } }))
+  // A screenshot of the boss reward screen fills in the gifts, trials and Enemy Level Up (lib/trialshot.ts).
+  const [reading, setReading] = useState<string | null>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const readShot = async (file: Blob) => {
+    setReading('Reading the screenshot… (the first time takes a few seconds)')
+    try {
+      const cards = await readTrialScreen(await pixelsOf(file), gifts, readLines)
+      const found = cards.filter((c) => c.gift)
+      if (!found.length) { setReading('No gift cards found. Use a screenshot of the whole boss reward screen.'); return }
+      setOffered(found.map((c) => c.gift!.id))
+      setTrialOf(Object.fromEntries(found.map((c) => {
+        const known = c.trial ? TRIALS.find((t) => t.name === c.trial) : undefined
+        const pick: TrialPick = known ? { id: known.id, text: '', level: c.level ?? 1 }
+          : c.effect ? { id: 'custom', text: c.effect, level: c.level ?? 1 } : { ...NO_TRIAL, level: c.level ?? 1 }
+        return [c.gift!.id, pick]
+      })))
+      setTaken(null)
+      setTakenCount(0)
+      const missed = cards.length - found.length
+      const unsure = found.filter((c) => !c.effect || c.level === null).length
+      setReading(`Read ${found.length} card${found.length > 1 ? 's' : ''}${missed ? ` (${missed} gift name${missed > 1 ? 's' : ''} couldn't be matched: add ${missed > 1 ? 'them' : 'it'} with the search)` : ''}.`
+        + (unsure ? ` Check the trial or Enemy Level Up on ${unsure} of them.` : ' Check them against the game.'))
+    } catch (e) {
+      setReading(`Couldn't read it: ${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
   const effectOf = (id: string): string | null => {
     const t = trialOf[id]
     if (!t?.id) return null
@@ -70,19 +98,23 @@ export function RewardPicker({ ctx, gifts, owned, onOwnedChange, title, hint, pr
   const otherTrials = trials ? TRIALS.filter((t) => !floorTrials.includes(t)) : []
   // With trials: a plain Take / Skip per card (Finley, 2026-12-18: make it easier to tell).
   const left = Math.max(1, picks - takenCount)
+  const refuse = judged ? refuseCost([...judged.values()].map((x) => x.j)) : null
   const verdictOf = (id: string, k: number): Verdict | null => {
     const j = judged?.get(id)?.j
     if (!j) return null
     if (!j.harm) return { cls: 'pending', label: 'Set its trial', reason: 'Pick its trial below to see if it\'s worth taking.' }
-    // Up to `picks` cards, and only ones worth their trial: you can take none (Finley, 2026-12-18).
-    if (j.net >= 0) {
-      return k < left
-        ? { cls: 'take', label: 'Take', reason: 'Worth more to your team than its trial costs.' }
-        : { cls: 'skip', label: 'Skip', reason: `Worth it on its own, but you can only take ${picks} and the ${left === 1 ? 'one' : left} above ${left === 1 ? 'is' : 'are'} better.` }
+    // Refusing still gives a random trial from the offer (the game's warning, Finley 2026-12-18), so
+    // a card is worth taking when it beats that: up to `picks` of them, best first.
+    if (refuse === null) return null
+    if (beatsRefusing(j, refuse) >= 0) {
+      if (k >= left) return { cls: 'skip', label: 'Skip', reason: `Better than refusing, but you only have ${left === 1 ? 'one choice' : `${left} choices`} and the ${left === 1 ? 'one' : left} above ${left === 1 ? 'is' : 'are'} better.` }
+      return { cls: 'take', label: 'Take', reason: j.harm.harm <= refuse
+        ? `Its trial is milder than the random one you'd get by refusing${j.value >= 1 ? ', and the gift helps your team' : ''}.`
+        : 'The gift makes up for a trial that\'s harsher than average.' }
     }
-    return { cls: 'skip', label: 'Skip', reason: j.findable === 'general' && j.harm.harm > j.value
-        ? 'A gift you can find anywhere isn\'t worth this trial.'
-        : 'Its trial costs more than the gift is worth.' }
+    return { cls: 'skip', label: 'Refuse', reason: j.findable === 'general' && j.value > 0
+      ? 'A gift you can find anywhere doesn\'t make up for this trial: a random one from this offer is milder on average.'
+      : 'Refusing is better: a random trial from this offer is milder on average, and the gift doesn\'t make up for it.' }
   }
   const names = (rs: typeof order) => rs.map((r) => r.gift.name)
   const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0] ?? '')
@@ -98,9 +130,20 @@ export function RewardPicker({ ctx, gifts, owned, onOwnedChange, title, hint, pr
   }
 
   return (
-    <section className="panel reward-picker">
+    <section className="panel reward-picker" tabIndex={trials ? -1 : undefined}
+      onPaste={trials ? (e) => { const f = [...e.clipboardData.files].find((x) => x.type.startsWith('image/')); if (f) { e.preventDefault(); void readShot(f) } } : undefined}
+      onDragOver={trials ? (e) => e.preventDefault() : undefined}
+      onDrop={trials ? (e) => { const f = [...e.dataTransfer.files].find((x) => x.type.startsWith('image/')); if (f) { e.preventDefault(); void readShot(f) } } : undefined}>
       <h2>{title}</h2>
       <p className="muted small">{hint}</p>
+      {trials && (
+        <div className="trial-shot">
+          <button className="btn small-btn" onClick={() => fileRef.current?.click()}>📷 Read a screenshot</button>
+          <span className="muted small">of the boss reward screen (or paste it here with Ctrl+V, or drop it on this box). Read in your browser, never uploaded.</span>
+          <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void readShot(f); e.target.value = '' }} />
+          {reading && <p className="small trial-shot-status" role="status">{reading}</p>}
+        </div>
+      )}
       <GiftSearch gifts={gifts} owned={new Set(owned)} placeholder="Add a gift you're being offered…"
         onPick={(g) => { if (!offered.includes(g.id)) setOffered([...offered, g.id]); setTaken(null); if (takenCount >= picks) setTakenCount(0) }} />
       {taken && (
@@ -126,18 +169,20 @@ export function RewardPicker({ ctx, gifts, owned, onOwnedChange, title, hint, pr
               return take.length ? (
                 <p className="trial-verdict">
                   <span className="verdict verdict-take">Take</span> <b>{list(names(take))}</b>
+                  {take.length < left && <>, then press <b>Refuse Gift</b> for the {left - take.length === 1 ? 'other choice' : 'rest'}</>}
                   {skip.length > 0 && <>{'  '}<span className="verdict verdict-skip">Skip</span> {list(names(skip))}</>}
+                  {take.length < left && <span className="muted small"> A random trial from this offer is milder on average than what's left.</span>}
                 </p>
               ) : (
                 <p className="trial-verdict">
-                  <span className="verdict verdict-skip">Take none</span> <b>Press Refuse Gift:</b> none of these gifts is worth its trial for your team.
+                  <span className="verdict verdict-skip">Refuse</span> <b>Press Refuse Gift:</b> the {left === 1 ? 'random trial' : `${left} random trials`} you get instead {left === 1 ? 'is' : 'are'} milder on average than these cards.
                 </p>
               )
             })()
           )}
           <p className="small muted">
-            You can take up to {picks}, or none if none are worth it. A card is worth taking when the gift does more for your team
-            than its trial costs; trials that make enemies better at clashing cost the most.
+            You get {picks} trials either way: Refuse Gift gives you random ones from this offer instead. So a card is worth taking
+            when its gift and its trial beat a random trial{refuse !== null ? ` (about ${refuse.toFixed(1)} on average here)` : ''}; trials that make enemies better at clashing cost the most.
           </p>
         </div>
       )}
@@ -157,7 +202,7 @@ export function RewardPicker({ ctx, gifts, owned, onOwnedChange, title, hint, pr
                   {KIND_TAG[offer.kind] && <> · <span className="tag">{KIND_TAG[offer.kind]}</span></>}
                 </p>
                 {trials && <TrialRow pick={trialOf[id] ?? NO_TRIAL} onChange={(patch) => setTrial(id, patch)}
-                  floor={trials.floor} floorTrials={floorTrials} otherTrials={otherTrials} judged={judged!.get(id)!.j} />}
+                  floor={trials.floor} floorTrials={floorTrials} otherTrials={otherTrials} judged={judged!.get(id)!.j} refuse={refuse} />}
               </div>
               {(() => {
                 const v = judged ? Math.max(0, judged.get(id)!.j.net) : offer.value
@@ -185,9 +230,9 @@ export function RewardPicker({ ctx, gifts, owned, onOwnedChange, title, hint, pr
 }
 
 /** A card's trial: pick it (this floor's first), or type it in; its Enemy Level Up; and what it costs. */
-function TrialRow({ pick, onChange, floor, floorTrials, otherTrials, judged }: {
+function TrialRow({ pick, onChange, floor, floorTrials, otherTrials, judged, refuse }: {
   pick: TrialPick; onChange: (p: Partial<TrialPick>) => void; floor: number
-  floorTrials: typeof TRIALS; otherTrials: typeof TRIALS; judged: JudgedCard
+  floorTrials: typeof TRIALS; otherTrials: typeof TRIALS; judged: JudgedCard; refuse: number | null
 }) {
   const typed = pick.id === 'custom'
   const unreadable = typed && pick.text.trim() !== '' && !readable(parseTrial(pick.text))
@@ -227,6 +272,8 @@ function TrialRow({ pick, onChange, floor, floorTrials, otherTrials, judged }: {
             The gift is worth {judged.value.toFixed(1)}{judged.value !== judged.giftValue ? ` (${judged.giftValue.toFixed(1)} for your team, less as it's easy to find)` : ''};
             {' '}its trial costs about {h.harm.toFixed(1)}, so{' '}
             <b className={judged.net >= 0 ? 'trial-net-good' : 'trial-net-bad'}>{judged.net >= 0 ? '+' : ''}{judged.net.toFixed(1)}</b> overall.
+            {refuse !== null && <> Refusing instead gets a random trial from this offer, about {refuse.toFixed(1)} on average, so taking it is{' '}
+              <b className={beatsRefusing(judged, refuse) >= 0 ? 'trial-net-good' : 'trial-net-bad'}>{beatsRefusing(judged, refuse) >= 0 ? '+' : ''}{beatsRefusing(judged, refuse).toFixed(1)}</b> against refusing.</>}
             {' '}Enemies get {h.parts.map((p) => p.text).join(', ')}.
           </p>
           {judged.why.slice(1).map((w) => <p key={w} className="muted">{w}.</p>)}
