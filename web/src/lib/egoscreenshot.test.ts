@@ -1,5 +1,5 @@
 /// <reference types="node" />
-// Node-only test: Finley's Sinners › E.G.O screenshots (2026-11-15), cropped to the cards and halved.
+// Node-only test: Finley's Sinners › E.G.O screenshots (2026-11-15 and 2026-12-18), cropped to the cards and halved.
 import { describe, expect, it } from 'vitest'
 import atlasMeta from '../data/ego_art.json'
 import { gameData } from './data'
@@ -23,6 +23,16 @@ const SCROLLED = [
   'pursuance-rodion', 'mirror-touch-rodion', 'impending-day-sinclair', 'branch-of-knowledge-sinclair',
   'tears-of-the-tarnished-blood-sinclair', 'harmony-sinclair', 'to-pathos-mathos-outis', 'lantern-gregor',
   'solemn-lament-gregor', 'suddenly-one-day-gregor', 'unbrilliant-glory-gregor',
+]
+
+/**
+ * The plain collection screen (Sinners › E.G.O, ALL, Obtained; 1920 px): no orange rings, only a
+ * thin tan line round each E.G.O. Red Sheet is equipped (it glows). Two lanterns, Gregor's and Sinclair's.
+ */
+const COLLECTION = [
+  'i-ll-go-fer-scissors-how-bout-you-outis', 'crushbound-past-meursault', 'red-sheet-don-quixote', 'everlasting-faust',
+  'garden-of-thorns-gregor', 'lantern-sinclair', 'la-sangre-de-sancho-don-quixote', 'snagharpoon-ishmael',
+  'branch-of-knowledge-sinclair', 'suddenly-one-day-gregor', 'lantern-gregor', 'solemn-lament-yi-sang', 'telepole-heathcliff',
 ]
 
 describe('E.G.O screenshot import', () => {
@@ -50,6 +60,12 @@ describe('E.G.O screenshot import', () => {
     const m = readEgoScreenshot(fixture('egos-scrolled.png'), refs)
     expect(m.map((x) => x.candidates[0].id)).toEqual(SCROLLED)
     expect(m.find((x) => x.candidates[0].id === 'bygone-days-ishmael')!.candidates.some((c) => c.id === 'bygone-days-yi-sang')).toBe(false)
+  })
+
+  it('reads the collection screen, whose rings are a thin tan line', () => {
+    const m = readEgoScreenshot(fixture('egos-collection.png'), refs)
+    expect(m.map((x) => x.candidates[0].id)).toEqual(COLLECTION)
+    expect(m.every((x) => x.confidence === 'sure')).toBe(true)
   })
 
   it('finds nothing in a picture without E.G.O', () => {

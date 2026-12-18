@@ -212,8 +212,9 @@ export function EgoImport({ egos, owned, onAdd, startOpen }: {
   egos: Ego[]; owned: ReadonlySet<string>; onAdd: (ids: string[]) => void; startOpen?: boolean
 }) {
   const byId = useMemo(() => new Map(egos.map((e) => [e.id, e])), [egos])
+  const allIds = useMemo(() => egos.map((e) => e.id), [egos])
   return (
-    <ScreenshotImport owned={owned} onAdd={onAdd} startOpen={startOpen} read={readEgos}
+    <ScreenshotImport owned={owned} onAdd={onAdd} startOpen={startOpen} read={readEgos} allIds={allIds}
       noun={['E.G.O', 'E.G.O']} pitch="screenshot your E.G.O list in the game"
       steps={<>
         <li>In the game, open <b>Sinners › E.G.O</b>, pick <b>ALL</b> on the left, and tick <b>Obtained</b> at the top right.</li>
