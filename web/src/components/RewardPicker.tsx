@@ -25,6 +25,7 @@ interface Props {
 
 /** A card's trial: one from TRIALS, or typed in ('custom'), and its Enemy Level Up. */
 type TrialPick = { id: string; text: string; level: number }
+type Verdict = { cls: 'take' | 'least' | 'skip' | 'pending'; label: string; reason: string }
 const NO_TRIAL: TrialPick = { id: '', text: '', level: 1 }
 
 const KIND_TAG: Record<GiftOffer['kind'], string | null> = {
@@ -67,6 +68,25 @@ export function RewardPicker({ ctx, gifts, owned, onOwnedChange, title, hint, pr
   const missingTrials = judged ? order.filter((r) => !judged.get(r.id)!.j.harm).length : 0
   const floorTrials = trials ? TRIALS.filter((t) => trials.floor >= t.floors[0] && trials.floor <= t.floors[1]) : []
   const otherTrials = trials ? TRIALS.filter((t) => !floorTrials.includes(t)) : []
+  // With trials: a plain Take / Skip per card (Finley, 2026-12-18: make it easier to tell).
+  const left = Math.max(1, picks - takenCount)
+  const verdictOf = (id: string, k: number): Verdict | null => {
+    const j = judged?.get(id)?.j
+    if (!j) return null
+    if (!j.harm) return { cls: 'pending', label: 'Set its trial', reason: 'Pick its trial below to see if it\'s worth taking.' }
+    if (k < left) {
+      return j.net >= 0
+        ? { cls: 'take', label: 'Take', reason: 'Worth more to your team than its trial costs.' }
+        : { cls: 'least', label: 'Take (least bad)', reason: `Not worth its trial, but you have to take ${picks} and this costs you the least.` }
+    }
+    return j.net >= 0
+      ? { cls: 'skip', label: 'Skip', reason: `Worth it on its own, but the ${left === 1 ? 'one' : left} above ${left === 1 ? 'is' : 'are'} better.` }
+      : { cls: 'skip', label: 'Skip', reason: j.findable === 'general' && j.harm.harm > j.value
+        ? 'A gift you can find anywhere isn\'t worth this trial.'
+        : 'Its trial costs more than the gift is worth.' }
+  }
+  const names = (rs: typeof order) => rs.map((r) => r.gift.name)
+  const list = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : xs[0] ?? '')
 
   const take = (g: Gift) => {
     const next = addGift(owned, g.id, g.tier)
@@ -97,22 +117,35 @@ export function RewardPicker({ ctx, gifts, owned, onOwnedChange, title, hint, pr
         </p>
       )}
       {trials && ranked.length > 0 && (
-        <p className="small trial-note">
-          Each gift comes with its <b>Mounting Trial</b>: pick it on the card (or type it in as the game shows it) and set its Enemy Level Up.
-          You take {picks}, and refusing a gift only makes the game pick one of these trials at random, so take the {picks} best cards.
-          A trial that makes enemies stronger in clashes costs the most{missingTrials > 0 ? `. ${missingTrials} card${missingTrials > 1 ? 's' : ''} still need${missingTrials > 1 ? '' : 's'} a trial.` : '.'}
-          {judged && missingTrials === 0 && order.length >= picks && order.slice(0, picks).every((r) => judged.get(r.id)!.j.net < 0) && (
-            <> <b>None of these gifts is worth its trial for your team:</b> the {picks} marked are the least bad, since you have to take {picks}.</>
+        <div className="trial-note">
+          {missingTrials > 0 ? (
+            <p className="trial-verdict">Set the trial on {missingTrials === ranked.length ? 'each card' : `${missingTrials} more card${missingTrials > 1 ? 's' : ''}`} to see which to take.</p>
+          ) : (
+            <p className="trial-verdict">
+              <span className="verdict verdict-take">Take</span> <b>{list(names(order.slice(0, left)))}</b>
+              {order.length > left && <>{'  '}<span className="verdict verdict-skip">Skip</span> {list(names(order.slice(left)))}</>}
+              {order.slice(0, left).every((r) => judged!.get(r.id)!.j.net < 0) && (
+                <span className="muted small"> None of these is really worth its trial for your team; {left === 1 ? 'that one costs' : 'those cost'} the least.</span>
+              )}
+            </p>
           )}
-        </p>
+          <p className="small muted">
+            You take {picks}. Refusing a gift only makes the game pick one of these trials at random, so take the best {picks}.
+            Trials that make enemies better at clashing cost the most.
+          </p>
+        </div>
       )}
       {ranked.length > 0 && (
         <ol className="reward-list">
           {order.map(({ id, gift, offer }, k) => (
-            <li key={id} className={k < (trials ? Math.max(1, picks - takenCount) : 1) && ranked.length > 1 ? 'reward best' : 'reward'}>
+            <li key={id} className={`${k < (trials ? left : 1) && ranked.length > 1 ? 'reward best' : 'reward'}${trials && verdictOf(id, k)?.cls === 'skip' ? ' reward-skip' : ''}`}>
               <span className="reward-rank">{k + 1}</span>
               <div className="reward-main">
                 <GiftLabel gift={gift} icon={28} />
+                {trials && (() => {
+                  const v = verdictOf(id, k)
+                  return v && <p className="small trial-card-verdict"><span className={`verdict verdict-${v.cls}`}>{v.label}</span> {v.reason}</p>
+                })()}
                 <p className="small muted">
                   {offer.why.slice(gift.name.length + 2) || offer.why}
                   {KIND_TAG[offer.kind] && <> · <span className="tag">{KIND_TAG[offer.kind]}</span></>}
@@ -129,10 +162,9 @@ export function RewardPicker({ ctx, gifts, owned, onOwnedChange, title, hint, pr
                 )
               })()}
               <span className="reward-actions">
-                {k < Math.max(1, picks - takenCount) && ranked.length > 1 && <span className="reward-pick">Take this</span>}
-                {judged && k >= Math.max(1, picks - takenCount) && judged.get(id)!.j.harm && judged.get(id)!.j.net < 0 && <span className="muted small">Not worth its trial</span>}
+                {!trials && k < Math.max(1, picks - takenCount) && ranked.length > 1 && <span className="reward-pick">Take this</span>}
                 <BadPick giftId={id} context={`Reward choice: ranked #${k + 1} of ${ranked.length}`} />
-                <button className={k === 0 ? 'btn primary small-btn' : 'btn small-btn'} onClick={() => take(gift)} data-tap-once>Got it</button>
+                <button className={(trials ? k < left && verdictOf(id, k)?.cls !== 'pending' : k === 0) ? 'btn primary small-btn' : 'btn small-btn'} onClick={() => take(gift)} data-tap-once>Got it</button>
                 <button className="icon-btn" aria-label={`Remove ${gift.name}`} onClick={() => setOffered(offered.filter((x) => x !== id))}>×</button>
               </span>
             </li>
@@ -183,13 +215,17 @@ function TrialRow({ pick, onChange, floor, floorTrials, otherTrials, judged }: {
       )}
       {unreadable && <p className="trial-why">Couldn't read that: write it as the game does, like "Offense Level +1, Max HP +5%".</p>}
       {h && (
-        <p className="trial-why">
-          Enemies get {h.parts.slice(0, 4).map((p) => p.text).join(', ')}{h.parts.length > 4 ? '…' : ''}.
-          {' '}Worth {judged.value.toFixed(1)}{judged.value !== judged.giftValue ? ` (${judged.giftValue.toFixed(1)} for your team, less as it's easy to find)` : ''}, its trial costs about {h.harm.toFixed(1)}:
-          {' '}<b className={judged.net >= 0 ? 'trial-net-good' : 'trial-net-bad'}>{judged.net >= 0 ? '+' : ''}{judged.net.toFixed(1)}</b>.
-        </p>
+        <details className="trial-why">
+          <summary>Why? <span className="muted">Enemies get {h.parts.slice(0, 3).map((p) => p.text).join(', ')}{h.parts.length > 3 ? '…' : ''}</span></summary>
+          <p>
+            The gift is worth {judged.value.toFixed(1)}{judged.value !== judged.giftValue ? ` (${judged.giftValue.toFixed(1)} for your team, less as it's easy to find)` : ''};
+            {' '}its trial costs about {h.harm.toFixed(1)}, so{' '}
+            <b className={judged.net >= 0 ? 'trial-net-good' : 'trial-net-bad'}>{judged.net >= 0 ? '+' : ''}{judged.net.toFixed(1)}</b> overall.
+            {' '}Enemies get {h.parts.map((p) => p.text).join(', ')}.
+          </p>
+          {judged.why.slice(1).map((w) => <p key={w} className="muted">{w}.</p>)}
+        </details>
       )}
-      {judged.why.slice(1).map((w) => <p key={w} className="trial-why muted">{w}.</p>)}
     </div>
   )
 }

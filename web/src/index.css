@@ -1360,6 +1360,16 @@ p.skill-best { background: none; border-color: var(--line); }
 .trial-row .trial-text { flex: 1 1 260px; min-width: 200px; }
 .trial-why { flex-basis: 100%; margin: 2px 0 0; }
 .trial-net-good { color: var(--good); }
+.trial-verdict { margin: 0 0 4px; font-size: 15px; line-height: 1.8; }
+.trial-card-verdict { margin: 2px 0; }
+.verdict { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; border: 1px solid currentColor; }
+.verdict-take { color: var(--good); }
+.verdict-least { color: var(--accent); }
+.verdict-skip { color: var(--bad); }
+.verdict-pending { color: var(--muted); }
+.reward.reward-skip .reward-main > :not(.trial-card-verdict):not(.trial-row) { opacity: 0.6; }
+.trial-why summary { cursor: pointer; }
+.trial-why p { margin: 4px 0 0; }
 .trial-net-bad { color: var(--bad); }
 .not-there { margin-left: 6px; color: var(--muted); }
 .missing-line { margin: 8px 0 0; }
