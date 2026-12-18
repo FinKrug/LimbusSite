@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   FUSE_NOW_SHARE, FUSION_KEYWORDS, canFuse as fusable, REGULAR_SLOTS, SUPER_SLOTS, fodder, forecast, isSpare, fusionPoints, fusionTier, keywordChance,
   fusionKeywords, matchRecipe, recipePlans, setOrComboOf, suggestedFusions, type FuseOdds, type FusionIdea, type RecipePlan,
@@ -42,6 +42,8 @@ export function FusionTab({ ctx, owned, onOwnedChange, run, pack, teamKeywords, 
   const slots = isSuper ? SUPER_SLOTS : REGULAR_SLOTS
   const [keyword, setKeyword] = useState<string | null>(teamKeywords[0] ?? null)
   const [bench, setBench] = useState<string[]>([])
+  // Switched to a regular shop (here or at the top of the page): only 3 slots.
+  useEffect(() => { if (!isSuper && bench.length > REGULAR_SLOTS) setBench((b) => b.slice(0, REGULAR_SLOTS)) }, [isSuper, bench.length])
   const [sort, setSort] = useState<Sort>('tier')
   const [picking, setPicking] = useState(false)
   const [guide, setGuide] = useState(false)

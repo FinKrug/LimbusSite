@@ -15,7 +15,6 @@ interface Props {
   buffs: Buffs
   cost: number | null
   superShop: boolean
-  onSuperShopChange: (v: boolean) => void
   /** Take a paid refresh's price off your Cost (negative: give it back). */
   onSpend: (amount: number, label: string) => void
   /** What keeping the Cost is worth on this floor (costsave.ts). */
@@ -83,7 +82,7 @@ const HUNTS_SHOWN = 4
  * Shop refreshes on the overview (lib/shoprefresh.ts): both kinds, what each one's chances are for
  * this team, and how many to do before stopping.
  */
-export function ShopRefresh({ ctx, ranked, availableNow, moves, buffs, cost, superShop, onSuperShopChange, onSpend, saveBar }: Props) {
+export function ShopRefresh({ ctx, ranked, availableNow, moves, buffs, cost, superShop, onSpend, saveBar }: Props) {
   // Paid refreshes done at this shop, per floor (the price goes up 15 each time), and free ones used.
   // n = paid normal refreshes, kw = paid keyword refreshes (Finley, 2026-11-23: count those too).
   // log: what each paid one cost, so taking one back refunds what was paid.
@@ -130,9 +129,7 @@ export function ShopRefresh({ ctx, ranked, availableNow, moves, buffs, cost, sup
     <section className="panel shop-refresh">
       <div className="shop-refresh-head">
         <h3>Refreshing the shop</h3>
-        {hard && (
-          <label className="small"><input type="checkbox" checked={superShop} onChange={(e) => onSuperShopChange(e.target.checked)} /> This is a Super Shop</label>
-        )}
+        {hard && superShop && <span className="small muted">★ Super Shop</span>}
       </div>
       <p className="muted small">
         The shop shows {a.slots} gifts out of the {a.pool} it can sell here. <b>{a.wanted.length}</b> of them

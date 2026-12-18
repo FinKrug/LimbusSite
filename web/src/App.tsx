@@ -513,7 +513,7 @@ export default function App() {
   }, [tab, teamIdentities, deployed, swaps, ctx, loadout, ctxRun, shopRanked, enhanced, availableNow, isSuperShop, shopSwapsLeft])
   // Refreshing the shop, on the overview and the Buy tab (one set of counts, kept in ShopRefresh).
   const refreshProps = {
-    ctx, ranked: shopRanked, availableNow, buffs: prerun.buffs, superShop: superShop && run.difficulty !== 'normal', onSuperShopChange: setSuperShop,
+    ctx, ranked: shopRanked, availableNow, buffs: prerun.buffs, superShop: superShop && run.difficulty !== 'normal',
     onSpend: spend, saveBar: saveAdv ? saveAdv.bar - saveAdv.meterBonus : undefined,
   }
   // Fusing on the overview: free, so it comes first (recipes you can make, the best random fusions).
@@ -698,6 +698,17 @@ export default function App() {
     </nav>
   )
 
+  // Regular or Super Shop, at the top of every shop page on Hard (Finley, 2026-12-18: make it easier
+  // to switch). It changes how many gifts the shop shows, the skill swaps it allows and fusion slots.
+  const shopKind = run.difficulty !== 'normal' && (
+    <div className="shop-kind" role="group" aria-label="Which shop is this?">
+      <span className="shop-kind-label small">This shop is</span>
+      <button className={`chip-btn${superShop ? '' : ' on'}`} aria-pressed={!superShop} onClick={() => setSuperShop(false)}>Regular</button>
+      <button className={`chip-btn shop-kind-super${superShop ? ' on' : ''}`} aria-pressed={superShop} onClick={() => setSuperShop(true)}>★ Super Shop</button>
+      <span className="muted small">{superShop ? '7 gifts, 2 Sinners to swap + ID Skill Search, 5-slot fusion' : 'Super Shops: the shop screen says so at the top'}</span>
+    </div>
+  )
+
   // The Boss screen: the floor's boss event, if the wiki has one (others on request).
   const bossEvents = stage === 'boss' && currentPack ? eventsForPack(gameData.events ?? [], currentPack).filter((e) => e.boss) : []
   // Next phase: through the floor, then on to the next one.
@@ -715,6 +726,8 @@ export default function App() {
   const floorCleared = (f: number) => ({ label: `Floor ${f} cleared`, sub: `On to floor ${f + 1}`, go: () => {
     setRun(withFloor(run, f + 1))
     setOffered([])
+    // Each floor's shop is rolled anew: a Super Shop doesn't carry over.
+    setSuperShop(false)
     setBossSearch(false)
     setCleared((c) => ({ key: (c?.key ?? 0) + 1, title: `Floor ${f} cleared`, sub: `Floor ${f + 1} of ${run.floors}` }))
     openStage('packs')
@@ -1012,6 +1025,7 @@ export default function App() {
             <main className="main">
               <BuffNotes title="Your Starlight buffs at this shop" notes={shopBuffNotes} giftsById={ctx.giftsById} owned={owned} onAdd={addMany} />
               {tab !== 'shophome' && <ShopAdvice ctx={ctx} ranked={shopRanked} levels={enhanced} availableNow={availableNow} tab={tab} onOpen={setTab} keep={keepCost} cost={shopCost} />}
+              {shopKind}
               {subNav}
               {tab === 'shophome' && (
                 <ShopOverview moves={shopOverview} hasTeam={teamIdentities.length > 0} hasGifts={owned.length > 0} keep={keepCost}

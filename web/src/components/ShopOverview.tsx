@@ -31,7 +31,7 @@ interface Props {
   cost: number | null
   onCostChange: (c: number | null) => void
   /** For the refresh advice. */
-  refresh: { ctx: RunContext; ranked: GiftScore[]; availableNow: Set<string>; buffs: Buffs; superShop: boolean; onSuperShopChange: (v: boolean) => void; onSpend: (amount: number, label: string) => void; saveBar?: number }
+  refresh: { ctx: RunContext; ranked: GiftScore[]; availableNow: Set<string>; buffs: Buffs; superShop: boolean; onSpend: (amount: number, label: string) => void; saveBar?: number }
   /** Save or spend on this floor (costsave.ts), and the Super Shop chance shown in the shop. */
   save?: SaveAdvice
   /** The chance you entered for this floor's shop, and Cost marked spent here since (save.meter is the two together). */
@@ -244,7 +244,7 @@ export function ShopOverview({ moves, hasTeam, hasGifts, keep = null, floorsLeft
           Value per Cost compared with a typical good gift from this shop. Fusing isn't listed: see Fuse for recipes you're close to.
           {' '}Skill swaps come two ways: <b>Skill Replacement</b> ({[45, 75, 120].map((n) => n * scale).join(' / ')}) is for whichever Sinner the shop rolled;
           {' '}<b>ID Skill Search</b> ({[90, 150, 240].map((n) => n * scale).join(' / ')}, or 25 / 50 / 75 Starlight) lets you pick the Sinner, and only Super Shops have it
-          {superShop ? '' : ' (tick "This is a Super Shop" above when you\'re in one)'}.
+          {superShop ? '' : ' (switch to Super Shop at the top of the page when you\'re in one)'}.
         </p>
       </section>
     </div>

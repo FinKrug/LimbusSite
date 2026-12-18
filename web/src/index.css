@@ -1352,6 +1352,10 @@ p.skill-best { background: none; border-color: var(--line); }
 .team-focus-kw { display: inline-flex; align-items: center; gap: 4px; }
 .stage-main { display: grid; gap: 4px; }
 .sub-tabs { margin-bottom: 4px; }
+.shop-kind { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 8px; }
+.shop-kind-label { color: var(--muted); }
+.shop-kind .chip-btn { padding: 5px 14px; font-size: 14px; }
+.shop-kind-super.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
 .tools-menu { position: relative; }
 .tools-list {
