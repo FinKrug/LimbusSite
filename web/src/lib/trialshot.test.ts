@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path'
 import { createWorker, PSM } from 'tesseract.js'
 import { gameData } from './data'
 import { parseTrial } from './trials'
-import { fixEffect, readTrialScreen, trialForEffect, type ReadLines } from './trialshot'
+import { fixEffect, readTrialScreen, trialFamily, trialForEffect, type ReadLines } from './trialshot'
 import { shrink } from './egoscreenshot'
 import { readPng } from './__fixtures__/readpng'
 import { writePng } from './__fixtures__/writepng'
@@ -56,6 +56,10 @@ const LATER = [
   { file: 'boss-trials-floor9.png', floor: 9, cards: [
     ['Melted Eyeball', 'Resilient IX', 2], ['Microprecision Time Accelerator', 'Body Up IX', 2],
     ['Green Spirit', 'Brutality VI', 1], ['Charge-type Gloves', 'Base Power Up VI', 2]] },
+  // Floor 10: the panel cuts off Damage Dealt and Boss Max HP; the names read "Growth xn", "Body up xu".
+  { file: 'boss-trials-floor10.png', floor: 10, cards: [
+    ['Endorphin Kit', 'Growth XII', 2], ['Pink Petals', 'Clash Power Up VII', 1],
+    ['Bell of Truth', 'Keen XII', 2], ['Reverberation', 'Body Up XII', 1]] },
 ] as const
 
 describe('boss reward screen, later floors (Finley, 2026-12-19)', () => {
@@ -69,8 +73,11 @@ describe('boss reward screen, later floors (Finley, 2026-12-19)', () => {
   it('takes the trial whose numbers match when the panel cuts off the last one', () => {
     expect(trialForEffect('Offense Level +3, Defense Level +9, Max HP +40%, Damage Dealt')?.name).toBe('Resilient IX')
     // Brutality II and III read the same: the floor tells them apart.
-    expect(trialForEffect('Plus Coin Power +1, Minus Coin Power -1, Damage Dealt +5%', null, 6)?.name).toBe('Brutality III')
+    expect(trialForEffect('Plus Coin Power +1, Minus Coin Power -1, Damage Dealt +5%', { floor: 6 })?.name).toBe('Brutality III')
     expect(fixEffect('Pius Coin Power +1, Minus')).toBe('Plus Coin Power +1, Minus')
+    // Floor 10+: two parts cut off; the family from the name (its numeral misread) settles it.
+    expect(trialForEffect('Clash Power +1, Offense Level +3, Defense Level +3, Max HP +72.5%,', { nameText: '& Growth xn', floor: 10 })?.name).toBe('Growth XII')
+    expect(trialFamily('S# Body up xu')).toBe('Body Up')
   })
 })
 

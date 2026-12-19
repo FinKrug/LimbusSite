@@ -22,13 +22,16 @@
  *    SHOT.cardStep of the height, centred on the screen), so each card snaps to it.
  *  - A long name wraps onto two lines ("Microprecision Time / Accelerator"): a grid slot between
  *    found cards joins the title lines over it.
- *  - The effect panel cuts off its last number ("Max HP +40%, Damage Dealt"): the trial whose numbers
- *    match all the others, and has only that last one more, is taken, with its full effect.
+ *  - The effect panel shows 3 lines and cuts off the rest ("Max HP +40%, Damage Dealt", and on floor
+ *    10+ all of Damage Dealt and Boss Max HP): the trial whose effect starts with what was read is
+ *    taken, with its full effect. The name to the right of the trial's icon tells apart trials that
+ *    start the same: OCR reads its words ("Growth", "Clash Power Up") but not its numerals, so the
+ *    family comes from the name and the numbers from the effect.
  *  - "Pius Coin Power" is read as Plus.
  */
 import { matchTitle, normalise } from './idocr'
 import type { Pixels } from './screenshot'
-import { TRIALS, parseTrial, readable, type Trial, type TrialEffect } from './trials'
+import { TRIALS, parseTrial, readable, type Trial } from './trials'
 import type { Gift } from './types'
 
 /** A line the OCR read, in the crop's pixels. */
@@ -96,32 +99,51 @@ export function fixEffect(text: string): string {
     .replace(/\s+/g, ' ').trim()
 }
 
-/** A stat name with its number cut off at the end of the effect panel, and the effect key it is. */
-const CUT: [RegExp, keyof TrialEffect][] = [
-  [/Boss Max HP\s*$/i, 'bossHp'], [/Max HP\s*$/i, 'hp'], [/Damage Dealt\s*$/i, 'dealt'], [/Damage Taken\s*$/i, 'taken'],
-  [/Offense Level\s*$/i, 'off'], [/Defense Level\s*$/i, 'def'], [/Clash Power\s*$/i, 'clash'], [/Final Power\s*$/i, 'final'],
-  [/Base Power\s*$/i, 'base'], [/Plus Coin Power\s*$/i, 'coinPlus'], [/Minus Coin Power\s*$/i, 'coinMinus'],
-]
+/** A trial's family: its name without the numeral ("Clash Power Up VII" → "Clash Power Up"). */
+const familyOf = (name: string) => name.replace(/\s+[IVXL]+$/, '')
+const FAMILIES = [...new Set(TRIALS.map((t) => familyOf(t.name)))].sort((a, b) => b.length - a.length)
+
+/** The family a trial name reads as. OCR gets the words right but not the numerals ("Growth xn",
+ *  "Clash Power Up MI", "Body up xu"), so only the words count; the numbers come from the effect. */
+export function trialFamily(text: string | null): string | null {
+  const t = normalise(text ?? '')
+  return FAMILIES.find((f) => t.includes(normalise(f))) ?? null
+}
+
+const partsOf = (text: string) => fixEffect(text).split(',').map((x) => x.trim()).filter(Boolean)
+const sameStat = (a: string, b: string) => JSON.stringify(parseTrial(a)) === JSON.stringify(parseTrial(b))
+
+/** The parts read are the start of a trial's effect: the panel shows 3 lines, so later parts (Damage
+ *  Dealt, Boss Max HP) and the last number can be cut off. */
+function startsEffect(read: string[], full: string[]): boolean {
+  if (!read.length || read.length > full.length) return false
+  return read.every((r, i) => sameStat(r, full[i])
+    || (i === read.length - 1 && !readable(parseTrial(r)) && normalise(full[i]).startsWith(normalise(r))))
+}
 
 /**
- * The trial an effect text is: the one with exactly these numbers, or, when the panel cut off the last
- * number, the one with all the others and only that one more. Among several, the one the name band
- * spells, then one offered on this floor.
+ * The trial an effect text is: the one with exactly these numbers, else one whose effect starts with
+ * what was read (the panel cuts it off). Among several: the family the name band reads, the trial it
+ * names, then one offered on this floor.
  */
-export function trialForEffect(text: string, named: string | null = null, floor: number | null = null): Trial | null {
+export function trialForEffect(text: string, opts: { nameText?: string | null; named?: string | null; floor?: number | null } = {}): Trial | null {
   const read = parseTrial(text)
-  if (!readable(read)) return null
-  const cut = CUT.find(([re]) => re.test(text))?.[1]
-  const keys = Object.keys(read) as (keyof TrialEffect)[]
-  const fits = (t: Trial) => {
-    const e = parseTrial(t.effect)
-    return keys.every((k) => (read[k] !== 0 ? e[k] === read[k] : e[k] === 0 || k === cut))
+  const family = trialFamily(opts.nameText ?? opts.named ?? null)
+  const onFloor = (t: Trial) => opts.floor != null && opts.floor >= t.floors[0] && opts.floor <= t.floors[1]
+  let list: Trial[] = []
+  if (readable(read)) {
+    list = TRIALS.filter((t) => JSON.stringify(parseTrial(t.effect)) === JSON.stringify(read))
+    if (!list.length) list = TRIALS.filter((t) => startsEffect(partsOf(text), partsOf(t.effect)))
+  } else if (family && opts.floor != null) {
+    // Nothing readable in the panel: the named family's trial on this floor, if there's just one.
+    const here = TRIALS.filter((t) => familyOf(t.name) === family && onFloor(t))
+    if (here.length === 1) list = here
   }
-  const exact = TRIALS.filter((t) => JSON.stringify(parseTrial(t.effect)) === JSON.stringify(read))
-  const list = exact.length ? exact : cut ? TRIALS.filter(fits) : []
-  return list.find((t) => t.name === named)
-    ?? (floor !== null ? list.find((t) => floor >= t.floors[0] && floor <= t.floors[1]) : undefined)
-    ?? list[0] ?? null
+  if (family) {
+    const same = list.filter((t) => familyOf(t.name) === family)
+    if (same.length) list = same
+  }
+  return list.find((t) => t.name === opts.named) ?? list.find(onFloor) ?? list[0] ?? null
 }
 
 function nameIndex(names: { name: string; id: string }[]): Map<string, { title: string; ids: string[] }> {
@@ -194,13 +216,15 @@ export async function readTrialScreen(img: Pixels, gifts: Gift[], read: ReadLine
   const trialIdx = nameIndex(TRIALS.map((t) => ({ name: t.name, id: t.id })))
   for (const c of cards) {
     let named: string | null = null
-    for (const l of names.filter((x) => inCard(c, x.cx))) {
+    const nameLines = names.filter((x) => inCard(c, x.cx))
+    for (const l of nameLines) {
       const t = matchTitle(l.text, trialIdx, SHOT.trialMin)[0]
       if (t && !named) named = t.title
     }
+    const nameText = nameLines.map((l) => l.text).join(' ')
     const text = fixEffect(effects.filter((l) => inCard(c, l.cx)).sort((a, b) => a.y - b.y || a.cx - b.cx).map((l) => l.text).join(' '))
     // The trial with this effect (its full text if the panel cut off a number), else the one named.
-    const known = text ? trialForEffect(text, named, opts.floor ?? null) : null
+    const known = trialForEffect(text, { nameText, named, floor: opts.floor ?? null })
     if (known) { c.trial = known.name; c.effect = known.effect }
     else if (text && readable(parseTrial(text))) c.effect = text
     else if (named) { c.trial = named; c.effect = TRIALS.find((t) => t.name === named)?.effect ?? null }
