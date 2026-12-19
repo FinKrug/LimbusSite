@@ -2050,6 +2050,7 @@ details.idimport-group[open] > summary { margin-bottom: 4px; }
 .shop-refresh-head::before { content: '▸'; color: var(--muted); }
 .shop-refresh[open] > .shop-refresh-head::before { content: '▾'; }
 .shop-refresh-title { font-weight: 700; font-size: 15px; }
+.refresh-first { padding: 6px 8px; border-left: 3px solid var(--accent); background: var(--panel-2); border-radius: 0 6px 6px 0; }
 .shop-refresh[open] > .shop-refresh-head { margin-bottom: 8px; }
 .refresh-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
 .refresh-kind { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }

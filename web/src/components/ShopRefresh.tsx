@@ -130,8 +130,8 @@ export function ShopRefresh({ ctx, ranked, availableNow, moves, buffs, cost, sup
   const paidSteps = a.steps.filter((x) => !x.free)
   const paidMost = paidSteps.reduce((t, x) => t + x.price, 0)
   const verdict = !a.steps.length ? <><b>Don't refresh</b>: not worth the price here.</>
-    : a.steps.every((x) => x.free) && a.steps.every((x) => x.gain <= 0) ? <><b>Use your {free} free refresh{free === 1 ? '' : 'es'}</b>, then stop.</>
-      : <><b>Refresh up to {a.steps.length} time{a.steps.length === 1 ? '' : 's'}</b>
+    : a.steps.every((x) => x.free) && a.steps.every((x) => x.gain <= 0) ? <>Buy what you want here first, then <b>use your {free} free refresh{free === 1 ? '' : 'es'}</b>.</>
+      : <>Buy what you want here first, then <b>refresh up to {a.steps.length} time{a.steps.length === 1 ? '' : 's'}</b>
         {' '}({[free ? `${free} free` : '', paidSteps.length ? `${paidSteps.length} paid, up to ${paidMost} Cost` : ''].filter(Boolean).join(', ')})
         {' '}until a gift worth buying{a.normal.swapChance > 0 ? ' or a swap' : ''} shows up.</>
   return (
@@ -174,6 +174,8 @@ export function ShopRefresh({ ctx, ranked, availableNow, moves, buffs, cost, sup
           {a.steps.every((x) => x.free) && a.steps.every((x) => x.gain <= 0)
             ? <p className="small"><b>Use your free refreshes</b>: they cost nothing, and the new gifts might include something. Don't pay for more: nothing the shop can sell here beats saving the Cost.</p>
             : <p className="small"><b>Refresh until one of those gifts (or a swap worth making) shows up</b>, in this order:</p>}
+          {/* Finley, 2026-12-19: told to refresh for a Burn gift while Timekilling Time's gifts were still in the shop. */}
+          <p className="small refresh-first"><b>Buy what you want from this shop first:</b> a refresh replaces every gift in it, so anything you leave behind is gone.</p>
           <ol className="refresh-steps small">
             {a.steps.map((s, i) => <li key={i}>{stepText(s, kw)}</li>)}
             {a.stop && <li className="muted">Then stop: {a.stopReason === 'cost'

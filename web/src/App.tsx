@@ -540,7 +540,10 @@ export default function App() {
   // Refreshing the shop, on the overview and the Buy tab (one set of counts, kept in ShopRefresh).
   const refreshProps = {
     ctx, ranked: shopRanked, availableNow: shopAvailable, buffs: prerun.buffs, superShop: superShop && run.difficulty !== 'normal',
-    onSpend: spend, saveBar: saveAdv ? saveAdv.bar - saveAdv.meterBonus : undefined,
+    // What a gift must be worth to refresh for: the spare bar while you have more Cost than later
+    // floors are likely to need (costsave.ts `keep`), else the save bar.
+    onSpend: spend, saveBar: saveAdv
+      ? (shopCost !== null && shopCost > saveAdv.keep ? saveAdv.spareBar : saveAdv.bar) - saveAdv.meterBonus : undefined,
   }
   // Fusing on the overview: free, so it comes first (recipes you can make, the best random fusions).
   const focusKey = focus.map((f) => f.keyword).join('|')
