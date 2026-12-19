@@ -35,6 +35,16 @@ describe('Mounting Trials (Finley, 2026-12-18)', () => {
     for (let k = 1; k < order.length; k++) expect(order[k]).toBeGreaterThan(order[k - 1])
   })
 
+  it("lists every floor's trials, with Body Up V as on Finley's floor 5 screen (2026-12-19)", () => {
+    expect(new Set(TRIALS.map((t) => t.id)).size).toBe(TRIALS.length)
+    for (let f = 1; f <= 14; f++) expect(TRIALS.filter((t) => f >= t.floors[0] && f <= t.floors[1]).length, `floor ${f}`).toBeGreaterThanOrEqual(6)
+    const five = TRIALS.filter((t) => t.floors[0] <= 5 && t.floors[1] >= 5).map((t) => t.name)
+    expect(five).toEqual(expect.arrayContaining(['Body Up V', 'Growth V', 'Brutality II', 'Keen V']))
+    expect(parseTrial(trial('Body Up V'))).toMatchObject({ off: 4, def: 2, hp: 5, dealt: 5 })
+    // Each trial on its own floor: floor 6's are not offered on floor 5.
+    expect(five).not.toContain('Keen VI')
+  })
+
   it('counts Enemy Level Up as Offense and Defense Level', () => {
     expect(harm('Growth II', 2)).toBeGreaterThan(harm('Growth II', 1))
     expect(trialHarm(parseTrial(trial('Growth II')), 2, ctx).parts.some((p) => /Enemy Level Up/.test(p.text))).toBe(true)
