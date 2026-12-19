@@ -1608,8 +1608,16 @@ html.drag-scrolling, html.drag-scrolling * { cursor: grabbing !important; user-s
 .start-options summary { cursor: pointer; margin-top: 4px; }
 
 /* Starlight buffs at a shop / on a floor (BuffNotes). */
-.buff-notes h3 { margin: 0 0 6px; font-size: 14px; }
-.buff-notes ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.buff-notes > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; cursor: pointer; }
+/* A flex summary loses the browser's arrow: draw one. */
+.buff-notes > summary { list-style: none; }
+.buff-notes > summary::-webkit-details-marker { display: none; }
+.buff-notes > summary::before { content: '▸'; color: var(--muted); }
+.buff-notes[open] > summary::before { content: '▾'; }
+.buff-notes-title { font-weight: 700; font-size: 14px; }
+.buff-notes-names { flex: 1 1 200px; }
+.buff-notes-todo { color: var(--accent); font-weight: 700; }
+.buff-notes ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
 .buff-notes li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; border-left: 3px solid #5b8fd8; padding: 2px 0 2px 10px; }
 .buff-note-name { font-weight: 700; font-size: 13px; color: #b9d2ff; }
 .buff-note-adds { display: flex; flex-wrap: wrap; gap: 6px; }

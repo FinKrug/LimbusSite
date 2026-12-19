@@ -5,6 +5,8 @@ import { GiftLabel } from './bits'
 /**
  * What your Starlight buffs did here (lib/buffeffects.ts): at a shop, or on entering a floor. A buff
  * that hands you a Vestige gets buttons to add it, since the site can't see which one you got.
+ * Folded away by default (Finley, 2026-12-19: most people don't need to see what they already
+ * picked); the closed line names the buffs and says when there's a Vestige to add.
  */
 export function BuffNotes({ title, notes, giftsById, owned, onAdd, claimed = [], onClaim }: {
   title: string
@@ -19,9 +21,16 @@ export function BuffNotes({ title, notes, giftsById, owned, onAdd, claimed = [],
 }) {
   if (!notes.length) return null
   const count = (id: string) => owned.filter((x) => x === id).length
+  // Notes that ask you to add something: a Vestige to pick, or a once-a-run reward not added yet.
+  const toAdd = notes.filter((n) => n.vestiges?.length || (n.allVestiges && !(n.claim && claimed.includes(n.claim)))).length
+  const names = [...new Set(notes.flatMap((n) => n.buff.split(/,\s*/)))]
   return (
-    <section className="panel buff-notes" aria-label={title}>
-      <h3>{title}</h3>
+    <details className="panel buff-notes">
+      <summary>
+        <span className="buff-notes-title">{title}</span>
+        <span className="muted small buff-notes-names">{names.join(', ')}</span>
+        {toAdd > 0 && <span className="buff-notes-todo small">{toAdd === 1 ? 'A gift to add' : `${toAdd} gifts to add`}</span>}
+      </summary>
       <ul>
         {notes.map((n) => (
           <li key={n.buff + n.text}>
@@ -53,6 +62,6 @@ export function BuffNotes({ title, notes, giftsById, owned, onAdd, claimed = [],
           </li>
         ))}
       </ul>
-    </section>
+    </details>
   )
 }
