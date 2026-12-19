@@ -25,7 +25,7 @@
 import { recipePlans, recipeWorthKeeping, type RecipePlan } from './fusion'
 import { starcloudLoss, type CostKeep } from './costkeep'
 import { fusableThisRun, mustHave, neededPiece } from './musthave'
-import { ENHANCE_COST, intrinsicScore, lastFloor, levelValue, type RunContext } from './scoring'
+import { ENHANCE_COST, intrinsicScore, isEconomy, lastFloor, levelValue, type RunContext } from './scoring'
 import type { Gift } from './types'
 import { isVestige } from './vestiges'
 import { pricesFor, type ShopPrices } from './shopprices'
@@ -93,8 +93,10 @@ export function shopBaseline(ctx: RunContext, prices: ShopPrices = pricesFor(ctx
   value: number; gifts: { gift: Gift; score: number; price: number; per100: number }[]
 } {
   // At the prices you pay (Wealth: 1 Cost a gift), so 100 Cost buys more when gifts are cheaper.
+  // Gifts that fight only: a Cost gift's value comes from what Cost buys (costgifts.ts), so counting
+  // it here would make Cost look worth more the more Cost gifts there are.
   const gifts = ctx.data.gifts
-    .filter((g) => g.pools.includes('main') && (g.cost ?? 0) > 0 && !ctx.owned.has(g.id) && (g.tier ?? 9) <= 4)
+    .filter((g) => g.pools.includes('main') && (g.cost ?? 0) > 0 && !ctx.owned.has(g.id) && (g.tier ?? 9) <= 4 && !isEconomy(g))
     .map((g) => {
       const score = intrinsicScore(g, ctx).score
       const price = Math.max(1, prices.gift(g)!)

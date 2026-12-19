@@ -41,6 +41,7 @@ import {
 import { DEFAULT_DEPLOYED, giftSlots, slotText } from './lineup'
 import { strength, type TierOverrides } from './strength'
 import { traitShare } from './traitparts'
+import { costIncome } from './costgifts'
 import { holderConditions, holderFactor, mechanicGates, meets } from './holder'
 import { MUST_HAVE_MULT, PIECE_SHARE, fusableThisRun, pieceTiming, mustHave, mustHaveRecipes, neededPiece, recipeProgress } from './musthave'
 import { egoNeeds, recommendEgos, type EgoNeed } from './egorec'
@@ -198,6 +199,42 @@ export function runOnlyShare(g: Gift): number {
     .filter((x) => x.length > 8 && !/^\[Effects apply only to [^\]]*\]$/.test(x))
   if (!sentences.length) return 0
   return sentences.filter((x) => RUN_ONLY.test(x) && !IN_BATTLE.test(x)).length / sentences.length
+}
+
+/** Cost gifts (costgifts.ts): what their Cost is worth next to the shop's usual gift. */
+export const COST_GIFT = {
+  /** Extra Cost buys your next-best gift, not your best: this share of the usual value per Cost. */
+  marginal: 0.6,
+  /** With Wealth (gifts and enhancing cost 1) Cost buys little. */
+  withWealth: 0.2,
+  /** How many of the best main-pool gifts by value per Cost set the usual value (upgrades.ts SHOP_TOP). */
+  top: 10,
+}
+
+function ownsWealth(ctx: RunContext): boolean {
+  for (const id of ctx.owned) if (ctx.giftsById.get(id)?.name === 'Wealth') return true
+  return false
+}
+
+const costValues = new WeakMap<RunContext, number>()
+
+/**
+ * What 100 Cost is worth to this team: the middle of the best main-pool gifts by score per 100 Cost
+ * at list price (like upgrades.ts shopValue, which can't be used here: it imports this file). Cost
+ * gifts are left out of it, so scoring one never needs the value of another. Cached per context.
+ */
+export function costValue(ctx: RunContext): number {
+  const hit = costValues.get(ctx)
+  if (hit !== undefined) return hit
+  costValues.set(ctx, 1) // in case anything below asks again while this runs
+  const per100 = ctx.data.gifts
+    .filter((g) => g.pools.includes('main') && (g.cost ?? 0) > 0 && !ctx.owned.has(g.id) && (g.tier ?? 9) <= 4 && !isEconomy(g))
+    .map((g) => intrinsicScore(g, ctx).score / g.cost! * 100)
+    .sort((a, b) => b - a)
+    .slice(0, COST_GIFT.top)
+  const v = per100.length ? per100[per100.length >> 1] : 1
+  costValues.set(ctx, v)
+  return v
 }
 
 /** On the last floor of the run only battles are left. */
@@ -1099,7 +1136,24 @@ export function intrinsicScore(gift: Gift, ctx: RunContext): Omit<GiftScore, 'ra
   const floorsLeft = Math.max(1, run.floors - (run.floor ?? 1) + 1)
   let runBonus = 0
   const final = lastFloor(run)
-  if (isEconomy(gift) && !final) {
+  const income = isEconomy(gift) && !final ? costIncome(gift, run, ctx.deployed) : null
+  if (income) {
+    // What the Cost buys: the usual gift at this shop, a bit less (the Cost goes to the next-best buy).
+    const wealth = ownsWealth(ctx)
+    const v = income.total / 100 * costValue(ctx) * COST_GIFT.marginal * (wealth ? COST_GIFT.withWealth : 1)
+    runBonus += v
+    parts.push({ kind: 'run', label: 'Earns or saves Cost', value: v,
+      detail: `${income.how}: about ${income.total} Cost over the ${income.floors} floor${income.floors === 1 ? '' : 's'} it still pays on`
+        + (run.floors >= 15 ? ' (Cost after floor 10 counted at half)' : '') + (wealth ? '. You have Wealth, so Cost buys little' : '') })
+    reasons.push(wealth
+      ? { kind: 'bad', text: 'Gives or saves Cost, but with Wealth gifts and enhancing cost 1 anyway' }
+      : income.floors >= 8
+        ? { kind: 'good', text: `Gives or saves Cost: about ${income.total} over the ${run.floor === null ? 'run' : 'rest of the run'} (${income.how}). ${run.floor === null ? 'Best early, so worth a pre-run pick' : 'Best early in a long run'}` }
+        : income.floors <= 2
+          ? { kind: 'bad', text: `Gives or saves Cost, but only ${income.floors} floor${income.floors === 1 ? ' is' : 's are'} left to use it (about ${income.total})` }
+          : { kind: 'info', text: `Gives or saves about ${income.total} Cost over the ${income.floors} floors left (${income.how})` })
+  } else if (isEconomy(gift) && !final) {
+    // Wording costgifts.ts doesn't read (Wealth): a flat bonus by the floors left.
     const f = Math.min(1.5, Math.max(0.2, floorsLeft / 10))
     const v = WEIGHTS.economy * tierValue * f
     runBonus += v

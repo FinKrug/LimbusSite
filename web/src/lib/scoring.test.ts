@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  intrinsicScore, isSurvival, makeContext, packInDifficulty, packOnFloor, packPool, packsByGift, planCombos, planFusions, rankGifts, rankThemePacks,
+  intrinsicScore, isEconomy, isSurvival, makeContext, packInDifficulty, packOnFloor, packPool, packsByGift, planCombos, planFusions, rankGifts, rankThemePacks,
   activates, isGone, payoffNeedsAttackType, scoreGift, setHas, signatureStatuses, teamFocus, teamGate, teamProfile, upgradeMagnitude, upgradeValue,
 } from './scoring'
 import { gameData } from './data'
@@ -325,7 +325,8 @@ describe('real scraped data', () => {
 
   it('ranks Burn gifts first for an all-Burn team', () => {
     const burners = gameData.identities.filter((i) => i.keywords.includes('Burn')).slice(0, 6)
-    const top = rankGifts(makeContext(gameData, burners, [])).slice(0, 10)
+    // Among gifts that fight: Cost gifts (Milepost) can rank high for any team (costgifts.ts).
+    const top = rankGifts(makeContext(gameData, burners, [])).filter((g) => !isEconomy(g.gift)).slice(0, 10)
     expect(top.filter((g) => g.gift.keyword === 'Burn').length).toBeGreaterThanOrEqual(7)
   })
 })
@@ -439,6 +440,19 @@ describe('weights by how many units a gift helps, and by the run', () => {
       score('Golden Urn', makeContext(gameData, scorch, [], { run: { difficulty: 'extreme', floors, floor, pack: null } }))
     expect(at(15, 1)).toBeGreaterThan(at(15, 12))
     expect(at(15, 1)).toBeGreaterThan(at(5, 1))
+  })
+
+  it('values Cost gifts by the Cost they bring in, so Milepost is a pre-run pick on Extreme (Finley)', () => {
+    const run = (floor: number | null) => ({ run: { difficulty: 'extreme' as const, floors: 15, floor, pack: null } })
+    const start = makeContext(gameData, scorch, [], run(null))
+    const milepost = intrinsicScore(gift('Milepost of Survival'), start)
+    expect(milepost.reasons.some((r) => /about \d+ over the run \(115 Cost after each floor boss\)\. Best early, so worth a pre-run pick/.test(r.text))).toBe(true)
+    // Worth about what the Cost buys: more than a mid-pack gift at the start, little near the end.
+    expect(milepost.score).toBeGreaterThan(score('Golden Urn', start))
+    expect(milepost.score).toBeGreaterThan(2 * score('Milepost of Survival', makeContext(gameData, scorch, [], run(13))))
+    // With Wealth, gifts and enhancing cost 1: Cost buys little.
+    const wealth = makeContext(gameData, scorch, ['wealth'], run(null))
+    expect(score('Prestige Card', wealth)).toBeLessThan(score('Prestige Card', start) / 2)
   })
 
   it('values "survive a lethal hit" gifts most late in a long run', () => {
