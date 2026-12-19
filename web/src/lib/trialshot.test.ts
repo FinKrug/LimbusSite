@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path'
 import { createWorker, PSM } from 'tesseract.js'
 import { gameData } from './data'
 import { parseTrial } from './trials'
-import { readTrialScreen, type ReadLines } from './trialshot'
+import { fixEffect, readTrialScreen, trialForEffect, type ReadLines } from './trialshot'
 import { shrink } from './egoscreenshot'
 import { readPng } from './__fixtures__/readpng'
 import { writePng } from './__fixtures__/writepng'
@@ -45,3 +45,32 @@ describe('boss reward screen', () => {
     }, 120_000)
   }
 })
+
+// Finley's floor 5 and floor 9 screens (2026-12-19): title lines that start with the card's frame bars
+// ("| | | Imitative Generator"), a name on two lines (Microprecision Time Accelerator), "Pius Coin
+// Power", and effect panels that cut off their last number ("Max HP +40%, Damage Dealt").
+const LATER = [
+  { file: 'boss-trials-floor5.png', floor: 5, cards: [
+    ['Imitative Generator', 'Body Up V', 2], ['Entangled Fate', 'Growth V', 2],
+    ['Oscillating Bracelet', 'Brutality II', 2], ['Smokes and Wires', 'Keen V', 2]] },
+  { file: 'boss-trials-floor9.png', floor: 9, cards: [
+    ['Melted Eyeball', 'Resilient IX', 2], ['Microprecision Time Accelerator', 'Body Up IX', 2],
+    ['Green Spirit', 'Brutality VI', 1], ['Charge-type Gloves', 'Base Power Up VI', 2]] },
+] as const
+
+describe('boss reward screen, later floors (Finley, 2026-12-19)', () => {
+  for (const s of LATER) {
+    it(`reads every gift, trial and Enemy Level Up on floor ${s.floor}`, async () => {
+      const cards = await readTrialScreen(readPng(new URL(`./__fixtures__/${s.file}`, import.meta.url)), gameData.gifts, read, { floor: s.floor })
+      expect(cards.map((c) => [c.gift?.name ?? null, c.trial, c.level])).toEqual(s.cards.map((c) => [...c]))
+    }, 120_000)
+  }
+
+  it('takes the trial whose numbers match when the panel cuts off the last one', () => {
+    expect(trialForEffect('Offense Level +3, Defense Level +9, Max HP +40%, Damage Dealt')?.name).toBe('Resilient IX')
+    // Brutality II and III read the same: the floor tells them apart.
+    expect(trialForEffect('Plus Coin Power +1, Minus Coin Power -1, Damage Dealt +5%', null, 6)?.name).toBe('Brutality III')
+    expect(fixEffect('Pius Coin Power +1, Minus')).toBe('Plus Coin Power +1, Minus')
+  })
+})
+

@@ -14,10 +14,21 @@
  *    with parseTrial (so trials missing from TRIALS still work); the trial's name is a fallback;
  *  - Enemy Level Up: yellow digits on a red box, so only yellow pixels count (the box would come
  *    out black too).
+ *
+ * Fixes from Finley's floor 4–9 screenshots (2026-12-19: "the site only got 3 gifts from this and the
+ * site usually does not get the mounting trials right either"):
+ *  - A title line often starts with the card's frame bars ("| | | Imitative Generator"), which pulls
+ *    its centre left, off the Enemy Level Up box. The cards sit on a fixed grid (one every
+ *    SHOT.cardStep of the height, centred on the screen), so each card snaps to it.
+ *  - A long name wraps onto two lines ("Microprecision Time / Accelerator"): a grid slot between
+ *    found cards joins the title lines over it.
+ *  - The effect panel cuts off its last number ("Max HP +40%, Damage Dealt"): the trial whose numbers
+ *    match all the others, and has only that last one more, is taken, with its full effect.
+ *  - "Pius Coin Power" is read as Plus.
  */
 import { matchTitle, normalise } from './idocr'
 import type { Pixels } from './screenshot'
-import { TRIALS, parseTrial, readable } from './trials'
+import { TRIALS, parseTrial, readable, type Trial, type TrialEffect } from './trials'
 import type { Gift } from './types'
 
 /** A line the OCR read, in the crop's pixels. */
@@ -32,6 +43,8 @@ export const SHOT = {
   effects: [0.655, 0.76] as const,
   /** Half a card's width, as a share of the screenshot's width (370 of 1920 px). */
   cardHalf: 0.0964,
+  /** From one card's centre to the next, as a share of the height (397 of 1080 px). */
+  cardStep: 0.3676,
   /** The Enemy Level Up box, from the card's centre (shares of width) and in height. */
   level: { x0: -0.093, x1: -0.048, y0: 0.61, y1: 0.66 },
   /** Text is scaled up to about twice its size in a 1080 px tall screenshot. */
@@ -76,13 +89,40 @@ export interface ShotCard {
   x: number
 }
 
-/** OCR slips in the effect text: "+l" / "+I" / "+|" for "+1", "Defensa", "0ffense". */
-function fixEffect(text: string): string {
+/** OCR slips in the effect text: "+l" / "+I" / "+|" for "+1", "Defensa", "0ffense", "Pius". */
+export function fixEffect(text: string): string {
   return text.replace(/\+\s*[lI|]/g, '+1').replace(/\bDefen\w*/gi, 'Defense').replace(/\b[O0]f+en\w*/gi, 'Offense')
+    .replace(/\bP[il1|]u[s5]\b/gi, 'Plus').replace(/\bM[il1|]n[uv][s5]\b/gi, 'Minus')
     .replace(/\s+/g, ' ').trim()
 }
 
-const same = (a: string, b: string) => JSON.stringify(parseTrial(a)) === JSON.stringify(parseTrial(b))
+/** A stat name with its number cut off at the end of the effect panel, and the effect key it is. */
+const CUT: [RegExp, keyof TrialEffect][] = [
+  [/Boss Max HP\s*$/i, 'bossHp'], [/Max HP\s*$/i, 'hp'], [/Damage Dealt\s*$/i, 'dealt'], [/Damage Taken\s*$/i, 'taken'],
+  [/Offense Level\s*$/i, 'off'], [/Defense Level\s*$/i, 'def'], [/Clash Power\s*$/i, 'clash'], [/Final Power\s*$/i, 'final'],
+  [/Base Power\s*$/i, 'base'], [/Plus Coin Power\s*$/i, 'coinPlus'], [/Minus Coin Power\s*$/i, 'coinMinus'],
+]
+
+/**
+ * The trial an effect text is: the one with exactly these numbers, or, when the panel cut off the last
+ * number, the one with all the others and only that one more. Among several, the one the name band
+ * spells, then one offered on this floor.
+ */
+export function trialForEffect(text: string, named: string | null = null, floor: number | null = null): Trial | null {
+  const read = parseTrial(text)
+  if (!readable(read)) return null
+  const cut = CUT.find(([re]) => re.test(text))?.[1]
+  const keys = Object.keys(read) as (keyof TrialEffect)[]
+  const fits = (t: Trial) => {
+    const e = parseTrial(t.effect)
+    return keys.every((k) => (read[k] !== 0 ? e[k] === read[k] : e[k] === 0 || k === cut))
+  }
+  const exact = TRIALS.filter((t) => JSON.stringify(parseTrial(t.effect)) === JSON.stringify(read))
+  const list = exact.length ? exact : cut ? TRIALS.filter(fits) : []
+  return list.find((t) => t.name === named)
+    ?? (floor !== null ? list.find((t) => floor >= t.floors[0] && floor <= t.floors[1]) : undefined)
+    ?? list[0] ?? null
+}
 
 function nameIndex(names: { name: string; id: string }[]): Map<string, { title: string; ids: string[] }> {
   const out = new Map<string, { title: string; ids: string[] }>()
@@ -96,7 +136,8 @@ function nameIndex(names: { name: string; id: string }[]): Map<string, { title: 
   return out
 }
 
-export async function readTrialScreen(img: Pixels, gifts: Gift[], read: ReadLines): Promise<ShotCard[]> {
+/** `floor`: the floor whose boss this is, to tell apart trials whose cut-off effects read the same. */
+export async function readTrialScreen(img: Pixels, gifts: Gift[], read: ReadLines, opts: { floor?: number | null } = {}): Promise<ShotCard[]> {
   const W = img.width, H = img.height
   const scale = Math.max(1, SHOT.scaleAt / H)
   const bright = (r: number, g: number, b: number) => Math.max(r, g, b) > SHOT.bright
@@ -104,22 +145,46 @@ export async function readTrialScreen(img: Pixels, gifts: Gift[], read: ReadLine
   const yellow = (r: number, g: number, b: number) => r > 160 && g > 100 && b < 110 && g > 0.5 * r
   const band = async (b: readonly [number, number], keep = bright) => {
     const lines = await read(textCrop(img, 0, b[0] * H, W, b[1] * H, keep, scale), 'sparse')
-    return lines.map((l) => ({ ...l, cx: (l.x0 + l.x1) / 2 / scale, y: l.y0 / scale }))
+    return lines.map((l) => ({ ...l, cx: (l.x0 + l.x1) / 2 / scale, y: l.y0 / scale, left: l.x0 / scale, right: l.x1 / scale }))
   }
 
   // Gift names give the cards.
   const giftIdx = nameIndex(gifts.map((g) => ({ name: g.name, id: g.id })))
   const byId = new Map(gifts.map((g) => [g.id, g]))
   const cards: ShotCard[] = []
-  for (const l of await band(SHOT.titles)) {
+  const titles = await band(SHOT.titles)
+  for (const l of titles) {
     const m = matchTitle(l.text, giftIdx, SHOT.giftMin)[0]
     if (!m) continue
     const gift = byId.get(m.ids[0]) ?? null
     if (cards.some((c) => c.gift?.id === gift?.id || Math.abs(c.x - l.cx) < SHOT.cardHalf * W)) continue
     cards.push({ gift, name: l.text.trim(), effect: null, trial: null, level: null, x: l.cx })
   }
-  cards.sort((a, b) => a.x - b.x)
   if (!cards.length) return []
+  // Snap to the grid: cards every `step` px, centred on the screen (an even number of them straddles
+  // the centre, an odd one has a card on it).
+  const step = SHOT.cardStep * H
+  const slotOf = (x: number, odd: boolean) => Math.round((x - W / 2) / step - (odd ? 0 : 0.5))
+  const at = (k: number, odd: boolean) => W / 2 + (k + (odd ? 0 : 0.5)) * step
+  const off = (odd: boolean) => cards.reduce((t, c) => t + Math.abs(c.x - at(slotOf(c.x, odd), odd)), 0)
+  const odd = off(true) < off(false)
+  for (const c of cards) {
+    const x = at(slotOf(c.x, odd), odd)
+    if (Math.abs(x - c.x) < step * 0.4) c.x = x
+  }
+  // A slot between found cards with no card: its title is on two lines, or couldn't be matched.
+  const slots = cards.map((c) => slotOf(c.x, odd))
+  for (let k = Math.min(...slots) + 1; k < Math.max(...slots); k++) {
+    if (slots.includes(k)) continue
+    const x = at(k, odd)
+    const over = titles.filter((l) => l.right > x - SHOT.cardHalf * W && l.left < x + SHOT.cardHalf * W).sort((a, b) => a.y - b.y)
+    const text = over.map((l) => l.text.trim()).join(' ')
+    const m = text ? matchTitle(text, giftIdx, SHOT.giftMin)[0] : undefined
+    const gift = m ? byId.get(m.ids[0]) ?? null : null
+    if (gift && cards.some((c) => c.gift?.id === gift.id)) continue
+    cards.push({ gift, name: text, effect: null, trial: null, level: null, x })
+  }
+  cards.sort((a, b) => a.x - b.x)
   const inCard = (c: ShotCard, cx: number) => Math.abs(cx - c.x) < SHOT.cardHalf * W
 
   // Effects: each card's lines, top to bottom.
@@ -128,21 +193,21 @@ export async function readTrialScreen(img: Pixels, gifts: Gift[], read: ReadLine
   const names = await band(SHOT.names)
   const trialIdx = nameIndex(TRIALS.map((t) => ({ name: t.name, id: t.id })))
   for (const c of cards) {
-    const text = fixEffect(effects.filter((l) => inCard(c, l.cx)).sort((a, b) => a.y - b.y || a.cx - b.cx).map((l) => l.text).join(' '))
-    if (text && readable(parseTrial(text))) c.effect = text
-    // The trial's name: the one with exactly this effect, else what the names band spells.
-    if (c.effect) c.trial = TRIALS.find((t) => same(t.effect, c.effect!))?.name ?? null
-    if (!c.effect) {
-      for (const l of names.filter((x) => inCard(c, x.cx))) {
-        const t = matchTitle(l.text, trialIdx, SHOT.trialMin)[0]
-        if (t && !c.trial) c.trial = t.title
-      }
-      c.effect = TRIALS.find((t) => t.name === c.trial)?.effect ?? null
+    let named: string | null = null
+    for (const l of names.filter((x) => inCard(c, x.cx))) {
+      const t = matchTitle(l.text, trialIdx, SHOT.trialMin)[0]
+      if (t && !named) named = t.title
     }
-    // Enemy Level Up: its box, white digits only; else a "+N" the names band picked up there.
+    const text = fixEffect(effects.filter((l) => inCard(c, l.cx)).sort((a, b) => a.y - b.y || a.cx - b.cx).map((l) => l.text).join(' '))
+    // The trial with this effect (its full text if the panel cut off a number), else the one named.
+    const known = text ? trialForEffect(text, named, opts.floor ?? null) : null
+    if (known) { c.trial = known.name; c.effect = known.effect }
+    else if (text && readable(parseTrial(text))) c.effect = text
+    else if (named) { c.trial = named; c.effect = TRIALS.find((t) => t.name === named)?.effect ?? null }
+    // Enemy Level Up: its box, yellow digits only; else a "+N" the names band picked up there.
     const box = await read(textCrop(img, c.x + SHOT.level.x0 * W, SHOT.level.y0 * H, c.x + SHOT.level.x1 * W, SHOT.level.y1 * H, yellow, scale), 'line')
     const digits = box.map((l) => l.text).join(' ').match(/\+?\s*([1-3])/)
-    const near = names.find((l) => l.cx > c.x + SHOT.level.x0 * W && l.cx < c.x + SHOT.level.x1 * W && /^\+\s*[1-3]$/.test(l.text.trim()))
+    const near = names.find((l) => l.cx > c.x + SHOT.level.x0 * W && l.cx < c.x + SHOT.level.x1 * W && /^\+?\s*[1-3]$/.test(l.text.trim()))
     const level = digits?.[1] ?? near?.text.trim().slice(-1)
     c.level = level ? Number(level) : null
   }

@@ -50,7 +50,7 @@ export function RewardPicker({ ctx, gifts, owned, onOwnedChange, title, hint, pr
   const readShot = async (file: Blob) => {
     setReading('Reading the screenshot… (the first time takes a few seconds)')
     try {
-      const cards = await readTrialScreen(await pixelsOf(file), gifts, readLines)
+      const cards = await readTrialScreen(await pixelsOf(file), gifts, readLines, { floor: trials?.floor ?? null })
       const found = cards.filter((c) => c.gift)
       if (!found.length) { setReading('No gift cards found. Use a screenshot of the whole boss reward screen.'); return }
       setOffered(found.map((c) => c.gift!.id))
