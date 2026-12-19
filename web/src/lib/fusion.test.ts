@@ -181,9 +181,20 @@ describe('gifts that only activate with a keyword skill', () => {
     // Lunar Memory is worth far more than the rest; Ebony Brooch and Deathseeker still pull their weight.
     expect(spare).not.toContain('ebony-brooch-md')
     expect(spare).not.toContain('deathseeker')
-    // Nothing (Respite), then next to nothing (Lowest Star), then a little (Smokes and Wires: Bleed set piece).
-    expect(spare).toEqual(['respite', 'lowest-star', 'smokes-and-wires'])
+    // Nothing (Respite), then next to nothing (Lowest Star).
+    expect(spare).toEqual(['respite', 'lowest-star'])
     expect(scoreGift(g('Lowest Star'), ctx).reasons.some((r) => /Does very little/.test(r.text))).toBe(true)
+  })
+
+  it('keeps your only piece of a keyword-free set while there are floors left to collect the rest (Finley, 2026-12-19)', () => {
+    // Smokes and Wires on a team with no Bleed users: the Bleed set brings its own Bleed.
+    const owned = ['smokes-and-wires', 'respite']
+    const at = (floor: number) => fodder(makeContext(gameData, heishou, owned, { run: { difficulty: 'extreme', floors: 15, floor, pack: null } }), owned)
+      .find((f) => f.gift.id === 'smokes-and-wires')!
+    expect(isSpare(at(6))).toBe(false)
+    expect(at(6).keepFor).toMatch(/piece of the Bleed set \(works for any team\)/)
+    // With 3 floors left there's no time to collect the rest: judged on its own.
+    expect(isSpare(at(13))).toBe(true)
   })
 
   it('fuses an affiliation gift whose members you lack (Pocket Flashcards on Heishou), keeps one whose general part fits', () => {

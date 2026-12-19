@@ -247,6 +247,10 @@ export function keepValue(g: Gift, ctx: RunContext): number {
   return intrinsicScore(g, ctx).score + setKeepValue(g, ctx)
 }
 
+/** A lone piece of a keyword-free set is kept while at least this many floors are left (the one
+ *  you're on counts). Later, with no time to collect the rest, it's judged on its own. */
+export const LONE_SET_FLOORS = 4
+
 /** Below this share of a fitting gift of its tier, a gift you own is worth selling or fusing. */
 export const SPARE_SHARE = 0.35
 /** Below this share it does next to nothing: fuse it now. */
@@ -286,6 +290,13 @@ export function fodder(ctx: RunContext, owned: string[]): KeepNote[] {
     && f.ingredients.some((i) => i !== id && ctx.owned.has(i)) && recipeWorthKeeping(f, ctx))
   const comboWith = (id: string): Combo | undefined => ctx.combos.find((c) =>
     c.gifts.includes(id) && c.gifts.some((o) => o !== id && ctx.owned.has(o)))
+  // A keyword-free set works for any team, and its pieces supply what the others need (the Bleed set
+  // brings its own Bleed), so even your only piece is worth keeping while there are floors left to
+  // collect the rest (Finley, 2026-12-19: "I will eventually do bleed and it works if the enemy has
+  // bleed", about Smokes and Wires on a team with no Bleed users).
+  const floorsLeft = ctx.run.floor === null ? ctx.run.floors : ctx.run.floors - ctx.run.floor + 1
+  const openSet = (id: string): Combo | undefined => floorsLeft < LONE_SET_FLOORS ? undefined : ctx.combos.find((c) =>
+    c.any_team && c.gifts.includes(id) && c.gifts.some((o) => o !== id && !setHas(ctx, o) && !isGone(ctx, o)))
   // Pieces of a must-have (Lunar Memory) are always kept on a run that can fuse it.
   const mustPiece = (g: Gift) => mustHaveRecipes(g, ctx).find((f) => fusableThisRun(f, ctx) && neededPiece(f, g, ctx.owned))
   const valued = (g: Gift) => {
@@ -303,9 +314,11 @@ export function fodder(ctx: RunContext, owned: string[]): KeepNote[] {
       }
       const r = isVestige(g.id) ? undefined : recipeIngredient(g.id)
       const c = isVestige(g.id) ? undefined : comboWith(g.id)
+      const set = isVestige(g.id) || c ? undefined : openSet(g.id)
       const keepFor = r ? `ingredient for ${ctx.giftsById.get(r.result)?.name ?? r.result}`
         : c ? `combo with ${c.gifts.filter((o) => o !== g.id && ctx.owned.has(o)).map((o) => ctx.giftsById.get(o)?.name).join(', ')}`
-          : null
+          : set ? `piece of the ${set.name} (works for any team): keep it while there are floors left to collect the rest`
+            : null
       return { ...valued(g), keepFor }
     })
     .sort((a, b) => Number(!!a.keepFor) - Number(!!b.keepFor) || a.value - b.value)
