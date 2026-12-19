@@ -123,8 +123,10 @@ export function parseTrial(text: string): TrialEffect {
 export const readable = (e: TrialEffect) => Object.values(e).some((v) => v !== 0)
 
 export const TRIAL_WEIGHTS = {
-  /** Harm per unit (per % for hp, dealt, taken, bossHp), least harmful first (the guide's order). */
-  def: 1, hp: 0.25, off: 1.75, clash: 8, final: 9, base: 10, dealt: 0.5, taken: 0.35,
+  /** Harm per unit (per % for hp, dealt, taken, bossHp), least harmful first (the guide's order).
+   *  Max HP and Defense Level weigh little next to Offense Level (Finley, 2026-12-19: "offense level is
+   *  the worse thing to build"; Growth IV at Enemy Level Up +2 beats Keen IV and Body Up III at +1). */
+  def: 0.6, hp: 0.15, off: 1.75, clash: 8, final: 9, base: 10, dealt: 0.5, taken: 0.35,
   coinPlus: 18, coinMinus: 4, defSkill: 3, bossHp: 0.1,
   /** Clash, Final, Base and Coin Power, for a team that struggles in clashes / one that clashes well. */
   clashWeak: 1.35, clashStrong: 0.75, struggling: 1.25,

@@ -30,6 +30,11 @@ describe('Mounting Trials (Finley, 2026-12-18)', () => {
     expect(harm('Clash Power Boost')).toBeGreaterThan(harm('Growth IV'))
   })
 
+  it("rates Growth IV at +2 milder than Keen IV or Body Up III at +1, and Base Power Spurt worst (Finley's boss screen, 2026-12-19)", () => {
+    const order = [harm('Growth IV', 2), harm('Keen IV', 1), harm('Body Up III', 1), harm('Base Power Spurt', 2)]
+    for (let k = 1; k < order.length; k++) expect(order[k]).toBeGreaterThan(order[k - 1])
+  })
+
   it('counts Enemy Level Up as Offense and Defense Level', () => {
     expect(harm('Growth II', 2)).toBeGreaterThan(harm('Growth II', 1))
     expect(trialHarm(parseTrial(trial('Growth II')), 2, ctx).parts.some((p) => /Enemy Level Up/.test(p.text))).toBe(true)
