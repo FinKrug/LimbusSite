@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { Buffs } from '../lib/buffeffects'
 import type { GiftScore, RunContext } from '../lib/scoring'
 import type { ShopMove } from '../lib/shopoverview'
-import { REFRESH, refreshAdvice, refreshPrice, type GiftHunt, type RefreshStep } from '../lib/shoprefresh'
+import { REFRESH, refreshAdvice, refreshPrice, type GiftHunt, type RefreshAdvice, type RefreshStep } from '../lib/shoprefresh'
 import { usePersistentState } from '../lib/storage'
 import { pricesFor } from '../lib/shopprices'
 import { GiftLabel } from './bits'
@@ -22,6 +22,25 @@ interface Props {
 }
 
 const pct = (x: number) => `${Math.round(x * 100)}%`
+
+/** Refreshes done at a floor's shop (saved as limbussite.refreshes.v1): paid ones, free ones used, and what each paid one cost. */
+export type RefreshDone = { floor: number | null; n: number; kw?: number; freeNormal?: number; freeKeyword?: number;
+  log?: { k: 'normal' | 'keyword'; p: number }[] }
+export const REFRESH_KEY = 'limbussite.refreshes.v1'
+/** How many refreshes, free ones included, were done at this floor's shop. */
+export const refreshesHere = (d: RefreshDone, floor: number | null) =>
+  d.floor === floor ? d.n + (d.kw ?? 0) + (d.freeNormal ?? 0) + (d.freeKeyword ?? 0) : 0
+
+/** The same refresh advice the panel shows, for the overview's plan (Finley, 2026-12-19: one plan, not two opinions). */
+export function useRefreshAdvice({ ctx, ranked, availableNow, moves, buffs, cost, superShop, saveBar }: Omit<Props, 'onSpend'>): RefreshAdvice {
+  const [done] = usePersistentState<RefreshDone>(REFRESH_KEY, { floor: null, n: 0 })
+  const here = done.floor === ctx.run.floor
+  const paidDone = here ? done.n + (done.kw ?? 0) : 0
+  const freeNormal = here ? done.freeNormal ?? 0 : 0
+  const freeKeyword = here ? done.freeKeyword ?? 0 : 0
+  return useMemo(() => refreshAdvice(ctx, ranked, availableNow, moves, { buffs, superShop, cost, paidDone, freeUsed: { normal: freeNormal, keyword: freeKeyword }, saveBar }),
+    [ctx, ranked, availableNow, moves, buffs, superShop, cost, paidDone, freeNormal, freeKeyword, saveBar])
+}
 
 /** "2 free at each shop (Star of the Beginning): 1 left", with buttons to say you used one. */
 function FreeUsed({ total, used, source, onChange }: { total: number; used: number; source: string; onChange: (n: number) => void }) {
@@ -86,9 +105,7 @@ export function ShopRefresh({ ctx, ranked, availableNow, moves, buffs, cost, sup
   // Paid refreshes done at this shop, per floor (the price goes up 15 each time), and free ones used.
   // n = paid normal refreshes, kw = paid keyword refreshes (Finley, 2026-11-23: count those too).
   // log: what each paid one cost, so taking one back refunds what was paid.
-  const [done, setDone] = usePersistentState<{ floor: number | null; n: number; kw?: number; freeNormal?: number; freeKeyword?: number;
-    log?: { k: 'normal' | 'keyword'; p: number }[] }>(
-    'limbussite.refreshes.v1', { floor: null, n: 0 })
+  const [done, setDone] = usePersistentState<RefreshDone>(REFRESH_KEY, { floor: null, n: 0 })
   const here = done.floor === ctx.run.floor
   const paid = { normal: here ? done.n : 0, keyword: here ? done.kw ?? 0 : 0 }
   const paidDone = paid.normal + paid.keyword

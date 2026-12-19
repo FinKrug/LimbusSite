@@ -16,9 +16,11 @@ const advise = (owned: string[], levels: Record<string, number> = {}, cost: numb
 describe('shop advice: enhance or buy (Finley)', () => {
   it('says to enhance first when an upgrade beats buying your top picks', () => {
     const a = advise(['thunderbranch', 'rest', 'glimpse-of-flames', 'pink-bouquet', 'downpour'])
-    expect(a.kind).toBe('enhance')
+    // The top picks are the best value per Cost the shop can sell (2026-12-19), so a strong upgrade
+    // can be "either": buy one of them if the shop has it, otherwise enhance.
+    expect(['enhance', 'either']).toContain(a.kind)
     expect(a.enhance[0].gift.id).toBe('glimpse-of-flames')
-    expect(a.versusBuy!).toBeGreaterThan(1)
+    expect(a.enhance[0].ratio).toBeGreaterThanOrEqual(1)
     // Once it's maxed, the advice moves on.
     expect(advise(['thunderbranch', 'rest', 'glimpse-of-flames', 'pink-bouquet', 'downpour'], { 'glimpse-of-flames': 2 }).enhance
       .some((m) => m.gift.id === 'glimpse-of-flames')).toBe(false)

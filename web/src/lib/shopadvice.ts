@@ -52,11 +52,16 @@ export function shopBuys(ctx: RunContext, ranked: GiftScore[], availableNow: Set
   const pack = ctx.run.pack ? ctx.data.themePacks.find((p) => p.id === ctx.run.pack) : undefined
   const packGifts = new Set(pack ? packPool(pack) : [])
   const prices = pricesFor(ctx)
+  // Best value per Cost first, at the price you pay (Wealth: 1; Prestige Card: 30% off), so the list
+  // and the refresh advice (lib/shoprefresh.ts) are about the same gifts (Finley, 2026-12-19: the
+  // overview listed Pocket Watch pieces while refreshes hunted Burn gifts it never mentioned, and
+  // left out Chalice of Trickle-down, the best value in the shop).
   return ranked
     .filter((r) => !ctx.owned.has(r.gift.id) && buyable(r.gift, availableNow, packGifts))
-    .slice(0, n)
-    // At the price you pay (Wealth: 1; Prestige Card: 30% off).
     .map((r) => ({ gift: r.gift, price: prices.gift(r.gift)!, ratio: (intrinsicScore(r.gift, ctx).score / Math.max(1, prices.gift(r.gift)!) * 100) / (shop || 1) }))
+    .filter((b) => b.ratio > 0)
+    .sort((a, b) => b.ratio - a.ratio)
+    .slice(0, n)
 }
 
 export function shopAdvice(

@@ -25,8 +25,8 @@ import { starcloudLoss } from './costkeep'
 import { shopBuys } from './shopadvice'
 import { floorsWeight, SWAP_WEIGHTS, type IdentityPlan, type SwapKind } from './skillswap'
 import { isCore, planUpgrades, shopBaseline, shopValue, UPGRADE_LEVELS } from './upgrades'
-import { LIST_PRICES } from './shopprices'
-import { intrinsicScore, levelValue, type GiftScore, type Reason, type RunContext } from './scoring'
+import { LIST_PRICES, pricesFor } from './shopprices'
+import { intrinsicScore, isGone, levelValue, scoreGift, type GiftScore, type Reason, type RunContext } from './scoring'
 import type { Gift, Identity, ThemePack } from './types'
 import { fodder, fusionIdeas, fusionKeywords, isSpare, recipePlans, type FuseOdds, type FusionIdea, type RecipePlan } from './fusion'
 
@@ -93,7 +93,7 @@ export interface MoveWhy {
 const textAt = (g: Gift, level: number) => (level > 0 ? g.upgrades?.[level - 1] ?? g.effect : g.effect) ?? ''
 
 /** Gifts to buy and swaps counted (the list is about the best few, not all of them). */
-const LIMITS = { buys: 5, upgrades: 6 }
+const LIMITS = { buys: 8, upgrades: 6 }
 
 export function shopMoves(
   ctx: RunContext, ranked: GiftScore[], levels: Record<string, number>, availableNow: Set<string>, swapPlans: IdentityPlan[],
@@ -358,4 +358,50 @@ export function shopFusions(
   const ideas = spare.size < 2 ? [] : fusionIdeas(ctx, owned, fusionKeywords(ctx, keywords), pack, superShop, odds)
     .filter((i) => i.ingredients.every((x) => spare.has(x.gift.id))).slice(0, 2)
   return { recipes, ideas }
+}
+
+/** A recipe the shop can finish: the gifts to buy together, what they cost, and the result's value. */
+export interface RecipeBuy { result: Gift; buy: Gift[]; cost: number; score: number
+  /** Value per Cost of the pair, as the shop overview counts it (1 = a typical good shop gift). */
+  ratio: number }
+
+/**
+ * Recipes this shop can finish (Finley, 2026-12-19): every missing piece is for sale here, and none
+ * of the pieces you have is already set aside for a recipe that's ready. Pocket Watch: Type P is
+ * ready from Faded Watch Case + Rusted Clock Hands, so Silver Watch Case alone makes nothing extra
+ * (Type E would take Rusted Clock Hands from it), but Silver Watch Case + Etched Clock Hands bought
+ * together make a second watch, Type L. At most two pieces to buy; each piece goes to one recipe;
+ * best value per Cost first, and only if that beats a "Fair" buy.
+ */
+export function recipeBuys(ctx: RunContext, availableNow: Set<string>, ready: { uses: Gift[] }[], max = 2): RecipeBuy[] {
+  const prices = pricesFor(ctx)
+  const shop = shopValue(ctx) || 1
+  const setAside = new Set(ready.flatMap((r) => r.uses.map((g) => g.id)))
+  const have = (id: string) => ctx.owned.has(id) && !setAside.has(id)
+  const options: RecipeBuy[] = []
+  for (const f of ctx.data.fusions) {
+    if (f.any_of || f.super_shop || ctx.owned.has(f.result) || isGone(ctx, f.result)) continue
+    const result = ctx.giftsById.get(f.result)
+    if (!result) continue
+    const missing = f.ingredients.filter((id) => !have(id))
+    if (!missing.length || missing.length > 2 || new Set(missing).size !== missing.length) continue
+    // Pieces you have but set aside, or can't buy here, rule it out.
+    if (missing.some((id) => ctx.owned.has(id) || !availableNow.has(id) || !prices.gift(ctx.giftsById.get(id)!))) continue
+    const s = scoreGift(result, ctx)
+    if (!(s.fit > 0 || s.synergy) || s.score <= 0) continue
+    const buy = missing.map((id) => ctx.giftsById.get(id)!)
+    const cost = buy.reduce((t, g) => t + (prices.gift(g) ?? 0), 0)
+    const ratio = (s.score / Math.max(1, cost) * 100) / shop
+    if (ratio < WORTH) continue
+    options.push({ result, buy, cost, score: s.score, ratio })
+  }
+  options.sort((a, b) => b.score / b.cost - a.score / a.cost)
+  const used = new Set<string>()
+  const out: RecipeBuy[] = []
+  for (const o of options) {
+    if (out.length >= max || o.buy.some((g) => used.has(g.id))) continue
+    o.buy.forEach((g) => used.add(g.id))
+    out.push(o)
+  }
+  return out
 }

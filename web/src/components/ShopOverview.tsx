@@ -1,11 +1,12 @@
 import { useMemo } from 'react'
 import type { CostKeep } from '../lib/costkeep'
-import { WORTH, explainMove, heldBack, missingId, shopPlan, worthLabel, type MoveKind, type ShopFusions, type ShopMove, type ShopSwapsDone } from '../lib/shopoverview'
+import { WORTH, explainMove, heldBack, missingId, recipeBuys, shopPlan, worthLabel, type RecipeBuy, type MoveKind, type ShopFusions, type ShopMove, type ShopSwapsDone } from '../lib/shopoverview'
 import { KeepLine } from './ShopAdvice'
 import { SAVE, meterAfter, type SaveAdvice } from '../lib/costsave'
-import { priceScale } from '../lib/shopprices'
+import type { RefreshAdvice } from '../lib/shoprefresh'
+import { priceScale, pricesFor } from '../lib/shopprices'
 import { GiftIcon } from './GiftIcon'
-import { ShopRefresh } from './ShopRefresh'
+import { ShopRefresh, useRefreshAdvice } from './ShopRefresh'
 import type { Buffs } from '../lib/buffeffects'
 import type { GiftScore, RunContext } from '../lib/scoring'
 
@@ -41,6 +42,8 @@ interface Props {
   missing?: { id: string; name: string }[]
   onMissing?: (m: ShopMove) => void
   onPutBack?: (id: string) => void
+  /** Gifts bought since the shop last rolled: it only shows so many at a time. */
+  boughtThisRoll?: number
 }
 
 const KIND: Record<MoveKind, { label: string; tab: 'gifts' | 'upgrades' | 'skills' | 'fusion'; done: string; open: string }> = {
@@ -78,14 +81,28 @@ function detail(m: ShopMove): string {
  * Shop overview (lib/shopoverview.ts): buying, enhancing and skill swaps on one list, best value
  * per Cost for your team first, plus what to do with the Cost you have.
  */
-export function ShopOverview({ moves, hasTeam, hasGifts, keep = null, floorsLeft, onOpen, onDone, onOpenTeam, justDone = null, onUndo, refresh, cost, onCostChange: setCost, fusions, swapsDone, swapsLeft, save, meterEntered = null, onMeterChange, missing = [], onMissing, onPutBack }: Props) {
+export function ShopOverview({ moves, hasTeam, keep = null, floorsLeft, onOpen, onDone, onOpenTeam, justDone = null, onUndo, refresh, cost, onCostChange: setCost, fusions, swapsDone, swapsLeft, save, meterEntered = null, onMeterChange, missing = [], onMissing, onPutBack, boughtThisRoll = 0 }: Props) {
   const superShop = refresh.superShop
   // Inflation (an adversity) multiplies every shop price from the floor after it's chosen.
   const scale = priceScale(refresh.ctx.run)
   const plan = useMemo(() => (cost === null ? null : shopPlan(moves, cost, keep, { superShop, done: swapsDone, save })), [moves, cost, keep, superShop, swapsDone, save])
-  const best = (k: MoveKind) => moves.find((m) => m.kind === k)
-  const firstRecipe = fusions.recipes[0]
-  const firstIdea = fusions.ideas[0]
+  // Without your Cost, the plan lists only what beats saving it.
+  const steps = useMemo(() => plan ?? shopPlan(moves, 1e9, keep, { superShop, done: swapsDone, save: save ? { ...save, spareBar: undefined } : undefined }),
+    [plan, moves, keep, superShop, swapsDone, save])
+  const refreshPlan = useRefreshAdvice({ ...refresh, moves, cost })
+  // Recipes the shop can finish with pieces bought together (Pocket Watch: Type L), when there's the
+  // Cost for them on top of the plan without dipping into what later floors need (or they beat saving).
+  const toFuse = useMemo(() => {
+    let left = (cost ?? Infinity) - steps.spent
+    return recipeBuys(refresh.ctx, refresh.availableNow, fusions.recipes).filter((r) => {
+      const fits = cost === null ? r.ratio >= (save ? save.bar - save.meterBonus : WORTH)
+        : left - r.cost >= (save?.keep ?? 0) || r.ratio >= (save ? save.bar - save.meterBonus : WORTH)
+      if (fits) left -= r.cost
+      return fits && left >= 0
+    }).map((r) => ({ r, moves: r.buy.map((g): ShopMove => ({
+      kind: 'buy', key: `buy:${g.id}`, cost: pricesFor(refresh.ctx).gift(g) ?? 0, ratio: r.ratio, gift: g, chance: true, why: [`Piece of ${r.result.name}`],
+    })) }))
+  }, [refresh.ctx, refresh.availableNow, fusions.recipes, cost, steps.spent, save])
   // A Super Shop offers 2 Sinners: the plan's random swaps show as one line.
   const randomSwaps = plan?.moves.filter((m) => m.kind === 'swap' && !m.pick) ?? []
   const firstRandom = randomSwaps[0]
@@ -101,133 +118,17 @@ export function ShopOverview({ moves, hasTeam, hasGifts, keep = null, floorsLeft
   }
   return (
     <div className="shop-home">
-      <section className="panel">
-        <h2>What to spend on</h2>
-        <p className="muted small">
-          Buying a gift, enhancing one you have, or swapping a skill: whichever does the most for your team per Cost comes first.
-          {' '}{floorsLeft} floor{floorsLeft === 1 ? '' : 's'} left to make use of it.
-        </p>
-        <div className="shop-home-kinds">
-          {(['buy', 'enhance', 'swap'] as const).map((k) => {
-            const m = best(k)
-            const w = m && worthLabel(m.ratio)
-            return (
-              <button key={k} className="shop-home-kind" onClick={() => onOpen(KIND[k].tab)}>
-                <span className="shop-home-kind-label">Best {KIND[k].label.toLowerCase()}</span>
-                {m ? <>
-                  <span className="shop-home-kind-name">{title(m, 40)}</span>
-                  <span className="small"><span className={`worth worth-${w!.cls}`}>{w!.text}</span> · {m.cost} Cost</span>
-                </> : <span className="muted small">{k === 'enhance' && !hasGifts ? 'No gifts to enhance yet'
-                  : k === 'swap' && swapsLeft && swapsLeft.total === 0 ? `Used: this shop allows ${swapsLeft.max} skill swap${swapsLeft.max === 1 ? '' : 's'}` : 'Nothing worth it right now'}</span>}
-                <span className="link-btn small">{KIND[k].open} →</span>
-              </button>
-            )
-          })}
-          <button className="shop-home-kind shop-home-fuse" onClick={() => onOpen('fusion')}>
-            <span className="shop-home-kind-label">Fuse (free)</span>
-            {firstRecipe ? <>
-              <span className="shop-home-kind-name"><b>{firstRecipe.plan.result.name}</b></span>
-              <span className="small">{firstRecipe.needsSuper ? 'Needs a Super Shop' : 'Ready: you have every piece'}</span>
-            </> : firstIdea ? <>
-              <span className="shop-home-kind-name">A Tier {firstIdea.forecast.tier} <b>{firstIdea.keyword}</b> gift</span>
-              <span className="small">from {firstIdea.ingredients.length} spare gifts · {pct(firstIdea.forecast.targetOdds)} for one that helps</span>
-            </> : <span className="muted small">Nothing worth fusing right now</span>}
-            <span className="link-btn small">Open Fuse →</span>
-          </button>
-        </div>
-      </section>
-
-      {(fusions.recipes.length > 0 || fusions.ideas.length > 0) && (
-        <section className="panel shop-fuse">
-          <h3>Fuse first: it's free</h3>
-          <p className="muted small">Fusing costs no Cost, so do it before buying: what you get can change what's worth buying, and the gifts that go in aren't worth enhancing.</p>
-          <ul className="shop-home-list">
-            {fusions.recipes.map((r) => (
-              <li key={r.move.key} className="shop-move">
-                <span className="shop-move-n">★</span>
-                <div className="shop-move-body">
-                  <div><span className="kind-tag kind-fuse">Recipe</span> {title(r.move)}</div>
-                  <div className="muted small">{r.needsSuper ? 'Needs 5 slots: only a Super Shop can fuse it.' : 'You have every piece. A recipe always gives this gift.'}</div>
-                </div>
-                <div className="shop-move-side">
-                  <span className="small">Free</span>
-                  <button className="link-btn small" disabled={r.needsSuper} onClick={() => onDone(r.move)}>Fused it</button>
-                </div>
-              </li>
-            ))}
-            {fusions.ideas.map((i) => (
-              <li key={i.keyword + i.ingredients.map((x) => x.gift.id).join()} className="shop-move">
-                <span className="shop-move-n">?</span>
-                <div className="shop-move-body">
-                  <div><span className="kind-tag kind-fuse">Random</span> A Tier {i.forecast.tier} <b>{i.keyword}</b> gift <span className="muted">from {i.ingredients.map((x) => x.gift.name).join(' + ')}</span></div>
-                  <div className="muted small">
-                    {i.chase ? <>Last chance at <b>{i.chase.gift.name}</b> this run. </> : null}
-                    {pct(i.forecast.targetOdds)} chance of one that helps your team{i.forecast.targets.length ? <> (like {i.forecast.targets.slice(0, 3).map((t) => t.gift.name).join(', ')})</> : null}; these gifts do little for it now.
-                  </div>
-                </div>
-                <div className="shop-move-side">
-                  <span className="small">Free</span>
-                  <button className="link-btn small" onClick={() => onOpen('fusion')}>Open Fuse</button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section className="panel">
-        {save && cost !== null && plan && <CostVerdict plan={plan} moves={moves} save={save} cost={cost}
-          hard={refresh.ctx.run.difficulty !== 'normal'} floor={refresh.ctx.run.floor ?? 1} floors={refresh.ctx.run.floors} />}
-        {save && <SaveLine save={save} plan={plan} cost={cost} entered={meterEntered} onMeterChange={onMeterChange} hard={refresh.ctx.run.difficulty !== 'normal'} floor={refresh.ctx.run.floor} floors={refresh.ctx.run.floors} />}
-        <div className="shop-home-cost">
-          <label>Cost you have <input type="number" min={0} step={1} inputMode="numeric" value={cost ?? ''} placeholder="e.g. 450"
-            onChange={(e) => setCost(e.target.value === '' ? null : Math.max(0, Math.round(Number(e.target.value))))} /></label>
-          {plan && (plan.moves.length
-            ? <span className="small">Shopping list below: up to <b>{plan.spent}</b> Cost if it all shows up{plan.lost > 0 ? ` (costs ${plan.lost} of next floor's bonus)` : ''}</span>
-            : <span className="small muted">Nothing worth it fits in {cost} Cost: keep it for the next floor.</span>)}
-        </div>
-        {plan && plan.moves.length > 0 && (
-          <p className="small shop-list-note">
-            This is a <b>list of what's worth buying</b>, not Cost you need to use up. Shops are random, so you often won't find these
-            gifts: <b>don't spend the rest on gifts that do little for your team</b> just to use it up. Cost you don't spend comes with
-            you to the next floor{keep ? ' (and earns a bonus there, below)' : ''}.
-          </p>
-        )}
-        {plan && plan.moves.length > 0 && (
-          <ol className="shop-home-plan">
-            {plan.moves.filter((m) => !(m.kind === 'swap' && !m.pick && m !== firstRandom)).map((m) => (
-              <li key={m.key}><span className={`kind-tag kind-${m.kind}`}>{label(m)}</span>{' '}
-                {m.kind === 'swap' && !m.pick && plan.swapFor.length > 1
-                  ? <>{randomCount > 1 ? ` ×${randomCount}` : ''} for whichever {randomCount > 1 ? `${randomCount} Sinners` : 'Sinner'} the shop offers: {plan.swapFor.slice(0, 5).map((s, k) => (
-                    <span key={s.key} title={s.identity!.name}>{k > 0 && ', '}<b>{s.identity!.sinner}</b> <span className="muted">({SWAP_SHORT[s.swap!]})</span></span>
-                  ))}</>
-                  : title(m, 22)} <span className="muted small">{m.kind === 'swap' && !m.pick && randomCount > 1 ? `${randomCount} × ${m.cost}` : m.cost}</span>
-                {onMissing && missingId(m) && (m.kind === 'swap' && !m.pick && plan.swapFor.length > 1
-                  ? <button className="link-btn small not-there" onClick={() => plan.swapFor.forEach(onMissing)}
-                    title="The shop's Skill Replacement wasn't for any of these Sinners: leave them out at this shop">none offered</button>
-                  : <button className="link-btn small not-there" onClick={() => onMissing(m)}
-                    title="It isn't in this shop (even after refreshing): leave it out and show what's left">not there</button>)}
-              </li>
-            ))}
-          </ol>
-        )}
-        {plan && plan.moves.some((m) => m.chance) && (
-          <p className="muted small">Buys and swaps depend on what the shop rolled (a regular shop's Skill Replacement is for one random sinner). If one isn't there, see <b>Refreshing the shop</b> below, or skip it and the next one moves up.</p>
-        )}
-        {onPutBack && <MissingLine items={missing} onPutBack={onPutBack} />}
-        {keep && <KeepLine keep={keep} cost={cost} />}
-      </section>
+      <ShopPlanSteps steps={steps} costKnown={cost !== null} cost={cost} setCost={setCost} save={save ?? null} refresh={refreshPlan}
+        recipes={fusions.recipes} ideas={fusions.ideas.length} onDone={onDone} onMissing={onMissing} onOpen={onOpen}
+        boughtThisRoll={boughtThisRoll} swapsLeft={swapsLeft} superShop={superShop} hard={refresh.ctx.run.difficulty !== 'normal'}
+        justDone={justDone} onUndo={onUndo} lost={plan?.lost ?? 0} toFuse={toFuse}
+        firstRandom={firstRandom} randomCount={randomCount} swapFor={plan?.swapFor ?? steps.swapFor} />
+      {onPutBack && missing.length > 0 && <section className="panel"><MissingLine items={missing} onPutBack={onPutBack} /></section>}
 
       <ShopRefresh {...refresh} moves={moves} cost={cost} />
 
-      <section className="panel">
-        <h3>Everything worth doing, best first</h3>
-        {justDone && (
-          <p className="small done-note" role="status">
-            Marked done: {label(justDone).toLowerCase()} {title(justDone)}. The list is updated for it.
-            {' '}{onUndo && <button className="link-btn" onClick={onUndo}>Undo</button>}
-          </p>
-        )}
+      <details className="panel shop-more">
+        <summary><span className="shop-more-title">Every option, ranked</span> <span className="muted small">all {moves.length} buys, upgrades and skill swaps worth it, best value per Cost first · {floorsLeft} floor{floorsLeft === 1 ? '' : 's'} left</span></summary>
         {moves.length === 0 ? <p className="muted">Nothing here helps your team right now: save the Cost for the next floor.</p> : (
           <ul className="shop-home-list">
             {moves.map((m, i) => {
@@ -262,8 +163,209 @@ export function ShopOverview({ moves, hasTeam, hasGifts, keep = null, floorsLeft
           {' '}<b>ID Skill Search</b> ({[90, 150, 240].map((n) => n * scale).join(' / ')}, or 25 / 50 / 75 Starlight) lets you pick the Sinner, and only Super Shops have it
           {superShop ? '' : ' (switch to Super Shop at the top of the page when you\'re in one)'}.
         </p>
-      </section>
+      </details>
+
+      {(fusions.recipes.length > 0 || fusions.ideas.length > 0) && (
+        <details className="panel shop-fuse shop-more">
+          <summary><span className="shop-more-title">Fusing</span> <span className="muted small">free: {fusions.recipes.length ? `${fusions.recipes.length} recipe${fusions.recipes.length > 1 ? 's' : ''} ready` : ''}{fusions.recipes.length && fusions.ideas.length ? ', ' : ''}{fusions.ideas.length ? `${fusions.ideas.length} random fusion idea${fusions.ideas.length > 1 ? 's' : ''}` : ''}</span></summary>
+          <p className="muted small">Fusing costs no Cost, so do it before buying: what you get can change what's worth buying, and the gifts that go in aren't worth enhancing.</p>
+          <ul className="shop-home-list">
+            {fusions.recipes.map((r) => (
+              <li key={r.move.key} className="shop-move">
+                <span className="shop-move-n">★</span>
+                <div className="shop-move-body">
+                  <div><span className="kind-tag kind-fuse">Recipe</span> {title(r.move)}</div>
+                  <div className="muted small">{r.needsSuper ? 'Needs 5 slots: only a Super Shop can fuse it.' : 'You have every piece. A recipe always gives this gift.'}</div>
+                </div>
+                <div className="shop-move-side">
+                  <span className="small">Free</span>
+                  <button className="link-btn small" disabled={r.needsSuper} onClick={() => onDone(r.move)}>Fused it</button>
+                </div>
+              </li>
+            ))}
+            {fusions.ideas.map((i) => (
+              <li key={i.keyword + i.ingredients.map((x) => x.gift.id).join()} className="shop-move">
+                <span className="shop-move-n">?</span>
+                <div className="shop-move-body">
+                  <div><span className="kind-tag kind-fuse">Random</span> A Tier {i.forecast.tier} <b>{i.keyword}</b> gift <span className="muted">from {i.ingredients.map((x) => x.gift.name).join(' + ')}</span></div>
+                  <div className="muted small">
+                    {i.chase ? <>Last chance at <b>{i.chase.gift.name}</b> this run. </> : null}
+                    {pct(i.forecast.targetOdds)} chance of one that helps your team{i.forecast.targets.length ? <> (like {i.forecast.targets.slice(0, 3).map((t) => t.gift.name).join(', ')})</> : null}; these gifts do little for it now.
+                  </div>
+                </div>
+                <div className="shop-move-side">
+                  <span className="small">Free</span>
+                  <button className="link-btn small" onClick={() => onOpen('fusion')}>Open Fuse</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+
+      {save && (
+        <details className="panel shop-more">
+          <summary><span className="shop-more-title">Save or spend: why</span> <span className="muted small">how much Cost later floors need, the Super Shop chance, and why each kind of buy is or isn't worth it now</span></summary>
+          {cost !== null && plan && <CostVerdict plan={plan} moves={moves} save={save} cost={cost}
+            hard={refresh.ctx.run.difficulty !== 'normal'} floor={refresh.ctx.run.floor ?? 1} floors={refresh.ctx.run.floors} />}
+          <SaveLine save={save} plan={plan} cost={cost} entered={meterEntered} onMeterChange={onMeterChange} hard={refresh.ctx.run.difficulty !== 'normal'} floor={refresh.ctx.run.floor} floors={refresh.ctx.run.floors} />
+          <p className="small muted">
+            The plan is a <b>list of what's worth buying</b>, not Cost you need to use up. Shops are random, so you often won't find these
+            gifts: don't spend the rest on gifts that do little for your team just to use it up. Cost you don't spend comes with you to the next floor.
+          </p>
+          {keep && <KeepLine keep={keep} cost={cost} />}
+        </details>
+      )}
     </div>
+  )
+}
+
+/**
+ * The shop as one plan, in the order you'd do it (Finley, 2026-12-19: "your shop is just too all
+ * over the place ... It's hard to actually know what I'm going for"): fuse (free), buy what the
+ * shop has from the list, skill swaps, enhance, then refresh for what you didn't find, then stop
+ * and keep the rest. Every part comes from the same plan as the dropdowns below.
+ */
+function ShopPlanSteps({ steps, costKnown, cost, setCost, save, refresh: a, recipes, ideas, onDone, onMissing, onOpen, boughtThisRoll,
+  swapsLeft, superShop, hard, justDone, onUndo, lost, firstRandom, randomCount, swapFor, toFuse }: {
+  steps: { moves: ShopMove[]; spent: number }
+  costKnown: boolean; cost: number | null; setCost: (c: number | null) => void
+  save: SaveAdvice | null; refresh: RefreshAdvice
+  recipes: ShopFusions['recipes']; ideas: number
+  onDone: (m: ShopMove) => void; onMissing?: (m: ShopMove) => void; onOpen: Props['onOpen']
+  boughtThisRoll: number; swapsLeft?: { total: number; max: number }; superShop: boolean; hard: boolean
+  justDone: ShopMove | null; onUndo?: () => void; lost: number
+  firstRandom?: ShopMove; randomCount: number; swapFor: ShopMove[]
+  /** Pieces to buy together to fuse a recipe (lib/shopoverview.ts recipeBuys), as buy moves. */
+  toFuse: { r: RecipeBuy; moves: ShopMove[] }[]
+}) {
+  const pieceIds = new Set(toFuse.flatMap((x) => x.r.buy.map((g) => g.id)))
+  const buys = steps.moves.filter((m) => m.kind === 'buy' && !pieceIds.has(m.gift!.id))
+  // Cost of the pieces, less any already counted as a buy in the plan.
+  const fuseCost = toFuse.reduce((t, x) => t + x.r.cost, 0)
+    - steps.moves.filter((m) => m.kind === 'buy' && pieceIds.has(m.gift!.id)).reduce((t, m) => t + m.cost, 0)
+  const spent = steps.spent + fuseCost
+  const swaps = steps.moves.filter((m) => m.kind === 'swap' && !(!m.pick && m !== firstRandom))
+  const ups = steps.moves.filter((m) => m.kind === 'enhance')
+  const ready = recipes.filter((r) => !r.needsSuper || superShop)
+  // The shop shows this many gifts per roll; a bought one leaves an empty slot until you refresh.
+  const rollFull = buys.length + pieceIds.size > 0 && boughtThisRoll >= a.slots
+  const keepLeft = cost === null ? null : Math.max(0, cost - spent)
+  const notThere = (m: ShopMove, text = 'not there') => onMissing && missingId(m) && (
+    <button className="link-btn small not-there" onClick={() => onMissing(m)}
+      title="It isn't in this shop (even after refreshing): leave it out and show what's left">{text}</button>)
+  const done = (m: ShopMove) => <button className="link-btn small" onClick={() => onDone(m)}>{m.pick ? 'Picked it' : KIND[m.kind].done}</button>
+  // Refreshing: the same steps as the panel below.
+  const n = (kind: 'normal' | 'keyword', free: boolean) => a.steps.filter((x) => x.kind === kind && x.free === free).length
+  const paid = a.steps.filter((x) => !x.free)
+  const kw = a.keyword?.keyword
+  const refreshParts = [
+    n('keyword', true) ? `${n('keyword', true)} free keyword refresh${n('keyword', true) > 1 ? 'es' : ''}${kw ? ` picking ${kw}` : ''}` : '',
+    n('normal', true) ? `${n('normal', true)} free refresh${n('normal', true) > 1 ? 'es' : ''}` : '',
+    paid.length ? `up to ${paid.length} paid (${paid.reduce((t, x) => t + x.price, 0)} Cost${paid.some((x) => x.kind === 'keyword') && kw ? `, keyword ones picking ${kw}` : ''})` : '',
+  ].filter(Boolean)
+  const lookFor = [...buys.map((m) => m.gift!.name), ...a.wanted.map((w) => w.gift.name)].filter((x, k, l) => l.indexOf(x) === k).slice(0, 4)
+  return (
+    <section className="panel shop-plan">
+      <header className="shop-plan-head">
+        <h2>Your plan at this shop</h2>
+        <label className="shop-plan-cost">Cost you have <input type="number" min={0} step={1} inputMode="numeric" value={cost ?? ''} placeholder="e.g. 450"
+          onChange={(e) => setCost(e.target.value === '' ? null : Math.max(0, Math.round(Number(e.target.value))))} /></label>
+      </header>
+      {!costKnown && <p className="small hint">Enter the Cost you have for how much to spend and how much to keep. Until then the plan lists only what beats saving it.</p>}
+      <ol className="plan-steps">
+        {ready.length > 0 && (
+          <li>
+            <b>Fuse first, it's free:</b>
+            <ul className="plan-items">
+              {ready.map((r) => <li key={r.move.key}>{title(r.move)} {done(r.move)}</li>)}
+            </ul>
+          </li>
+        )}
+        {toFuse.length > 0 && (
+          <li>
+            <b>Buy these together to fuse them (free):</b>
+            <span className="small muted"> one alone makes nothing extra.</span>
+            <ul className="plan-items">
+              {toFuse.map(({ r, moves: ms }) => (
+                <li key={r.result.id}>
+                  {ms.map((m, k) => <span key={m.key} className="plan-piece">{k > 0 && '+ '}{title(m, 18)} <span className="muted small">{m.cost}</span> {done(m)} {notThere(m)}</span>)}
+                  <span>→ <b>{r.result.name}</b> <span className="muted small">(Tier {r.result.tier}, {r.cost} Cost for both)</span></span>
+                </li>
+              ))}
+            </ul>
+          </li>
+        )}
+        {buys.length > 0 ? (
+          <li>
+            <b>{rollFull ? `You've bought all ${a.slots} gifts this roll showed:` : 'Buy these if the shop has them, best first:'}</b>
+            <span className="small muted"> {rollFull
+              ? 'refresh (below) for more of them.'
+              : `the shop shows ${a.slots} at a time, ${boughtThisRoll ? `and you've bought ${boughtThisRoll} since it last rolled` : 'so buy the ones it has, then refresh for the rest'}.`}</span>
+            <ul className={`plan-items${rollFull ? ' plan-items-wait' : ''}`}>
+              {buys.map((m) => <li key={m.key}>{title(m, 18)} <span className="muted small">{m.cost}</span> {done(m)} {notThere(m)}</li>)}
+            </ul>
+          </li>
+        ) : costKnown && !toFuse.length && (
+          <li><b>Buy nothing here</b> <span className="small muted">unless the shop shows something on the list below: nothing it can sell beats keeping the Cost.</span></li>
+        )}
+        {swaps.length > 0 && (
+          <li>
+            <b>Skill swaps, if the shop offers them:</b>
+            {swapsLeft && <span className="small muted"> this shop allows {swapsLeft.max}, {swapsLeft.total} left.</span>}
+            <ul className="plan-items">
+              {swaps.map((m) => (
+                <li key={m.key}>
+                  {!m.pick && swapFor.length > 1
+                    ? <>{randomCount > 1 ? `${randomCount} for` : 'For'} whichever Sinner{randomCount > 1 ? 's' : ''} the shop offers: {swapFor.slice(0, 5).map((x, k) => (
+                      <span key={x.key} title={x.identity!.name}>{k > 0 && ', '}<b>{x.identity!.sinner}</b> <span className="muted">({SWAP_SHORT[x.swap!]})</span></span>
+                    ))} <span className="muted small">{m.cost} each</span> {onMissing && <button className="link-btn small not-there" onClick={() => swapFor.forEach(onMissing)}>none offered</button>}</>
+                    : <>{title(m)} <span className="muted small">{m.cost}</span> {done(m)} {notThere(m, `${m.identity!.sinner} not offered`)}</>}
+                </li>
+              ))}
+            </ul>
+          </li>
+        )}
+        {ups.length > 0 && (
+          <li>
+            <b>Enhance:</b>
+            <ul className="plan-items">
+              {ups.map((m) => <li key={m.key}>{title(m, 18)} <span className="muted small">{m.cost}</span> {done(m)}</li>)}
+            </ul>
+          </li>
+        )}
+        <li>
+          {a.steps.length === 0
+            ? <><b>Don't refresh:</b> <span className="small">it isn't worth the price here.</span></>
+            : <>
+              <b>Then refresh:</b> {refreshParts.join(', ')}.{' '}
+              <span className="small">Buy what you want first, since a refresh replaces every gift in the shop.
+                {lookFor.length > 0 && <> Look for {lookFor.join(', ')}{a.wanted.length > lookFor.length ? ' and the rest of the list' : ''}.</>}
+              </span>
+            </>}
+        </li>
+        <li>
+          {keepLeft === null
+            ? <span className="small muted">Then stop. Enter your Cost above to see how much to keep.</span>
+            : <><b>Then stop and keep the rest:</b> <span className="small">about {keepLeft} Cost if everything above shows up
+              {save && save.keep > 0 ? ` (later floors are likely to need about ${save.keep})` : ''}.
+              {lost > 0 ? ` Spending this much costs ${lost} of next floor's Cumulating Starcloud bonus.` : ''}</span></>}
+        </li>
+      </ol>
+      {hard && save && save.meter !== null && (
+        <p className="small muted">Super Shop chance: about {save.meter}% now, about {meterAfter(save.meter, spent)}% after this plan.</p>
+      )}
+      {ideas > 0 && ready.length === 0 && (
+        <p className="small muted">A random fusion of spare gifts could help: see <b>Fusing</b> below, or <button className="link-btn small" onClick={() => onOpen('fusion')}>open Fuse</button>.</p>
+      )}
+      {justDone && (
+        <p className="small done-note" role="status">
+          Marked done: {label(justDone).toLowerCase()} {title(justDone)}. The plan is updated for it.
+          {' '}{onUndo && <button className="link-btn" onClick={onUndo}>Undo</button>}
+        </p>
+      )}
+    </section>
   )
 }
 

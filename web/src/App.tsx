@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { EvaluateTab } from './components/EvaluateTab'
 import { EventsTab } from './components/EventsTab'
 import { ShopAdvice } from './components/ShopAdvice'
-import { ShopRefresh } from './components/ShopRefresh'
+import { REFRESH_KEY, ShopRefresh, refreshesHere, type RefreshDone } from './components/ShopRefresh'
 import { HiddenStageCard } from './components/HiddenStage'
 import { CostAsk } from './components/CostAsk'
 import { MissingLine, ShopOverview } from './components/ShopOverview'
@@ -478,12 +478,23 @@ export default function App() {
     setSuperMeter((s) => (s.floor === run.floor && s.pct !== null ? { ...s, spent: Math.max(0, (s.spent ?? 0) + amount) } : s))
     setCostLog((l) => [{ key: Date.now() + Math.random(), amount, label, untracked: shopCost === null }, ...l].slice(0, 5))
   }
+  // Gifts bought since the shop last rolled (Finley, 2026-12-19: a shop only shows so many gifts, and
+  // a bought one leaves an empty slot until you refresh). A refresh marked anywhere starts a new roll.
+  const [refreshDone] = usePersistentState<RefreshDone>(REFRESH_KEY, { floor: null, n: 0 })
+  const shopRoll = refreshesHere(refreshDone, run.floor)
+  const [rollBought, setRollBought] = usePersistentState<{ floor: number | null; roll: number; n: number }>('limbussite.rollbought.v1', { floor: null, roll: 0, n: 0 })
+  const boughtThisRoll = rollBought.floor === run.floor && rollBought.roll === shopRoll ? rollBought.n : 0
+  const countBuy = (delta: number) => setRollBought((b) => {
+    const n = b.floor === run.floor && b.roll === shopRoll ? b.n : 0
+    return { floor: run.floor, roll: shopRoll, n: Math.max(0, n + delta) }
+  })
   /** Buying at the shop: the gift is yours and its price comes off. */
   const buy = (id: string) => {
     const g = ctx.giftsById.get(id)
     if (!g || ctx.owned.has(id)) return own(id)
     own(id)
     spend(shopPrices.gift(g) ?? 0, `Bought ${g.name}`)
+    countBuy(1)
   }
   /** Enhancing at the shop: each level up costs its Enhance price (a level taken back gives it back). */
   const shopSetEnhanced = (next: Record<string, number>) => {
@@ -552,10 +563,10 @@ export default function App() {
     : shopFusions(ctx, owned, focusKeywords, currentPack ?? null, superShop && run.difficulty !== 'normal', fuseOdds)),
   [tab, ctx, owned, focusKeywords, currentPack, superShop, run.difficulty, fuseOdds])
   // The last move marked done on the overview, with what it changed, so it can be undone.
-  const [lastMove, setLastMove] = useState<{ move: ShopMove; owned: string[]; enhanced: Record<string, number>; swaps: SwapState; cost: number | null; shopSwaps: ShopSwapsDone; meter: SuperMeter } | null>(null)
+  const [lastMove, setLastMove] = useState<{ move: ShopMove; owned: string[]; enhanced: Record<string, number>; swaps: SwapState; cost: number | null; shopSwaps: ShopSwapsDone; meter: SuperMeter; bought: typeof rollBought } | null>(null)
   const undoMove = () => {
     if (!lastMove) return
-    setOwned(lastMove.owned); setEnhanced(lastMove.enhanced); setSwaps(lastMove.swaps); setShopSwaps(lastMove.shopSwaps); setSuperMeter(lastMove.meter)
+    setOwned(lastMove.owned); setEnhanced(lastMove.enhanced); setSwaps(lastMove.swaps); setShopSwaps(lastMove.shopSwaps); setSuperMeter(lastMove.meter); setRollBought(lastMove.bought)
     if (lastMove.cost !== shopCost) {
       setShopCost(lastMove.cost)
       setCostLog((l) => l.slice(1))
@@ -563,7 +574,7 @@ export default function App() {
     setLastMove(null)
   }
   const doMove = (m: ShopMove) => {
-    setLastMove({ move: m, owned, enhanced, swaps, cost: shopCost, shopSwaps, meter: superMeter })
+    setLastMove({ move: m, owned, enhanced, swaps, cost: shopCost, shopSwaps, meter: superMeter, bought: rollBought })
     if (m.kind === 'buy') buy(m.gift!.id)
     else if (m.kind === 'fuse') {
       let next = owned
@@ -628,8 +639,10 @@ export default function App() {
       if (d > 0) {
         spend(shopPrices.gift(g) ?? 0, `Bought ${g.name}`)
         boughtHere.current.ids.push(id)
+        countBuy(1)
       } else if (d < 0 && boughtHere.current.ids.includes(id)) {
         spend(-(shopPrices.gift(g) ?? 0), `${g.name} taken back`)
+        countBuy(-1)
         boughtHere.current.ids = boughtHere.current.ids.filter((x) => x !== id)
       }
     }
@@ -1063,7 +1076,7 @@ export default function App() {
                   floorsLeft={floorsWeight(run).floorsLeft} onOpen={setTab} onOpenTeam={() => setTab('team')} onDone={doMove}
                   justDone={lastMove?.move ?? null} onUndo={undoMove} cost={shopCost} onCostChange={setShopCost}
                   fusions={shopFusionAdvice} swapsDone={shopSwaps} swapsLeft={shopSwapsLeft}
-                  missing={missingList} onMissing={(m) => { const id = missingId(m); if (id) setMissing(id, true) }} onPutBack={(id) => setMissing(id, false)}
+                  boughtThisRoll={boughtThisRoll} missing={missingList} onMissing={(m) => { const id = missingId(m); if (id) setMissing(id, true) }} onPutBack={(id) => setMissing(id, false)}
                   save={saveAdv} meterEntered={meterEntered} onMeterChange={(pct) => setSuperMeter({ floor: run.floor, pct, spent: 0 })}
                   refresh={refreshProps} />
               )}

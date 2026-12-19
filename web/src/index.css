@@ -1352,6 +1352,21 @@ p.skill-best { background: none; border-color: var(--line); }
 .team-focus-kw { display: inline-flex; align-items: center; gap: 4px; }
 .stage-main { display: grid; gap: 4px; }
 .sub-tabs { margin-bottom: 4px; }
+.shop-plan-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; }
+.shop-plan-head h2 { margin: 0; }
+.shop-plan-cost input { width: 110px; margin-left: 6px; }
+.plan-steps { margin: 10px 0 6px; padding-left: 22px; display: grid; gap: 10px; }
+.plan-steps > li::marker { color: var(--accent); font-weight: 700; }
+.plan-items { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.plan-items > li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.plan-items-wait { opacity: 0.6; }
+.plan-piece { display: inline-flex; align-items: center; gap: 4px 6px; flex-wrap: wrap; }
+.shop-more > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; list-style: none; }
+.shop-more > summary::-webkit-details-marker { display: none; }
+.shop-more > summary::before { content: '▸'; color: var(--muted); }
+.shop-more[open] > summary::before { content: '▾'; }
+.shop-more[open] > summary { margin-bottom: 8px; }
+.shop-more-title { font-weight: 700; font-size: 15px; }
 .trial-shot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0; }
 .trial-shot-status { flex-basis: 100%; margin: 0; }
 .reward-picker:focus { outline: none; }

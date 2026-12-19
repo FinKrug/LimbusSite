@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { gameData } from './data'
 import { availability } from './plan'
 import { makeContext, packsByGift, rankGifts } from './scoring'
-import { NO_SHOP_SWAPS, SHOP_SWAPS, explainMove, limitSwaps, shopMoves, shopPlan, swapsLeft, worthLabel, WORTH, type ShopMove } from './shopoverview'
+import { NO_SHOP_SWAPS, SHOP_SWAPS, explainMove, limitSwaps, recipeBuys, shopFusions, shopMoves, shopPlan, swapsLeft, worthLabel, WORTH, type ShopMove } from './shopoverview'
 import { planSwaps } from './skillswap'
 
 describe('shop overview: buy, enhance and swap on one list (Finley, 2026-11-15)', () => {
@@ -111,5 +111,23 @@ describe('Why? on each move (Finley, 2026-11-23)', () => {
     expect(buy.explain!.per100! / buy.explain!.shop).toBeCloseTo(buy.ratio, 5)
     expect(explainMove(buy)!.steps.some((s) => s.startsWith(buy.gift!.name))).toBe(true)
     for (const m of moves.filter((m) => m.kind === 'swap')) expect(explainMove(m)!.summary).toMatch(/team value every turn/)
+  })
+})
+
+describe('recipes the shop can finish (Finley, 2026-12-19)', () => {
+  it('with Pocket Watch: Type P ready, buy Silver Watch Case + Etched Clock Hands together for Type L, never Silver alone', () => {
+    const ids = ['the-house-of-spiders-the-thumb-nursefather-rodion', 'dawn-office-fixer-faust', 'the-thumb-east-capo-iiii-meursault', 'dawn-office-rep-gregor',
+      'the-house-of-spiders-the-thumb-apprentice-heathcliff', 'dawn-office-fixer-sinclair', 't-corp-class-3-vdcu-staff-outis']
+    const team = ids.map((id) => gameData.identities.find((i) => i.id === id)!)
+    const owned = ['faded-watch-case', 'rusted-clock-hands']
+    const run = { difficulty: 'extreme' as const, floors: 15, floor: 4, pack: 'timekilling-time' }
+    const ctx = makeContext(gameData, team, owned, { run, deployed: 7 })
+    const pack = gameData.themePacks.find((p) => p.id === 'timekilling-time')!
+    const fus = shopFusions(ctx, owned, ['Tremor', 'Burn'], pack, false)
+    expect(fus.recipes.map((r) => r.plan.result.id)).toContain('pocket-watch-type-p')
+    const now = new Set(pack.gifts)
+    const buys = recipeBuys(ctx, now, fus.recipes)
+    expect(buys.map((b) => b.result.id)).toEqual(['pocket-watch-type-l'])
+    expect(buys[0].buy.map((g) => g.id).sort()).toEqual(['etched-clock-hands', 'silver-watch-case'])
   })
 })
