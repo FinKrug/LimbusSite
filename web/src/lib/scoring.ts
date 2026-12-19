@@ -395,6 +395,24 @@ export function keywordShare(p: TeamProfile, k: CoreKeyword): number {
   return p.size ? p.keywordCounts[k] / p.size : 0
 }
 
+/**
+ * "If an enemy is killed by Attack End of a Pierce Skill or a Pride Skill: … raise the Pierce Skill
+ * Power by 2 for the unit who used the Skill" (Gathering Skulls; Today's Expression for Blunt / Sloth):
+ * the sin only widens what sets it off, and what it gives goes to that attack type's skills. So it
+ * needs those skills, whatever sins the team has (Finley, 2026-12-19: his Thumb / Dawn team has Pride
+ * but no Pierce skills, so Gathering Skulls does nothing). True when the part after the condition
+ * names one of its attack types' skills and no sin (Dreaming Electric Sheep's Envy A-Reson. line, a
+ * real Envy effect, keeps it false).
+ */
+export function payoffNeedsAttackType(gift: Gift): boolean {
+  if (!gift.attack_types?.length || !gift.affinities?.length || !gift.effect) return false
+  const i = gift.effect.indexOf(':')
+  const payoff = i >= 0 ? gift.effect.slice(i + 1) : gift.effect
+  const types = gift.attack_types.join('|')
+  return new RegExp(`\\b(${types})\\b[^.]*?\\bSkill`, 'i').test(payoff)
+    && !/\b(wrath|lust|sloth|gluttony|gloom|pride|envy)\b/i.test(payoff)
+}
+
 /** Keywords the team leans on, most used first. */
 export function teamFocus(p: TeamProfile): { keyword: CoreKeyword; count: number; share: number }[] {
   return CORE_KEYWORDS.map((keyword) => ({ keyword, count: p.keywordCounts[keyword], share: keywordShare(p, keyword) }))
@@ -856,12 +874,17 @@ export function intrinsicScore(gift: Gift, ctx: RunContext): Omit<GiftScore, 'ra
     } else if (fp !== profile && !isCoreKeyword(gift.keyword)) {
       keywordReason = { kind: 'bad', text: `${cap(who)} don't use ${gift.attack_types.join('/')} skills` }
       routes[0] = { fit: 0 }
+    } else if (payoffNeedsAttackType(gift)) {
+      // What it gives only goes to those skills: with none, it does nothing (Gathering Skulls).
+      routes[0] = { fit: 0, reason: { kind: 'bad', text: `Its boost only goes to ${gift.attack_types.join('/')} skills and no one on ${who} uses them, so ${gift.affinities?.length ? `${gift.affinities.map(cap).join('/')} kills` : 'it'} can't help` } }
     } else if (!isCoreKeyword(gift.keyword)) {
       routes[0] = { fit: routes[0].fit * (attackGift ? 1 : WEIGHTS.noAttackGeneral),
         reason: { kind: 'bad', text: `No one on ${who} uses ${gift.attack_types.join('/')} skills, so most of it won't go off` } }
     }
   }
-  if (fp.size && gift.affinities?.length) {
+  // A sin that only widens what sets the gift off, when what it gives goes to one attack type's
+  // skills, isn't a way for it to fit: that comes from the attack type (route above).
+  if (fp.size && gift.affinities?.length && !payoffNeedsAttackType(gift)) {
     const deckShare = (a: Sin) => fp.sinDeck ? Math.min(1, fp.sinDeck[a] / WEIGHTS.affinityDeckFull) : (fp.sinCounts[a] ?? 0) / fp.size
     const best = gift.affinities
       .map((a) => ({ a, n: fp.sinCounts[a] ?? 0, share: deckShare(a) }))

@@ -125,12 +125,22 @@ export function ShopRefresh({ ctx, ranked, availableNow, moves, buffs, cost, sup
   const [showWanted, setShowWanted] = useState(false)
   const kw = a.keyword?.keyword ?? null
   const hard = ctx.run.difficulty !== 'normal'
+  // The answer in one line, for the closed panel (Finley, 2026-12-19: the rest is detail, not overview).
+  const free = a.steps.filter((x) => x.free).length
+  const paidSteps = a.steps.filter((x) => !x.free)
+  const paidMost = paidSteps.reduce((t, x) => t + x.price, 0)
+  const verdict = !a.steps.length ? <><b>Don't refresh</b>: not worth the price here.</>
+    : a.steps.every((x) => x.free) && a.steps.every((x) => x.gain <= 0) ? <><b>Use your {free} free refresh{free === 1 ? '' : 'es'}</b>, then stop.</>
+      : <><b>Refresh up to {a.steps.length} time{a.steps.length === 1 ? '' : 's'}</b>
+        {' '}({[free ? `${free} free` : '', paidSteps.length ? `${paidSteps.length} paid, up to ${paidMost} Cost` : ''].filter(Boolean).join(', ')})
+        {' '}until a gift worth buying{a.normal.swapChance > 0 ? ' or a swap' : ''} shows up.</>
   return (
-    <section className="panel shop-refresh">
-      <div className="shop-refresh-head">
-        <h3>Refreshing the shop</h3>
+    <details className="panel shop-refresh">
+      <summary className="shop-refresh-head">
+        <span className="shop-refresh-title">Refreshing the shop</span>
+        <span className="small">{verdict}</span>
         {hard && superShop && <span className="small muted">★ Super Shop</span>}
-      </div>
+      </summary>
       <p className="muted small">
         The shop shows {a.slots} gifts out of the {a.pool} it can sell here. <b>{a.wanted.length}</b> of them
         {' '}beat {a.fallback > (saveBar ?? REFRESH.save) ? 'your best upgrade' : 'saving the Cost for a later floor'} for your team.
@@ -233,6 +243,6 @@ export function ShopRefresh({ ctx, ranked, availableNow, moves, buffs, cost, sup
         The game doesn't publish how strongly a keyword refresh leans, so this assumes about {pct(REFRESH.keywordShare)} of its gifts
         {' '}are the keyword you pick. Free refreshes are used first, and they raise the price of later ones like paid ones do.
       </p>
-    </section>
+    </details>
   )
 }

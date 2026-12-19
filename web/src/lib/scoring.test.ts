@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   intrinsicScore, isSurvival, makeContext, packInDifficulty, packOnFloor, packPool, packsByGift, planCombos, planFusions, rankGifts, rankThemePacks,
-  activates, isGone, scoreGift, setHas, signatureStatuses, teamFocus, teamGate, teamProfile, upgradeMagnitude, upgradeValue,
+  activates, isGone, payoffNeedsAttackType, scoreGift, setHas, signatureStatuses, teamFocus, teamGate, teamProfile, upgradeMagnitude, upgradeValue,
 } from './scoring'
 import { gameData } from './data'
 import { recipePlans } from './fusion'
@@ -803,4 +803,23 @@ describe('Resonance bonus lines', () => {
     const rank = rankGifts(ctx).findIndex((r) => r.gift.id === g.id)
     expect(rank).toBeLessThan(110)
   }, 30000)
+})
+
+describe('gifts whose boost only goes to one attack type (Finley, 2026-12-19)', () => {
+  const real = (id: string) => gameData.gifts.find((g) => g.id === id)!
+  // A team with Pride skills and no Pierce ones (like Finley's Thumb / Dawn team), and one with Pierce.
+  const noPierce = gameData.identities.filter((i) => i.attack_types?.length && !i.attack_types.includes('Pierce') && i.affinities.includes('pride')).slice(0, 7)
+  const pierce = gameData.identities.filter((i) => i.attack_types?.includes('Pierce') && i.affinities.includes('pride')).slice(0, 7)
+
+  it("spots Gathering Skulls and Today's Expression, not gifts whose sin does something itself", () => {
+    expect(gameData.gifts.filter(payoffNeedsAttackType).map((g) => g.id).sort()).toEqual(['gathering-skulls', 'today-s-expression'])
+  })
+
+  it('gives Gathering Skulls nothing for a Pride team with no Pierce skills, and fit for a Pierce team', () => {
+    expect(noPierce).toHaveLength(7)
+    const none = scoreGift(real('gathering-skulls'), makeContext(gameData, noPierce, []))
+    expect(none.fit).toBe(0)
+    expect(none.reasons.some((r) => /only goes to Pierce skills/.test(r.text))).toBe(true)
+    expect(scoreGift(real('gathering-skulls'), makeContext(gameData, pierce, [])).fit).toBeGreaterThan(0)
+  })
 })

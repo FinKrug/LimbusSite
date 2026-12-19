@@ -2045,7 +2045,12 @@ details.idimport-group[open] > summary { margin-bottom: 4px; }
 .done-note { margin: 0 0 8px; padding: 6px 10px; border-radius: 6px; background: rgb(127 196 122 / 0.12); }
 
 /* Shop refreshes (ShopRefresh.tsx) */
-.shop-refresh-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; justify-content: space-between; }
+.shop-refresh-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; cursor: pointer; list-style: none; }
+.shop-refresh-head::-webkit-details-marker { display: none; }
+.shop-refresh-head::before { content: '▸'; color: var(--muted); }
+.shop-refresh[open] > .shop-refresh-head::before { content: '▾'; }
+.shop-refresh-title { font-weight: 700; font-size: 15px; }
+.shop-refresh[open] > .shop-refresh-head { margin-bottom: 8px; }
 .refresh-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 10px 0; }
 .refresh-kind { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); }
 .free-line { color: var(--good); }
