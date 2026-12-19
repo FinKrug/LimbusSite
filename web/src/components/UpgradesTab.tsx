@@ -45,6 +45,26 @@ export function UpgradesTab({ ctx, levels, onLevelsChange, ranked, keep: starclo
   const doNow = new Set((can?.moves ?? []).map((m) => `${m.gift.id}:${m.to}`))
   // Upgrades that wait so you keep Cumulating Starcloud's bonus.
   const held = new Set((can?.held ?? []).map((m) => `${m.gift.id}:${m.to}`))
+  // The list: "Do now" upgrades first, and a gift whose + and ++ are both "Do now" as one "Straight to
+  // ++" (Finley, 2026-12-19: "all do nows should go above everything else", and straight to ++ beats
+  // doing + then ++ separately).
+  const shown = useMemo(() => {
+    const now = overview.order.filter((m) => doNow.has(`${m.gift.id}:${m.to}`))
+    const merged: (UpgradeMove & { both?: boolean })[] = []
+    for (const m of now) {
+      const k = merged.findIndex((x) => x.gift.id === m.gift.id && x.to === m.from)
+      if (k < 0) { merged.push(m); continue }
+      const x = merged[k]
+      const rank: Priority[] = ['high', 'medium', 'low', 'spare', 'skip']
+      merged[k] = { ...x, to: m.to, cost: x.cost + m.cost, gain: x.gain + m.gain, both: true,
+        ratio: (x.ratio * x.cost + m.ratio * m.cost) / Math.max(1, x.cost + m.cost),
+        priority: rank[Math.min(rank.indexOf(x.priority), rank.indexOf(m.priority))] }
+    }
+    const later: (UpgradeMove & { both?: boolean })[] = overview.order.filter((m) => !doNow.has(`${m.gift.id}:${m.to}`))
+    return [...merged, ...later]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [overview.order, can])
+  const isNow = (m: UpgradeMove) => doNow.has(`${m.gift.id}:${m.to}`)
   const setLevel = (id: string, level: number) => {
     const next = { ...levels }
     if (level > 0) next[id] = level
@@ -95,23 +115,24 @@ export function UpgradesTab({ ctx, levels, onLevelsChange, ranked, keep: starclo
         ) : (
           <>
             <ol className="upgrade-order">
-              {overview.order.map((m, k) => {
+              {shown.map((m, k) => {
                 const p = overview.plans.find((x) => x.gift.id === m.gift.id)!
                 return (
-                  <li key={`${m.gift.id}:${m.to}`} className={`upgrade-move${doNow.has(`${m.gift.id}:${m.to}`) ? ' now' : can ? ' later' : ''}`}>
+                  <li key={`${m.gift.id}:${m.from}:${m.to}`} className={`upgrade-move${isNow(m) ? ' now' : can ? ' later' : ''}`}>
                     <span className="start-rank">{k + 1}</span>
                     <div className="upgrade-body">
                       <div className="plan-now-top">
                         <GiftLabel gift={m.gift} icon={44} />
                         <span className="pill">{m.to - m.from > 1 ? `Straight to ${plus(m.to)}` : `To ${plus(m.to)}`}</span>
                         <span className={`pill pill-prio-${m.priority}`}>{PRIORITY[m.priority]}</span>
-                        {doNow.has(`${m.gift.id}:${m.to}`) && <span className="pill pill-now">Do now</span>}
+                        {isNow(m) && <span className="pill pill-now">Do now</span>}
                         {held.has(`${m.gift.id}:${m.to}`) && <span className="pill pill-keep" title={`Worth less than the ${starcloud?.label} bonus it would lose`}>Keep Cost</span>}
                         <button className="btn small-btn" onClick={() => setLevel(m.gift.id, m.to)} title="Mark it as upgraded: the plan moves on">Done</button>
                       </div>
                       <span className="muted small">
                         {m.cost} Cost · {gainText(p, m)}
-                        {m.to - m.from > 1 ? ` · ${plus(m.from + 1)} alone does little, ${plus(m.to)} is where it pays off` : ''}
+                        {m.both ? ` · both steps are worth it, so go straight to ${plus(m.to)}`
+                          : m.to - m.from > 1 ? ` · ${plus(m.from + 1)} alone does little, ${plus(m.to)} is where it pays off` : ''}
                       </span>
                     </div>
                   </li>
