@@ -372,6 +372,9 @@ function SaveLine({ save: s, plan, cost, entered, onMeterChange, hard, floor, fl
         {' '}on the {s.floorsLeft} floor{s.floorsLeft === 1 ? '' : 's'} before floor {s.spendBy}
         {s.later.length > 0 && <>, like {s.later.map((x, k) => <span key={x.gift.id}>{k > 0 && ', '}<b>{x.gift.name}</b> <span className="muted">(F{x.floor}, {x.pack!.name})</span></span>)}, which only those packs' shops sell</>}.
         {' '}Spend it all by floor {s.spendBy}{floors > s.spendBy ? ` (after that, adversities like Inflation make gifts dear)` : ': it\'s no use after the run ends'}.
+        {s.keep > 0 && (cost !== null && cost > s.keep
+          ? <> But that's only for the Cost later floors are likely to need, <b>about {s.keep}</b>: the other <b>{cost - s.keep}</b> you have is spare, so anything <b>{worthLabel(s.spareBar).text}</b> or better here is worth buying with it, best first.</>
+          : <> Later floors are likely to need <b>about {s.keep}</b>{cost !== null ? `, and you have ${cost}` : ''}: enter your Cost to see how much of it is spare.</>)}
       </p>}
       {s.stage === 'last' && <p className="small">
         <b>{floors > s.spendBy ? `Floor ${f}: spend most of your Cost now.` : `Last floor: spend it all.`}</b>

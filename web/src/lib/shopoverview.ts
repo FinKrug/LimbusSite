@@ -190,7 +190,7 @@ export function shopPlan(moves: ShopMove[], budget: number, keep: CostKeep | nul
   superShop?: boolean; done?: ShopSwapsDone
   /** Save or spend (costsave.ts): the value per Cost a move needs now (default WORTH), what each
    *  Cost spent adds toward a Super Shop, and Cost to hold back for later floors. */
-  save?: { bar: number; meterBonus: number; reserve: number }
+  save?: { bar: number; meterBonus: number; reserve: number; keep?: number; spareBar?: number }
 } = {}): {
   moves: ShopMove[]; spent: number; lost: number
   /** A regular shop offers Skill Replacement for one random sinner (a Super Shop, two): the plan's
@@ -200,16 +200,19 @@ export function shopPlan(moves: ShopMove[], budget: number, keep: CostKeep | nul
   const picked: ShopMove[] = []
   let spent = 0
   let lost = 0
-  const bar = opts.save ? opts.save.bar - opts.save.meterBonus : WORTH
-  const worth = (m: ShopMove) => m.ratio >= bar
+  // The bar a move must clear: the save bar, or only the spare bar while it leaves the Cost later
+  // floors are likely to need (costsave.ts `keep`; Finley, 2026-12-19).
+  const barAt = (left: number) => !opts.save ? WORTH
+    : (opts.save.spareBar !== undefined && left >= (opts.save.keep ?? Infinity) ? opts.save.spareBar : opts.save.bar) - opts.save.meterBonus
   budget = Math.max(0, budget - heldBack(budget, opts.save?.reserve ?? 0))
-  const swaps = moves.filter((m) => m.kind === 'swap' && !m.pick && worth(m))
+  const worth = (m: ShopMove, left: number) => m.ratio >= barAt(left - m.cost)
+  const swaps = moves.filter((m) => m.kind === 'swap' && !m.pick && worth(m, budget))
   // Random swaps: as many as Sinners the shop offers (1, or 2 at a Super Shop); ID Skill Search: 1
   // at a Super Shop. Less what you've already done here. One swap per identity either way.
   const left = swapsLeft(opts.done ?? NO_SHOP_SWAPS, !!opts.superShop)
   const randomSlots = left.random
   for (const m of moves) {
-    if (!worth(m) || spent + m.cost > budget) continue
+    if (spent + m.cost > budget || !worth(m, budget - spent)) continue
     if (m.kind === 'swap') {
       const mine = picked.filter((p) => p.kind === 'swap')
       if (mine.some((p) => p.identity!.id === m.identity!.id)) continue
@@ -217,7 +220,7 @@ export function shopPlan(moves: ShopMove[], budget: number, keep: CostKeep | nul
     }
     if (keep) {
       const loss = starcloudLoss(keep, budget - spent, m.cost)
-      if (loss > 0 && m.ratio * m.cost / (m.cost + loss) < Math.max(bar, WORTH)) continue
+      if (loss > 0 && m.ratio * m.cost / (m.cost + loss) < Math.max(barAt(budget - spent - m.cost), WORTH)) continue
       lost += loss
     }
     picked.push(m)

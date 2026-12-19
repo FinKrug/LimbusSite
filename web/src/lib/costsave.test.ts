@@ -42,6 +42,21 @@ describe('save Cost early, spend it by the end (Finley, 2026-11-23)', () => {
     expect(meterAfter(95, 400)).toBe(100)
   })
 
+  it('keeps only the Cost later floors are likely to need: above that, a Fair buy is enough (Finley, 2026-12-19)', () => {
+    // Floor 4 of 15 with plenty of Cost (Finley had 1661 and Timekilling Time's gifts, all "save").
+    const s = advice('extreme', 15, 4)
+    expect(s.stage).toBe('save')
+    expect(s.keep).toBeGreaterThan(0)
+    expect(s.spareBar).toBe(SAVE.min)
+    const m = (key: string, ratio: number, cost: number) => ({ key, kind: 'buy', ratio, cost, chance: true }) as unknown as ShopMove
+    // Good buys that don't beat the save bar.
+    const moves = [m('a', s.bar - s.meterBonus - 0.1, 200), m('b', s.bar - s.meterBonus - 0.15, 200), m('c', s.bar - s.meterBonus - 0.2, 200)]
+    expect(shopPlan(moves, s.keep + 1000, null, { save: s }).moves.map((x) => x.key)).toEqual(['a', 'b', 'c'])
+    // Only as much as stays above what to keep.
+    expect(shopPlan(moves, s.keep + 250, null, { save: s }).moves.map((x) => x.key)).toEqual(['a'])
+    expect(shopPlan(moves, s.keep, null, { save: s }).moves).toEqual([])
+  })
+
   it('the shop plan only spends on what beats the bar, less the reserve', () => {
     const m = (key: string, ratio: number, cost: number) => ({ key, kind: 'buy', ratio, cost, chance: true }) as unknown as ShopMove
     const moves = [m('a', 1.4, 200), m('b', 0.7, 150), m('c', 0.4, 150)]

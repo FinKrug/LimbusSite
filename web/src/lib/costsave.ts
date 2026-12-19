@@ -15,6 +15,13 @@
  * times the chance you get to buy them (shops are random). The bar falls as the spend-by floor gets
  * close, and on that floor it's nearly 0: anything that helps.
  *
+ * How much to keep (Finley, 2026-12-19: floor 4 with 1661 Cost and Timekilling Time's Tremor gifts,
+ * told to save it all): the bar is what kept Cost buys later, but only the Cost later floors are likely
+ * to need. Shops are random, so a gift you're saving for shows up on about SAVE.findPerFloor of the
+ * floors left before spend-by; keep that many buys (at a typical price for them), plus two for floors
+ * 11-15 of a 15-floor run. Cost above that (`keep`) is spare and only has to buy something worth it
+ * (`spareBar`, a "Fair" buy), best first.
+ *
  * Super Shops (wiki, Shop Functions › Super Shops): Hard floors only; the chance of the next shop
  * being one starts at 3% and goes up 1% for every 20 Cost spent in shops, kept until a Super Shop
  * shows up (then back to 0). Moon Star-shop + / ++ add 10% / 25%. A Super Shop shows 7 gifts, has
@@ -77,6 +84,10 @@ export interface SaveAdvice {
   later: LaterGift[]
   /** Cost to hold back for the floors after `spendBy` (15-floor runs, on floor 10). */
   reserve: number
+  /** Saving: the Cost later floors are likely to need. A move that leaves at least this much only
+   *  has to clear `spareBar`; one that dips below it has to clear `bar`. */
+  keep: number
+  spareBar: number
   /** Value per Cost every spend adds by raising the Super Shop chance (0 on Normal, or the last shop). */
   meterBonus: number
   /** The Super Shop chance you entered (%), and what the plan's spending would make it. */
@@ -101,10 +112,13 @@ export function saveAdvice(ctx: RunContext, ranked: GiftScore[], packsForGift: M
   // Spending raises the next shop's Super Shop chance: worth this much per Cost, while there's a
   // next shop and the chance isn't already 100%.
   const meterBonus = hard && floor < run.floors && (meter === null || meter < 100) ? SAVE.superValue / (SAVE.superPer * 100) : 0
-  const base = { spendBy, laterValue: 0, later: [] as LaterGift[], reserve: 0, meterBonus, meter }
+  const base = { spendBy, laterValue: 0, later: [] as LaterGift[], reserve: 0, meterBonus, meter, keep: 0, spareBar: SAVE.min }
 
   // Floors 11-15 of a 15-floor run: only what you really need, and on 15 whatever helps (the run ends).
-  if (floor > spendBy) return { ...base, stage: 'late', bar: floor >= run.floors ? SAVE.lastFloorBar : SAVE.lateBar, floorsLeft: 0 }
+  if (floor > spendBy) {
+    const bar = floor >= run.floors ? SAVE.lastFloorBar : SAVE.lateBar
+    return { ...base, stage: 'late', bar, spareBar: bar, floorsLeft: 0 }
+  }
 
   const floorsLeft = spendBy - floor
   // What's still to come: the main pool's best, and other packs' exclusives on the floors before spend-by.
@@ -133,13 +147,16 @@ export function saveAdvice(ctx: RunContext, ranked: GiftScore[], packsForGift: M
   const reserve = run.floors > spendBy && floorsLeft === 0
     ? Math.round(SAVE.lateBuys * (topPrices[topPrices.length >> 1] ?? 0) / 10) * 10 : 0
 
-  if (floorsLeft <= 0) return { ...base, stage: 'last', bar: SAVE.lastFloorBar, floorsLeft: 0, reserve, later: later.filter((x) => x.pack).slice(0, 3) }
+  if (floorsLeft <= 0) return { ...base, stage: 'last', bar: SAVE.lastFloorBar, spareBar: SAVE.lastFloorBar, floorsLeft: 0, reserve, later: later.filter((x) => x.pack).slice(0, 3) }
 
   const top = later.slice(0, Math.min(12, SAVE.perFloor * floorsLeft))
   const laterValue = top.length ? top.reduce((a, x) => a + x.ratio, 0) / top.length : 0
   const find = 1 - Math.pow(1 - SAVE.findPerFloor, floorsLeft)
   const bar = Math.min(SAVE.max, Math.max(SAVE.min, laterValue * find))
-  return { ...base, stage: 'save', bar, floorsLeft, laterValue, later: later.filter((x) => x.pack).slice(0, 3) }
+  // What later floors are likely to need: a find on SAVE.findPerFloor of the floors left, plus floors 11-15.
+  const typical = topPrices[topPrices.length >> 1] ?? 0
+  const keep = Math.round((SAVE.findPerFloor * floorsLeft + (run.floors > spendBy ? SAVE.lateBuys : 0)) * typical / 10) * 10
+  return { ...base, stage: 'save', bar, floorsLeft, laterValue, keep, later: later.filter((x) => x.pack).slice(0, 3) }
 }
 
 /** The Super Shop chance after spending `spent` Cost on top of `meter` %. */
