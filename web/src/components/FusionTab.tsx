@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   FUSE_NOW_SHARE, FUSION_KEYWORDS, canFuse as fusable, REGULAR_SLOTS, SUPER_SLOTS, fodder, forecast, isSpare, fusionPoints, fusionTier, keywordChance,
-  fusionKeywords, matchRecipe, recipePlans, setOrComboOf, suggestedFusions, type FuseOdds, type FusionIdea, type RecipePlan,
+  fusionKeywords, matchRecipe, recipePlans, setOrComboOf, suggestedFusions, type FuseOdds, type FusionIdea, type KeepNote, type RecipePlan,
 } from '../lib/fusion'
 import { mustHave } from '../lib/musthave'
 import { scoreGift, type RunContext, type RunSettings } from '../lib/scoring'
@@ -104,6 +104,22 @@ export function FusionTab({ ctx, owned, onOwnedChange, run, pack, teamKeywords, 
   const working = recipes.filter((r) => !r.ready)
   const undo = lastFuse && owned.join() === lastFuse.after ? lastFuse : null
   const spare = useMemo(() => fodder(ctx, [...new Set(owned)]).filter(isSpare), [ctx, owned])
+  // Gifts a suggested fusion gives up that aren't weak enough to be listed on their own, so every gift
+  // the suggestions use shows under "Sell or fuse these" too (Finley, 2026-12-19: Red Order and
+  // Gathering Skulls were in a suggested fusion but not in that list).
+  const fuseToo = useMemo(() => {
+    const seen = new Set(spare.map((f) => f.gift.id))
+    const out: { note: KeepNote; why: string }[] = []
+    for (const idea of ideas) {
+      const what = idea.forSet ? `a ${idea.forSet.name} piece` : `a Tier ${tierLabel(idea.forecast.tier)} ${idea.keyword} gift`
+      for (const i of idea.ingredients) {
+        if (seen.has(i.gift.id)) continue
+        seen.add(i.gift.id)
+        out.push({ note: i, why: `does a little for your team, but a suggested fusion uses it for ${what}` })
+      }
+    }
+    return out
+  }, [spare, ideas])
 
   const ring = Array.from({ length: SUPER_SLOTS }, (_, k) => k)
   const canFuse = bench.length >= 2 && (recipeResult || (keyword && fc && fc.pool.length))
@@ -388,7 +404,7 @@ export function FusionTab({ ctx, owned, onOwnedChange, run, pack, teamKeywords, 
               document.querySelector('.fuse-screen')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
             }}>Add these to the fuse box</button>
           )}
-          {spare.length === 0 ? (
+          {spare.length === 0 && fuseToo.length === 0 ? (
             <p className="muted small">All your gifts are pulling their weight.</p>
           ) : (
             <ul className="fuse-spare">
@@ -400,6 +416,17 @@ export function FusionTab({ ctx, owned, onOwnedChange, run, pack, teamKeywords, 
                     {isVestige(f.gift.id) ? `×${owned.filter((x) => x === f.gift.id).length} · only good for selling or fusing`
                       : scoreGift(f.gift, ctx).reasons.find((r) => r.kind === 'bad')?.text ?? 'does little for your team'}
                   </span>
+                  <button className="btn small-btn" disabled={bench.length >= slots || left(f.gift.id) <= 0}
+                    title={bench.length >= slots ? 'The fuse box is full' : left(f.gift.id) <= 0 ? 'Already in the fuse box' : 'Put it in the fuse box above'}
+                    onClick={() => add(f.gift.id)}>
+                    {left(f.gift.id) <= 0 ? 'In the box' : '+ Fuse box'}
+                  </button>
+                </li>
+              ))}
+              {fuseToo.map(({ note: f, why }) => (
+                <li key={f.gift.id}>
+                  <GiftLabel gift={f.gift} icon={24} link={false} />
+                  <span className="muted small grow-right">{why}</span>
                   <button className="btn small-btn" disabled={bench.length >= slots || left(f.gift.id) <= 0}
                     title={bench.length >= slots ? 'The fuse box is full' : left(f.gift.id) <= 0 ? 'Already in the fuse box' : 'Put it in the fuse box above'}
                     onClick={() => add(f.gift.id)}>

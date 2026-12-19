@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  intrinsicScore, isEconomy, isSurvival, makeContext, packInDifficulty, packOnFloor, packPool, packsByGift, planCombos, planFusions, rankGifts, rankThemePacks,
+  fullTierValue, intrinsicScore, isEconomy, isSurvival, makeContext, packInDifficulty, packOnFloor, packPool, packsByGift, planCombos, planFusions, rankGifts, rankThemePacks,
   activates, isGone, payoffNeedsAttackType, scoreGift, setHas, signatureStatuses, teamFocus, teamGate, teamProfile, upgradeMagnitude, upgradeValue,
 } from './scoring'
 import { gameData } from './data'
@@ -835,5 +835,16 @@ describe('gifts whose boost only goes to one attack type (Finley, 2026-12-19)', 
     expect(none.fit).toBe(0)
     expect(none.reasons.some((r) => /only goes to Pierce skills/.test(r.text))).toBe(true)
     expect(scoreGift(real('gathering-skulls'), makeContext(gameData, pierce, [])).fit).toBeGreaterThan(0)
+  })
+
+  it("doesn't let a keyword gift's sin make up for a keyword your team doesn't use (Red Order, no Sinking)", () => {
+    // Finley's Thumb/Dawn team (2026-12-19): lots of Wrath, no Sinking.
+    const ids = ['the-house-of-spiders-the-thumb-nursefather-rodion', 'dawn-office-fixer-faust', 'the-thumb-east-capo-iiii-meursault',
+      'dawn-office-rep-gregor', 'the-house-of-spiders-the-thumb-apprentice-heathcliff', 'dawn-office-fixer-sinclair', 't-corp-class-3-vdcu-staff-outis']
+    const team = ids.map((id) => gameData.identities.find((i) => i.id === id)!)
+    const red = intrinsicScore(real('red-order'), makeContext(gameData, team, []))
+    expect(red.reasons.some((r) => /Wrath affinity is common/.test(r.text))).toBe(false)
+    // Under the "sell or fuse" line (fusion.ts SPARE_SHARE): a small share of a fitting Tier II gift.
+    expect(red.score / fullTierValue(real('red-order'))).toBeLessThan(0.35)
   })
 })

@@ -57,6 +57,9 @@ export const WEIGHTS = {
   general: 0.4,
   /** Multiplier on the share of the team with the gift's sin affinity. */
   sin: 0.25,
+  /** A keyword gift gets its full sin bonus only at this fit or more (less when your team doesn't use
+   *  its keyword: Red Order without Sinking). */
+  sinNeedsFit: 0.2,
   /** Bonus per other status the team also applies, capped. */
   statusEach: 0.05,
   statusMax: 0.15,
@@ -1091,8 +1094,11 @@ export function intrinsicScore(gift: Gift, ctx: RunContext): Omit<GiftScore, 'ra
   }
 
   let bonus = 0
+  // A keyword gift your team doesn't use does next to nothing, and its sin affinity doesn't make up for
+  // that (Finley, 2026-12-19: Red Order on a Thumb/Dawn team with no Sinking showed as worth keeping).
+  const sinGate = isCoreKeyword(gift.keyword) ? Math.min(1, fit / WEIGHTS.sinNeedsFit) : 1
   if (gift.sin && profile.size) {
-    const share = profile.sinCounts[gift.sin] / profile.size
+    const share = profile.sinCounts[gift.sin] / profile.size * sinGate
     bonus += WEIGHTS.sin * share
     if (share > 0) {
       parts.push({ kind: 'bonus', label: `${cap(gift.sin)} affinity`, value: tierValue * WEIGHTS.sin * share,
