@@ -11,7 +11,7 @@ export function SettingsPage({ art, onArtChange, onOpenData, onSetup, onTour, da
   /** Coins or stars for a rare find (Celebration.tsx). */
   celebrate: boolean
   onCelebrateChange: (on: boolean) => void
-  onPreviewCelebration: (style: 'coins' | 'stars') => void
+  onPreviewCelebration: (style: 'coins' | 'stars' | 'confetti') => void
   onArtChange: (a: ArtVariant) => void
   onOpenData: () => void
   onSetup: () => void
@@ -57,12 +57,13 @@ export function SettingsPage({ art, onArtChange, onOpenData, onSetup, onTour, da
       </section>
 
       <section className="panel settings-card">
-        <h2>Rare find celebrations</h2>
-        <p className="muted">When you add a gift only luck gives (Wealth, A Certain Philosophy, The B.E.'s gifts…), coins or stars rain down for a moment.</p>
+        <h2>Celebrations</h2>
+        <p className="muted">When you add a gift only luck gives (Wealth, A Certain Philosophy, The B.E.'s gifts…), coins or stars rain down for a moment. When you finish a run, confetti.</p>
         <div className="settings-row">
-          <label><input type="checkbox" checked={celebrate} onChange={(e) => onCelebrateChange(e.target.checked)} /> Celebrate rare finds</label>
+          <label><input type="checkbox" checked={celebrate} onChange={(e) => onCelebrateChange(e.target.checked)} /> Celebrate rare finds and cleared runs</label>
           <button className="btn" onClick={() => onPreviewCelebration('coins')}>Preview coins</button>
           <button className="btn" onClick={() => onPreviewCelebration('stars')}>Preview stars</button>
+          <button className="btn" onClick={() => onPreviewCelebration('confetti')}>Preview confetti</button>
         </div>
       </section>
 

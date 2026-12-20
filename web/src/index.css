@@ -2097,6 +2097,10 @@ details.idimport-group[open] > summary { margin-bottom: 4px; }
   box-shadow: inset 0 0 0 2px #b07a14, inset 0 0 0 4px #f3d270, 0 2px 6px rgb(0 0 0 / 0.45);
 }
 .celebrate-stars .celebrate-face { color: var(--accent); font-size: 1.1em; line-height: 1; text-shadow: 0 0 10px rgb(227 169 60 / 0.8); }
+/* Confetti: small paper strips in a few colours, tumbling as they fall. */
+.celebrate-confetti .celebrate-face { width: 60%; height: 100%; margin: 0 auto; border-radius: 2px; background: var(--c, var(--accent)); animation-name: celebrate-tumble; }
+@keyframes celebrate-tumble { from { transform: rotate3d(1, 0.4, 0.2, 0deg); } to { transform: rotate3d(1, 0.4, 0.2, 360deg); } }
+.celebrate-trophy { display: grid; place-items: center; width: 44px; height: 44px; font-size: 30px; flex: none; }
 @keyframes celebrate-fall {
   0% { transform: translate(0, 0); opacity: 0; }
   8% { opacity: 1; }

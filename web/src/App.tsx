@@ -11,8 +11,8 @@ import type { FuseOdds } from './lib/fusion'
 import { NO_SHOP_SWAPS, limitSwaps, missingId, shopFusions, shopMoves, swapsLeft, type ShopMove, type ShopSwapsDone } from './lib/shopoverview'
 import { floorsWeight, planSwaps, SWAPS } from './lib/skillswap'
 import { CostNow, type CostChange } from './components/CostNow'
-import { Celebration } from './components/Celebration'
-import { rareFind, rareStyle, type RareFind } from './lib/rare'
+import { Celebration, partyOf, type Party } from './components/Celebration'
+import { rareFind, rareStyle } from './lib/rare'
 import { pricesFor } from './lib/shopprices'
 import { ImportTab } from './components/ImportTab'
 import { UpgradesTab } from './components/UpgradesTab'
@@ -154,6 +154,16 @@ const DEMO = {
 }
 
 /** Show the welcome screen on a first visit (or with #welcome in the address). */
+/** Confetti for a cleared run: what was cleared, and with how many gifts (null: a preview). */
+function runParty(run: RunSettings, gifts: number | null = null): Party {
+  const level = { normal: 'Normal', hard: 'Hard', extreme: 'Extreme' }[run.difficulty] ?? run.difficulty
+  return {
+    style: 'confetti', kicker: gifts === null ? 'Preview' : 'Run complete!', seed: `run-${Date.now()}`,
+    title: `${level} Mirror Dungeon cleared`,
+    sub: gifts === null ? 'This shows when you finish a run.' : `All ${run.floors} floors, with ${gifts} E.G.O gift${gifts === 1 ? '' : 's'}. Nicely done.`,
+  }
+}
+
 function firstVisit(): boolean {
   try {
     return location.hash === '#welcome' || localStorage.getItem('limbussite.welcomed.v1') === null
@@ -602,14 +612,14 @@ export default function App() {
   // A rare find (Wealth, a hidden pack's gift…) gets a celebration when you add it by hand: picking
   // a reward, buying, fusing, an event. Not for sync, backups, the demo team or screenshot imports.
   const [celebrate, setCelebrate] = usePersistentState<boolean>('limbussite.celebrate.v1', true)
-  const [rare, setRare] = useState<RareFind | null>(null)
+  const [rare, setRare] = useState<Party | null>(null)
   const closeRare = useCallback(() => setRare(null), [setRare])
   const addOwned = (next: string[] | ((o: string[]) => string[])) => {
     const after = typeof next === 'function' ? next(owned) : next
     if (celebrate) {
       const before = new Set(owned)
       const found = rareFind(after.filter((id) => !before.has(id)), ctx, packsForGift)
-      if (found) setRare(found)
+      if (found) setRare(partyOf(found))
     }
     setOwned(after)
   }
@@ -707,7 +717,9 @@ export default function App() {
     const before = { owned, enhanced, swaps, prerun, offered, dismissed, superShop, adversity, run, shopCost, shopSwaps: storedShopSwaps, superMeter, shopMissing }
     clearRun()
     setLastRunTab(null)
-    setCleared((c) => ({ key: (c?.key ?? 0) + 1, title: 'Run cleared', sub: 'Gifts and skill swaps are reset for your next run' }))
+    // A cleared run gets confetti (with "Celebrate" on in Settings); its banner says it, so no second one.
+    if (celebrate) setRare(runParty(run, new Set(owned.filter((id) => !isVestige(id))).size))
+    else setCleared((c) => ({ key: (c?.key ?? 0) + 1, title: 'Run cleared', sub: 'Gifts and skill swaps are reset for your next run' }))
     setFinishUndo((u) => ({
       key: (u?.key ?? 0) + 1,
       undo: () => {
@@ -871,7 +883,7 @@ export default function App() {
       <SyncLoadingBar />
       {!dataOpen && <SyncProblemBar onOpen={() => setDataOpen(true)} />}
       {syncDialogs}
-      {rare && <Celebration key={rare.gift.id + rare.why} find={rare} onDone={closeRare} />}
+      {rare && <Celebration key={rare.seed + rare.sub} party={rare} onDone={closeRare} />}
       {touring && <Tour steps={TOUR} onOpenTab={(t) => { setBuildingForRun(false); setTab(t) }} onClose={() => { setTouring(false); setTab('team'); window.scrollTo(0, 0) }} />}
 
       {managing && (
@@ -1001,8 +1013,9 @@ export default function App() {
         {tab === 'settings' && (
           <SettingsPage celebrate={celebrate} onCelebrateChange={setCelebrate}
             onPreviewCelebration={(style) => {
+              if (style === 'confetti') { setRare(runParty(run)); return }
               const g = gameData.gifts.find((x) => (style === 'coins' ? rareStyle(x) === 'coins' : (x.tier ?? 0) >= 6 && rareStyle(x) === 'stars'))
-              if (g) setRare({ gift: g, style, why: 'A preview: this shows when you get a gift only luck gives.' })
+              if (g) setRare(partyOf({ gift: g, style, why: 'A preview: this shows when you get a gift only luck gives.' }))
             }}
             art={art} onArtChange={setArt} onOpenData={() => setDataOpen(true)} onSetup={openSetup}
             onTour={() => { setTab('team'); setTouring(true) }} dataNote={dataNote} />
@@ -1202,7 +1215,7 @@ export default function App() {
       {cleared && <ClearedToast key={`cleared-${cleared.key}`} title={cleared.title} sub={cleared.sub} onDone={() => setCleared(null)} />}
       {finishUndo && (
         <UndoBar key={`undo-${finishUndo.key}`} text="Run finished: your gifts were cleared for the next run." onDone={() => setFinishUndo(null)}
-          onUndo={() => { finishUndo.undo(); setFinishUndo(null); setCleared(null); setTab('boss') }} />
+          onUndo={() => { finishUndo.undo(); setFinishUndo(null); setCleared(null); setRare(null); setTab('boss') }} />
       )}
 
       <footer className="foot">{dataNote}</footer>
